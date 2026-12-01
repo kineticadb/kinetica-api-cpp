@@ -13,7 +13,10 @@ namespace gpudb
      * GPUdb::revokePermissionTable(const RevokePermissionTableRequest&) const
      * "GPUdb::revokePermissionTable".
      *
-     * Revokes a table-level permission from a user or role.
+     * [DEPRECATED--please use @ref
+     * GPUdb::revokePermission(const RevokePermissionRequest&) const
+     * "GPUdb::revokePermission" instead]  Revokes a table-level permission
+     * from a user or role.
      */
     struct RevokePermissionTableRequest
     {

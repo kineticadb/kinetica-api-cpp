@@ -1940,6 +1940,33 @@ AdminRepairTableResponse& adminRepairTable( const AdminRepairTableRequest& reque
  *                                     "admin_repair_table_alter_table": Reset
  *                                     columns modification after incomplete
  *                                     alter column.
+ *                                 <li>@ref
+ *                                     gpudb::admin_repair_table_resync_replicas
+ *                                     "admin_repair_table_resync_replicas":
+ *                                     Repairs replicated tables whose record
+ *                                     counts differ across the worker ranks
+ *                                     and toms: the copy with the most records
+ *                                     is kept, and every other copy is
+ *                                     replaced with it. That copy may include
+ *                                     records from a load that did not
+ *                                     complete, or records that a delete did
+ *                                     not remove. A table whose copies all
+ *                                     have the same number of records is not
+ *                                     repaired, even if their contents differ.
+ *                                     Views cannot be named in @a tableNames;
+ *                                     a named table that is not replicated is
+ *                                     reported in @ref
+ *                                     gpudb::AdminRepairTableResponse::repairStatus
+ *                                     "repairStatus". An asterisk selects
+ *                                     every replicated table. The repair runs
+ *                                     only while no other requests are
+ *                                     running. The repaired tables are listed
+ *                                     in the @ref
+ *                                     gpudb::admin_repair_table_repaired_replicated_tables
+ *                                     "repaired_replicated_tables" entry of
+ *                                     the response @ref
+ *                                     gpudb::AdminRepairTableResponse::info
+ *                                     "info" map.
  *                             </ul>
  *                         <li>@ref gpudb::admin_repair_table_verify_all
  *                             "admin_repair_table_verify_all": If @ref
@@ -2001,6 +2028,33 @@ AdminRepairTableResponse adminRepairTable( const std::vector<std::string>& table
  *                                     "admin_repair_table_alter_table": Reset
  *                                     columns modification after incomplete
  *                                     alter column.
+ *                                 <li>@ref
+ *                                     gpudb::admin_repair_table_resync_replicas
+ *                                     "admin_repair_table_resync_replicas":
+ *                                     Repairs replicated tables whose record
+ *                                     counts differ across the worker ranks
+ *                                     and toms: the copy with the most records
+ *                                     is kept, and every other copy is
+ *                                     replaced with it. That copy may include
+ *                                     records from a load that did not
+ *                                     complete, or records that a delete did
+ *                                     not remove. A table whose copies all
+ *                                     have the same number of records is not
+ *                                     repaired, even if their contents differ.
+ *                                     Views cannot be named in @a tableNames;
+ *                                     a named table that is not replicated is
+ *                                     reported in @ref
+ *                                     gpudb::AdminRepairTableResponse::repairStatus
+ *                                     "repairStatus". An asterisk selects
+ *                                     every replicated table. The repair runs
+ *                                     only while no other requests are
+ *                                     running. The repaired tables are listed
+ *                                     in the @ref
+ *                                     gpudb::admin_repair_table_repaired_replicated_tables
+ *                                     "repaired_replicated_tables" entry of
+ *                                     the response @ref
+ *                                     gpudb::AdminRepairTableResponse::info
+ *                                     "info" map.
  *                             </ul>
  *                         <li>@ref gpudb::admin_repair_table_verify_all
  *                             "admin_repair_table_verify_all": If @ref
@@ -2714,10 +2768,8 @@ AdminVerifyDbResponse& adminVerifyDb( const AdminVerifyDbRequest& request_,
  *                             "admin_verify_db_false".
  *                         <li>@ref gpudb::admin_verify_db_concurrent_safe
  *                             "admin_verify_db_concurrent_safe": When @ref
- *                             gpudb::admin_verify_db_true "true", allows this
- *                             endpoint to be run safely with other concurrent
- *                             database operations. Other operations may be
- *                             slower while this is running.
+ *                             gpudb::admin_verify_db_true "true", halts other
+ *                             jobs while the verify operation runs.
  *                             Supported values:
  *                             <ul>
  *                                 <li>@ref gpudb::admin_verify_db_true
@@ -2783,14 +2835,14 @@ AdminVerifyDbResponse& adminVerifyDb( const AdminVerifyDbRequest& request_,
  *                         <li>@ref gpudb::admin_verify_db_table_includes
  *                             "admin_verify_db_table_includes":
  *                             Comma-separated list of table names to include
- *                             when verifying table consistency on wokers.
+ *                             when verifying table consistency on workers.
  *                             Cannot be used simultaneously with @ref
  *                             gpudb::admin_verify_db_table_excludes
  *                             "table_excludes".
  *                         <li>@ref gpudb::admin_verify_db_table_excludes
  *                             "admin_verify_db_table_excludes":
  *                             Comma-separated list of table names to exclude
- *                             when verifying table consistency on wokers.
+ *                             when verifying table consistency on workers.
  *                             Cannot be used simultaneously with @ref
  *                             gpudb::admin_verify_db_table_includes
  *                             "table_includes".
@@ -2859,10 +2911,8 @@ AdminVerifyDbResponse adminVerifyDb( const std::map<std::string, std::string>& o
  *                             "admin_verify_db_false".
  *                         <li>@ref gpudb::admin_verify_db_concurrent_safe
  *                             "admin_verify_db_concurrent_safe": When @ref
- *                             gpudb::admin_verify_db_true "true", allows this
- *                             endpoint to be run safely with other concurrent
- *                             database operations. Other operations may be
- *                             slower while this is running.
+ *                             gpudb::admin_verify_db_true "true", halts other
+ *                             jobs while the verify operation runs.
  *                             Supported values:
  *                             <ul>
  *                                 <li>@ref gpudb::admin_verify_db_true
@@ -2928,14 +2978,14 @@ AdminVerifyDbResponse adminVerifyDb( const std::map<std::string, std::string>& o
  *                         <li>@ref gpudb::admin_verify_db_table_includes
  *                             "admin_verify_db_table_includes":
  *                             Comma-separated list of table names to include
- *                             when verifying table consistency on wokers.
+ *                             when verifying table consistency on workers.
  *                             Cannot be used simultaneously with @ref
  *                             gpudb::admin_verify_db_table_excludes
  *                             "table_excludes".
  *                         <li>@ref gpudb::admin_verify_db_table_excludes
  *                             "admin_verify_db_table_excludes":
  *                             Comma-separated list of table names to exclude
- *                             when verifying table consistency on wokers.
+ *                             when verifying table consistency on workers.
  *                             Cannot be used simultaneously with @ref
  *                             gpudb::admin_verify_db_table_includes
  *                             "table_includes".
@@ -4889,7 +4939,8 @@ AggregateMinMaxGeometryResponse& aggregateMinMaxGeometry( const std::string& tab
  * A second, comma-separated value can be added to the @ref
  * gpudb::aggregate_statistics_percentile "percentile" statistic to calculate
  * percentile resolution, e.g., a 50th percentile with 200 resolution would be
- * 'percentile(50,200)'.
+ * 'percentile(50,200)'. The allowable range of the percentile resolution is 10
+ * to 10000, with a default value of 100.
  *
  * The weighted average statistic requires a weight column to be specified in
  * @ref gpudb::aggregate_statistics_weight_column_name "weight_column_name".
@@ -4954,7 +5005,8 @@ AggregateStatisticsResponse aggregateStatistics( const AggregateStatisticsReques
  * A second, comma-separated value can be added to the @ref
  * gpudb::aggregate_statistics_percentile "percentile" statistic to calculate
  * percentile resolution, e.g., a 50th percentile with 200 resolution would be
- * 'percentile(50,200)'.
+ * 'percentile(50,200)'. The allowable range of the percentile resolution is 10
+ * to 10000, with a default value of 100.
  *
  * The weighted average statistic requires a weight column to be specified in
  * @ref gpudb::aggregate_statistics_weight_column_name "weight_column_name".
@@ -5022,7 +5074,8 @@ AggregateStatisticsResponse& aggregateStatistics( const AggregateStatisticsReque
  * A second, comma-separated value can be added to the @ref
  * gpudb::aggregate_statistics_percentile "percentile" statistic to calculate
  * percentile resolution, e.g., a 50th percentile with 200 resolution would be
- * 'percentile(50,200)'.
+ * 'percentile(50,200)'. The allowable range of the percentile resolution is 10
+ * to 10000, with a default value of 100.
  *
  * The weighted average statistic requires a weight column to be specified in
  * @ref gpudb::aggregate_statistics_weight_column_name "weight_column_name".
@@ -5104,14 +5157,18 @@ AggregateStatisticsResponse& aggregateStatistics( const AggregateStatisticsReque
  *                           (percentile(50.0) will be an approximation of the
  *                           median). Add a second, comma-separated value to
  *                           calculate percentile resolution, e.g.,
- *                           'percentile(75,150)'.
+ *                           'percentile(75,150)'. The resolution must be
+ *                           between 10 and 10000; the default is 100.
  *                       <li>@ref gpudb::aggregate_statistics_percentile_rank
  *                           "aggregate_statistics_percentile_rank": Estimate
  *                           (via t-digest) of the percentile rank of the given
  *                           value in the column(s) (if the given value is the
  *                           median of the column(s),
  *                           percentile_rank(&lt;median&gt;) will return
- *                           approximately 50.0).
+ *                           approximately 50.0). Add a second, comma-separated
+ *                           value to calculate percentile resolution, e.g.,
+ *                           'percentile_rank(1234.56,150)'. The resolution
+ *                           must be between 10 and 10000; the default is 100.
  *                   </ul>
  * @param[in] options  Optional parameters.
  *                     <ul>
@@ -5170,7 +5227,8 @@ AggregateStatisticsResponse aggregateStatistics( const std::string& tableName,
  * A second, comma-separated value can be added to the @ref
  * gpudb::aggregate_statistics_percentile "percentile" statistic to calculate
  * percentile resolution, e.g., a 50th percentile with 200 resolution would be
- * 'percentile(50,200)'.
+ * 'percentile(50,200)'. The allowable range of the percentile resolution is 10
+ * to 10000, with a default value of 100.
  *
  * The weighted average statistic requires a weight column to be specified in
  * @ref gpudb::aggregate_statistics_weight_column_name "weight_column_name".
@@ -5252,14 +5310,18 @@ AggregateStatisticsResponse aggregateStatistics( const std::string& tableName,
  *                           (percentile(50.0) will be an approximation of the
  *                           median). Add a second, comma-separated value to
  *                           calculate percentile resolution, e.g.,
- *                           'percentile(75,150)'.
+ *                           'percentile(75,150)'. The resolution must be
+ *                           between 10 and 10000; the default is 100.
  *                       <li>@ref gpudb::aggregate_statistics_percentile_rank
  *                           "aggregate_statistics_percentile_rank": Estimate
  *                           (via t-digest) of the percentile rank of the given
  *                           value in the column(s) (if the given value is the
  *                           median of the column(s),
  *                           percentile_rank(&lt;median&gt;) will return
- *                           approximately 50.0).
+ *                           approximately 50.0). Add a second, comma-separated
+ *                           value to calculate percentile resolution, e.g.,
+ *                           'percentile_rank(1234.56,150)'. The resolution
+ *                           must be between 10 and 10000; the default is 100.
  *                   </ul>
  * @param[in] options  Optional parameters.
  *                     <ul>
@@ -7204,6 +7266,11 @@ AlterDatasinkResponse& alterDatasink( const AlterDatasinkRequest& request_,
  *                                        Amazon IAM Role ARN which has
  *                                        required S3 permissions that can be
  *                                        assumed for the given S3 IAM user.
+ *                                        Assuming the role requires access
+ *                                        keys, from the @a credential, or @a
+ *                                        use_managed_credentials set to true;
+ *                                        with neither, connecting to the
+ *                                        bucket fails.
  *                                    <li>@ref
  *                                        gpudb::alter_datasink_s3_encryption_customer_algorithm
  *                                        "alter_datasink_s3_encryption_customer_algorithm":
@@ -7556,6 +7623,11 @@ AlterDatasinkResponse alterDatasink( const std::string& name,
  *                                        Amazon IAM Role ARN which has
  *                                        required S3 permissions that can be
  *                                        assumed for the given S3 IAM user.
+ *                                        Assuming the role requires access
+ *                                        keys, from the @a credential, or @a
+ *                                        use_managed_credentials set to true;
+ *                                        with neither, connecting to the
+ *                                        bucket fails.
  *                                    <li>@ref
  *                                        gpudb::alter_datasink_s3_encryption_customer_algorithm
  *                                        "alter_datasink_s3_encryption_customer_algorithm":
@@ -7969,6 +8041,12 @@ AlterDatasourceResponse& alterDatasource( const AlterDatasourceRequest& request_
  *                                          Amazon IAM Role ARN which has
  *                                          required S3 permissions that can be
  *                                          assumed for the given S3 IAM user.
+ *                                          Assuming the role requires access
+ *                                          keys, from the @a credential or the
+ *                                          @a user_name and @a password, or @a
+ *                                          use_managed_credentials set to
+ *                                          true; with neither, connecting to
+ *                                          the bucket fails.
  *                                      <li>@ref
  *                                          gpudb::alter_datasource_s3_encryption_customer_algorithm
  *                                          "alter_datasource_s3_encryption_customer_algorithm":
@@ -8328,6 +8406,12 @@ AlterDatasourceResponse alterDatasource( const std::string& name,
  *                                          Amazon IAM Role ARN which has
  *                                          required S3 permissions that can be
  *                                          assumed for the given S3 IAM user.
+ *                                          Assuming the role requires access
+ *                                          keys, from the @a credential or the
+ *                                          @a user_name and @a password, or @a
+ *                                          use_managed_credentials set to
+ *                                          true; with neither, connecting to
+ *                                          the bucket fails.
  *                                      <li>@ref
  *                                          gpudb::alter_datasource_s3_encryption_customer_algorithm
  *                                          "alter_datasource_s3_encryption_customer_algorithm":
@@ -9450,6 +9534,33 @@ AlterSystemPropertiesResponse& alterSystemProperties( const AlterSystemPropertie
  *                                        '0'. The maximum allowed value is
  *                                        '1000000'.
  *                                    <li>@ref
+ *                                        gpudb::alter_system_properties_sql_session_idle_timeout
+ *                                        "alter_system_properties_sql_session_idle_timeout":
+ *                                        Number of minutes after its last
+ *                                        request that a client session is
+ *                                        automatically dropped, along with its
+ *                                        session temp tables (tables named
+ *                                        #name in SQL).  Use 0 to keep
+ *                                        sessions until they are explicitly
+ *                                        dropped with @ref
+ *                                        dropSession(const std::map<std::string, std::string>&) const
+ *                                        "dropSession". The default value is
+ *                                        '60'. The minimum allowed value is
+ *                                        '0'.
+ *                                    <li>@ref
+ *                                        gpudb::alter_system_properties_allow_alternate_date_formats
+ *                                        "alter_system_properties_allow_alternate_date_formats":
+ *                                        Accept additional date formats when
+ *                                        ingesting and casting strings to
+ *                                        dates, datetimes, and timestamps:
+ *                                        'YYYYMMDD', 'YYYY/MM/DD', and
+ *                                        month-name forms like 'Aug 20 2026'
+ *                                        or '20 August 2026', each optionally
+ *                                        followed by a time of day.  Explicit
+ *                                        formats given to TO_DATE(), etc. are
+ *                                        unaffected. The default value is
+ *                                        'false'.
+ *                                    <li>@ref
  *                                        gpudb::alter_system_properties_enable_audit
  *                                        "alter_system_properties_enable_audit":
  *                                        Enable or disable auditing.
@@ -9476,19 +9587,48 @@ AlterSystemPropertiesResponse& alterSystemProperties( const AlterSystemPropertie
  *                                    <li>@ref
  *                                        gpudb::alter_system_properties_shadow_agg_size
  *                                        "alter_system_properties_shadow_agg_size":
- *                                        Size of the shadow aggregate chunk
- *                                        cache in bytes. The default value is
- *                                        '10000000'. The minimum allowed value
- *                                        is '0'. The maximum allowed value is
- *                                        '2147483647'.
+ *                                        [DEPRECATED--use @ref
+ *                                        gpudb::alter_system_properties_shadow_cube_size
+ *                                        "shadow_cube_size" instead] Size of
+ *                                        the shadow aggregate chunk cache in
+ *                                        bytes. The minimum allowed value is
+ *                                        '0'. The maximum allowed value is
+ *                                        '16000000000'.
  *                                    <li>@ref
  *                                        gpudb::alter_system_properties_shadow_filter_size
  *                                        "alter_system_properties_shadow_filter_size":
- *                                        Size of the shadow filter chunk cache
- *                                        in bytes. The default value is
- *                                        '10000000'. The minimum allowed value
- *                                        is '0'. The maximum allowed value is
- *                                        '2147483647'.
+ *                                        [DEPRECATED--use @ref
+ *                                        gpudb::alter_system_properties_shadow_cube_size
+ *                                        "shadow_cube_size" instead] Size of
+ *                                        the shadow filter chunk cache in
+ *                                        bytes. The minimum allowed value is
+ *                                        '0'. The maximum allowed value is
+ *                                        '16000000000'.
+ *                                    <li>@ref
+ *                                        gpudb::alter_system_properties_shadow_cube_size
+ *                                        "alter_system_properties_shadow_cube_size":
+ *                                        Size of the shadow cube chunk cache
+ *                                        in bytes, shared by aggregate and
+ *                                        filter responses. Replaces the
+ *                                        deprecated @ref
+ *                                        gpudb::alter_system_properties_shadow_agg_size
+ *                                        "shadow_agg_size" / @ref
+ *                                        gpudb::alter_system_properties_shadow_filter_size
+ *                                        "shadow_filter_size" options. The
+ *                                        default value is '1000000000'. The
+ *                                        minimum allowed value is '0'. The
+ *                                        maximum allowed value is
+ *                                        '32000000000'.
+ *                                    <li>@ref
+ *                                        gpudb::alter_system_properties_shadow_cube_probation_percent
+ *                                        "alter_system_properties_shadow_cube_probation_percent":
+ *                                        Shadow cube probation segment memory
+ *                                        ceiling, as a percent of the
+ *                                        protected byte budget; the probation
+ *                                        entry cap is derived from it. The
+ *                                        default value is '5'. The minimum
+ *                                        allowed value is '1'. The maximum
+ *                                        allowed value is '10'.
  *                                    <li>@ref
  *                                        gpudb::alter_system_properties_enable_overlapped_equi_join
  *                                        "alter_system_properties_enable_overlapped_equi_join":
@@ -9525,31 +9665,31 @@ AlterSystemPropertiesResponse& alterSystemProperties( const AlterSystemPropertie
  *                                        The minimum allowed value is '1'. The
  *                                        maximum allowed value is '120'.
  *                                    <li>@ref
- *                                        gpudb::alter_system_properties_iceberg_table_metadata_cache_enabled
- *                                        "alter_system_properties_iceberg_table_metadata_cache_enabled":
- *                                        Enable caching of Iceberg table
+ *                                        gpudb::alter_system_properties_datalake_table_metadata_cache_enabled
+ *                                        "alter_system_properties_datalake_table_metadata_cache_enabled":
+ *                                        Enable caching of datalake table
  *                                        metadata.
  *                                    <li>@ref
- *                                        gpudb::alter_system_properties_iceberg_table_metadata_cache_size
- *                                        "alter_system_properties_iceberg_table_metadata_cache_size":
- *                                        Maximum number of Iceberg table
+ *                                        gpudb::alter_system_properties_datalake_table_metadata_cache_size
+ *                                        "alter_system_properties_datalake_table_metadata_cache_size":
+ *                                        Maximum number of datalake table
  *                                        metadata entries to cache.
  *                                    <li>@ref
- *                                        gpudb::alter_system_properties_iceberg_table_metadata_cache_ttl
- *                                        "alter_system_properties_iceberg_table_metadata_cache_ttl":
+ *                                        gpudb::alter_system_properties_datalake_table_metadata_cache_ttl
+ *                                        "alter_system_properties_datalake_table_metadata_cache_ttl":
  *                                        Time-to-live (seconds) for cached
- *                                        Iceberg table metadata entries.
+ *                                        datalake table metadata entries.
  *                                    <li>@ref
- *                                        gpudb::alter_system_properties_iceberg_table_metadata_cache_snapshot_check
- *                                        "alter_system_properties_iceberg_table_metadata_cache_snapshot_check":
+ *                                        gpudb::alter_system_properties_datalake_table_metadata_cache_snapshot_check
+ *                                        "alter_system_properties_datalake_table_metadata_cache_snapshot_check":
  *                                        When enabled, check the current
- *                                        Iceberg snapshot on cache hits and
+ *                                        datalake snapshot on cache hits and
  *                                        invalidate entries that have changed.
  *                                    <li>@ref
- *                                        gpudb::alter_system_properties_iceberg_catalog_connection_cache_size
- *                                        "alter_system_properties_iceberg_catalog_connection_cache_size":
- *                                        Maximum number of cached Iceberg REST
- *                                        catalog connections.
+ *                                        gpudb::alter_system_properties_datalake_catalog_connection_cache_size
+ *                                        "alter_system_properties_datalake_catalog_connection_cache_size":
+ *                                        Maximum number of cached datalake
+ *                                        REST catalog connections.
  *                                    <li>@ref
  *                                        gpudb::alter_system_properties_iceberg_manifest_cache_enabled
  *                                        "alter_system_properties_iceberg_manifest_cache_enabled":
@@ -9586,15 +9726,18 @@ AlterSystemPropertiesResponse& alterSystemProperties( const AlterSystemPropertie
  *                                    <li>@ref
  *                                        gpudb::alter_system_properties_max_concurrent_kernels
  *                                        "alter_system_properties_max_concurrent_kernels":
- *                                        Sets the max_concurrent_kernels value
- *                                        of the conf. The minimum allowed
- *                                        value is '0'. The maximum allowed
- *                                        value is '256'.
+ *                                        Sets the <a
+ *                                        href="../../../config/#config-main-general"
+ *                                        target="_top">max_concurrent_kernels</a>
+ *                                        value of the conf. The minimum
+ *                                        allowed value is '0'. The maximum
+ *                                        allowed value is '256'.
  *                                    <li>@ref
  *                                        gpudb::alter_system_properties_system_metadata_retention_period
  *                                        "alter_system_properties_system_metadata_retention_period":
- *                                        Sets the
- *                                        system_metadata.retention_period
+ *                                        Sets the <a
+ *                                        href="../../../config/#config-main-external-files"
+ *                                        target="_top">system_metadata.retention_period</a>
  *                                        value of the conf. The minimum
  *                                        allowed value is '1'.
  *                                    <li>@ref
@@ -9683,14 +9826,35 @@ AlterSystemPropertiesResponse& alterSystemProperties( const AlterSystemPropertie
  *                                        Capture metrics for any query
  *                                        exceeding this duration in seconds.
  *                                    <li>@ref
+ *                                        gpudb::alter_system_properties_telm_max_meters_per_query
+ *                                        "alter_system_properties_telm_max_meters_per_query":
+ *                                        Maximum number of telemetry meters a
+ *                                        single query may hold per rank; once
+ *                                        reached, the query's further workers
+ *                                        run unmetered, so its metrics are
+ *                                        incomplete. Use 0 for no limit. The
+ *                                        default value is '100000'. The
+ *                                        minimum allowed value is '0'.
+ *                                    <li>@ref
  *                                        gpudb::alter_system_properties_postgres_proxy_idle_connection_timeout
  *                                        "alter_system_properties_postgres_proxy_idle_connection_timeout":
  *                                        Idle connection timeout in seconds.
  *                                    <li>@ref
  *                                        gpudb::alter_system_properties_postgres_proxy_keep_alive
  *                                        "alter_system_properties_postgres_proxy_keep_alive":
- *                                        Enable postgres proxy keep alive. The
- *                                        default value is 'false'.
+ *                                        Enable PostgreSQL proxy keep alive.
+ *                                        The default value is 'false'.
+ *                                    <li>@ref
+ *                                        gpudb::alter_system_properties_postgres_proxy_max_queued_connections
+ *                                        "alter_system_properties_postgres_proxy_max_queued_connections":
+ *                                        Maximum number of PostgreSQL proxy
+ *                                        connections queued while waiting for
+ *                                        a server thread; connections arriving
+ *                                        while the queue is full are refused.
+ *                                        Takes effect immediately for new
+ *                                        connections. The default value is
+ *                                        '64'. The minimum allowed value is
+ *                                        '1'.
  *                                    <li>@ref
  *                                        gpudb::alter_system_properties_kifs_directory_data_limit
  *                                        "alter_system_properties_kifs_directory_data_limit":
@@ -9869,6 +10033,33 @@ AlterSystemPropertiesResponse alterSystemProperties( const std::map<std::string,
  *                                        '0'. The maximum allowed value is
  *                                        '1000000'.
  *                                    <li>@ref
+ *                                        gpudb::alter_system_properties_sql_session_idle_timeout
+ *                                        "alter_system_properties_sql_session_idle_timeout":
+ *                                        Number of minutes after its last
+ *                                        request that a client session is
+ *                                        automatically dropped, along with its
+ *                                        session temp tables (tables named
+ *                                        #name in SQL).  Use 0 to keep
+ *                                        sessions until they are explicitly
+ *                                        dropped with @ref
+ *                                        dropSession(const std::map<std::string, std::string>&) const
+ *                                        "dropSession". The default value is
+ *                                        '60'. The minimum allowed value is
+ *                                        '0'.
+ *                                    <li>@ref
+ *                                        gpudb::alter_system_properties_allow_alternate_date_formats
+ *                                        "alter_system_properties_allow_alternate_date_formats":
+ *                                        Accept additional date formats when
+ *                                        ingesting and casting strings to
+ *                                        dates, datetimes, and timestamps:
+ *                                        'YYYYMMDD', 'YYYY/MM/DD', and
+ *                                        month-name forms like 'Aug 20 2026'
+ *                                        or '20 August 2026', each optionally
+ *                                        followed by a time of day.  Explicit
+ *                                        formats given to TO_DATE(), etc. are
+ *                                        unaffected. The default value is
+ *                                        'false'.
+ *                                    <li>@ref
  *                                        gpudb::alter_system_properties_enable_audit
  *                                        "alter_system_properties_enable_audit":
  *                                        Enable or disable auditing.
@@ -9895,19 +10086,48 @@ AlterSystemPropertiesResponse alterSystemProperties( const std::map<std::string,
  *                                    <li>@ref
  *                                        gpudb::alter_system_properties_shadow_agg_size
  *                                        "alter_system_properties_shadow_agg_size":
- *                                        Size of the shadow aggregate chunk
- *                                        cache in bytes. The default value is
- *                                        '10000000'. The minimum allowed value
- *                                        is '0'. The maximum allowed value is
- *                                        '2147483647'.
+ *                                        [DEPRECATED--use @ref
+ *                                        gpudb::alter_system_properties_shadow_cube_size
+ *                                        "shadow_cube_size" instead] Size of
+ *                                        the shadow aggregate chunk cache in
+ *                                        bytes. The minimum allowed value is
+ *                                        '0'. The maximum allowed value is
+ *                                        '16000000000'.
  *                                    <li>@ref
  *                                        gpudb::alter_system_properties_shadow_filter_size
  *                                        "alter_system_properties_shadow_filter_size":
- *                                        Size of the shadow filter chunk cache
- *                                        in bytes. The default value is
- *                                        '10000000'. The minimum allowed value
- *                                        is '0'. The maximum allowed value is
- *                                        '2147483647'.
+ *                                        [DEPRECATED--use @ref
+ *                                        gpudb::alter_system_properties_shadow_cube_size
+ *                                        "shadow_cube_size" instead] Size of
+ *                                        the shadow filter chunk cache in
+ *                                        bytes. The minimum allowed value is
+ *                                        '0'. The maximum allowed value is
+ *                                        '16000000000'.
+ *                                    <li>@ref
+ *                                        gpudb::alter_system_properties_shadow_cube_size
+ *                                        "alter_system_properties_shadow_cube_size":
+ *                                        Size of the shadow cube chunk cache
+ *                                        in bytes, shared by aggregate and
+ *                                        filter responses. Replaces the
+ *                                        deprecated @ref
+ *                                        gpudb::alter_system_properties_shadow_agg_size
+ *                                        "shadow_agg_size" / @ref
+ *                                        gpudb::alter_system_properties_shadow_filter_size
+ *                                        "shadow_filter_size" options. The
+ *                                        default value is '1000000000'. The
+ *                                        minimum allowed value is '0'. The
+ *                                        maximum allowed value is
+ *                                        '32000000000'.
+ *                                    <li>@ref
+ *                                        gpudb::alter_system_properties_shadow_cube_probation_percent
+ *                                        "alter_system_properties_shadow_cube_probation_percent":
+ *                                        Shadow cube probation segment memory
+ *                                        ceiling, as a percent of the
+ *                                        protected byte budget; the probation
+ *                                        entry cap is derived from it. The
+ *                                        default value is '5'. The minimum
+ *                                        allowed value is '1'. The maximum
+ *                                        allowed value is '10'.
  *                                    <li>@ref
  *                                        gpudb::alter_system_properties_enable_overlapped_equi_join
  *                                        "alter_system_properties_enable_overlapped_equi_join":
@@ -9944,31 +10164,31 @@ AlterSystemPropertiesResponse alterSystemProperties( const std::map<std::string,
  *                                        The minimum allowed value is '1'. The
  *                                        maximum allowed value is '120'.
  *                                    <li>@ref
- *                                        gpudb::alter_system_properties_iceberg_table_metadata_cache_enabled
- *                                        "alter_system_properties_iceberg_table_metadata_cache_enabled":
- *                                        Enable caching of Iceberg table
+ *                                        gpudb::alter_system_properties_datalake_table_metadata_cache_enabled
+ *                                        "alter_system_properties_datalake_table_metadata_cache_enabled":
+ *                                        Enable caching of datalake table
  *                                        metadata.
  *                                    <li>@ref
- *                                        gpudb::alter_system_properties_iceberg_table_metadata_cache_size
- *                                        "alter_system_properties_iceberg_table_metadata_cache_size":
- *                                        Maximum number of Iceberg table
+ *                                        gpudb::alter_system_properties_datalake_table_metadata_cache_size
+ *                                        "alter_system_properties_datalake_table_metadata_cache_size":
+ *                                        Maximum number of datalake table
  *                                        metadata entries to cache.
  *                                    <li>@ref
- *                                        gpudb::alter_system_properties_iceberg_table_metadata_cache_ttl
- *                                        "alter_system_properties_iceberg_table_metadata_cache_ttl":
+ *                                        gpudb::alter_system_properties_datalake_table_metadata_cache_ttl
+ *                                        "alter_system_properties_datalake_table_metadata_cache_ttl":
  *                                        Time-to-live (seconds) for cached
- *                                        Iceberg table metadata entries.
+ *                                        datalake table metadata entries.
  *                                    <li>@ref
- *                                        gpudb::alter_system_properties_iceberg_table_metadata_cache_snapshot_check
- *                                        "alter_system_properties_iceberg_table_metadata_cache_snapshot_check":
+ *                                        gpudb::alter_system_properties_datalake_table_metadata_cache_snapshot_check
+ *                                        "alter_system_properties_datalake_table_metadata_cache_snapshot_check":
  *                                        When enabled, check the current
- *                                        Iceberg snapshot on cache hits and
+ *                                        datalake snapshot on cache hits and
  *                                        invalidate entries that have changed.
  *                                    <li>@ref
- *                                        gpudb::alter_system_properties_iceberg_catalog_connection_cache_size
- *                                        "alter_system_properties_iceberg_catalog_connection_cache_size":
- *                                        Maximum number of cached Iceberg REST
- *                                        catalog connections.
+ *                                        gpudb::alter_system_properties_datalake_catalog_connection_cache_size
+ *                                        "alter_system_properties_datalake_catalog_connection_cache_size":
+ *                                        Maximum number of cached datalake
+ *                                        REST catalog connections.
  *                                    <li>@ref
  *                                        gpudb::alter_system_properties_iceberg_manifest_cache_enabled
  *                                        "alter_system_properties_iceberg_manifest_cache_enabled":
@@ -10005,15 +10225,18 @@ AlterSystemPropertiesResponse alterSystemProperties( const std::map<std::string,
  *                                    <li>@ref
  *                                        gpudb::alter_system_properties_max_concurrent_kernels
  *                                        "alter_system_properties_max_concurrent_kernels":
- *                                        Sets the max_concurrent_kernels value
- *                                        of the conf. The minimum allowed
- *                                        value is '0'. The maximum allowed
- *                                        value is '256'.
+ *                                        Sets the <a
+ *                                        href="../../../config/#config-main-general"
+ *                                        target="_top">max_concurrent_kernels</a>
+ *                                        value of the conf. The minimum
+ *                                        allowed value is '0'. The maximum
+ *                                        allowed value is '256'.
  *                                    <li>@ref
  *                                        gpudb::alter_system_properties_system_metadata_retention_period
  *                                        "alter_system_properties_system_metadata_retention_period":
- *                                        Sets the
- *                                        system_metadata.retention_period
+ *                                        Sets the <a
+ *                                        href="../../../config/#config-main-external-files"
+ *                                        target="_top">system_metadata.retention_period</a>
  *                                        value of the conf. The minimum
  *                                        allowed value is '1'.
  *                                    <li>@ref
@@ -10102,14 +10325,35 @@ AlterSystemPropertiesResponse alterSystemProperties( const std::map<std::string,
  *                                        Capture metrics for any query
  *                                        exceeding this duration in seconds.
  *                                    <li>@ref
+ *                                        gpudb::alter_system_properties_telm_max_meters_per_query
+ *                                        "alter_system_properties_telm_max_meters_per_query":
+ *                                        Maximum number of telemetry meters a
+ *                                        single query may hold per rank; once
+ *                                        reached, the query's further workers
+ *                                        run unmetered, so its metrics are
+ *                                        incomplete. Use 0 for no limit. The
+ *                                        default value is '100000'. The
+ *                                        minimum allowed value is '0'.
+ *                                    <li>@ref
  *                                        gpudb::alter_system_properties_postgres_proxy_idle_connection_timeout
  *                                        "alter_system_properties_postgres_proxy_idle_connection_timeout":
  *                                        Idle connection timeout in seconds.
  *                                    <li>@ref
  *                                        gpudb::alter_system_properties_postgres_proxy_keep_alive
  *                                        "alter_system_properties_postgres_proxy_keep_alive":
- *                                        Enable postgres proxy keep alive. The
- *                                        default value is 'false'.
+ *                                        Enable PostgreSQL proxy keep alive.
+ *                                        The default value is 'false'.
+ *                                    <li>@ref
+ *                                        gpudb::alter_system_properties_postgres_proxy_max_queued_connections
+ *                                        "alter_system_properties_postgres_proxy_max_queued_connections":
+ *                                        Maximum number of PostgreSQL proxy
+ *                                        connections queued while waiting for
+ *                                        a server thread; connections arriving
+ *                                        while the queue is full are refused.
+ *                                        Takes effect immediately for new
+ *                                        connections. The default value is
+ *                                        '64'. The minimum allowed value is
+ *                                        '1'.
  *                                    <li>@ref
  *                                        gpudb::alter_system_properties_kifs_directory_data_limit
  *                                        "alter_system_properties_kifs_directory_data_limit":
@@ -12146,8 +12390,8 @@ AlterWalResponse& alterWal( const AlterWalRequest& request_,
  *                             segment files to split the WAL across. Must be
  *                             at least two.
  *                         <li>@ref gpudb::alter_wal_sync_policy
- *                             "alter_wal_sync_policy": Maximum size of an
- *                             individual segment file.
+ *                             "alter_wal_sync_policy": How write-ahead log
+ *                             entries are synchronized to disk.
  *                             Supported values:
  *                             <ul>
  *                                 <li>@ref gpudb::alter_wal_none
@@ -12253,8 +12497,8 @@ AlterWalResponse alterWal( const std::vector<std::string>& tableNames,
  *                             segment files to split the WAL across. Must be
  *                             at least two.
  *                         <li>@ref gpudb::alter_wal_sync_policy
- *                             "alter_wal_sync_policy": Maximum size of an
- *                             individual segment file.
+ *                             "alter_wal_sync_policy": How write-ahead log
+ *                             entries are synchronized to disk.
  *                             Supported values:
  *                             <ul>
  *                                 <li>@ref gpudb::alter_wal_none
@@ -12437,6 +12681,43 @@ AppendRecordsResponse& appendRecords( const AppendRecordsRequest& request_,
  *                             gpudb::append_records_order_by "order_by"
  *                             columns do not have to be present in @a
  *                             fieldMap. The default value is ''.
+ *                         <li>@ref gpudb::append_records_error_handling
+ *                             "append_records_error_handling": Specifies how
+ *                             record errors are handled while appending source
+ *                             table records into the target table.  Currently
+ *                             this governs primary-key collision behavior:
+ *                             @ref gpudb::append_records_skip "skip" and @ref
+ *                             gpudb::append_records_permissive "permissive"
+ *                             drop the colliding source records and continue,
+ *                             while @ref gpudb::append_records_abort "abort"
+ *                             rejects the batch.  Explicit @ref
+ *                             gpudb::append_records_update_on_existing_pk
+ *                             "update_on_existing_pk" or @ref
+ *                             gpudb::append_records_ignore_existing_pk
+ *                             "ignore_existing_pk" take precedence over this
+ *                             option.
+ *                             Supported values:
+ *                             <ul>
+ *                                 <li>@ref gpudb::append_records_permissive
+ *                                     "append_records_permissive": Source
+ *                                     records that cannot be appended (e.g. a
+ *                                     primary-key collision) are skipped and
+ *                                     reported; the rest of the batch is
+ *                                     appended.
+ *                                 <li>@ref gpudb::append_records_skip
+ *                                     "append_records_skip": Source records
+ *                                     that cannot be appended are skipped and
+ *                                     reported; the rest of the batch is
+ *                                     appended.
+ *                                 <li>@ref gpudb::append_records_abort
+ *                                     "append_records_abort": A source record
+ *                                     that cannot be appended (e.g. a
+ *                                     primary-key collision) raises an error.
+ *                                     This is the default.
+ *                             </ul>
+ *                             The default value is @ref
+ *                             gpudb::append_records_abort
+ *                             "append_records_abort".
  *                         <li>@ref gpudb::append_records_update_on_existing_pk
  *                             "append_records_update_on_existing_pk":
  *                             Specifies the record collision policy for
@@ -12635,6 +12916,43 @@ AppendRecordsResponse appendRecords( const std::string& tableName,
  *                             gpudb::append_records_order_by "order_by"
  *                             columns do not have to be present in @a
  *                             fieldMap. The default value is ''.
+ *                         <li>@ref gpudb::append_records_error_handling
+ *                             "append_records_error_handling": Specifies how
+ *                             record errors are handled while appending source
+ *                             table records into the target table.  Currently
+ *                             this governs primary-key collision behavior:
+ *                             @ref gpudb::append_records_skip "skip" and @ref
+ *                             gpudb::append_records_permissive "permissive"
+ *                             drop the colliding source records and continue,
+ *                             while @ref gpudb::append_records_abort "abort"
+ *                             rejects the batch.  Explicit @ref
+ *                             gpudb::append_records_update_on_existing_pk
+ *                             "update_on_existing_pk" or @ref
+ *                             gpudb::append_records_ignore_existing_pk
+ *                             "ignore_existing_pk" take precedence over this
+ *                             option.
+ *                             Supported values:
+ *                             <ul>
+ *                                 <li>@ref gpudb::append_records_permissive
+ *                                     "append_records_permissive": Source
+ *                                     records that cannot be appended (e.g. a
+ *                                     primary-key collision) are skipped and
+ *                                     reported; the rest of the batch is
+ *                                     appended.
+ *                                 <li>@ref gpudb::append_records_skip
+ *                                     "append_records_skip": Source records
+ *                                     that cannot be appended are skipped and
+ *                                     reported; the rest of the batch is
+ *                                     appended.
+ *                                 <li>@ref gpudb::append_records_abort
+ *                                     "append_records_abort": A source record
+ *                                     that cannot be appended (e.g. a
+ *                                     primary-key collision) raises an error.
+ *                                     This is the default.
+ *                             </ul>
+ *                             The default value is @ref
+ *                             gpudb::append_records_abort
+ *                             "append_records_abort".
  *                         <li>@ref gpudb::append_records_update_on_existing_pk
  *                             "append_records_update_on_existing_pk":
  *                             Specifies the record collision policy for
@@ -13049,9 +13367,11 @@ ClearTableResponse& clearTable( const ClearTableRequest& request_,
  *                       href="../../../concepts/tables/#table-name-resolution"
  *                       target="_top">name resolution rules</a>. Must be an
  *                       existing table. Empty string clears all available
- *                       tables, though this behavior is be prevented by
- *                       default via gpudb.conf parameter 'disable_clear_all'.
- *                       The default value is ''.
+ *                       tables, though this behavior is prevented by default
+ *                       via system configuration parameter <a
+ *                       href="../../../config/#config-main-general"
+ *                       target="_top">disable_clear_all</a>. The default value
+ *                       is ''.
  * @param[in] authorization  No longer used. User can pass an empty string. The
  *                           default value is ''.
  * @param[in] options  Optional parameters.
@@ -13094,9 +13414,11 @@ ClearTableResponse clearTable( const std::string& tableName,
  *                       href="../../../concepts/tables/#table-name-resolution"
  *                       target="_top">name resolution rules</a>. Must be an
  *                       existing table. Empty string clears all available
- *                       tables, though this behavior is be prevented by
- *                       default via gpudb.conf parameter 'disable_clear_all'.
- *                       The default value is ''.
+ *                       tables, though this behavior is prevented by default
+ *                       via system configuration parameter <a
+ *                       href="../../../config/#config-main-general"
+ *                       target="_top">disable_clear_all</a>. The default value
+ *                       is ''.
  * @param[in] authorization  No longer used. User can pass an empty string. The
  *                           default value is ''.
  * @param[in] options  Optional parameters.
@@ -13319,9 +13641,11 @@ ClearTablesResponse& clearTables( const ClearTablesRequest& request_,
  *                        href="../../../concepts/tables/#table-name-resolution"
  *                        target="_top">name resolution rules</a>. Must be
  *                        existing tables. Empty list clears all available
- *                        tables, though this behavior is be prevented by
- *                        default via gpudb.conf parameter 'disable_clear_all'.
- *                        The default value is an empty vector.
+ *                        tables, though this behavior is prevented by default
+ *                        via system configuration parameter <a
+ *                        href="../../../config/#config-main-general"
+ *                        target="_top">disable_clear_all</a>. The default
+ *                        value is an empty vector.
  * @param[in] options  Optional parameters.
  *                     <ul>
  *                         <li>@ref gpudb::clear_tables_no_error_if_not_exists
@@ -13361,9 +13685,11 @@ ClearTablesResponse clearTables( const std::vector<std::string>& tableNames,
  *                        href="../../../concepts/tables/#table-name-resolution"
  *                        target="_top">name resolution rules</a>. Must be
  *                        existing tables. Empty list clears all available
- *                        tables, though this behavior is be prevented by
- *                        default via gpudb.conf parameter 'disable_clear_all'.
- *                        The default value is an empty vector.
+ *                        tables, though this behavior is prevented by default
+ *                        via system configuration parameter <a
+ *                        href="../../../config/#config-main-general"
+ *                        target="_top">disable_clear_all</a>. The default
+ *                        value is an empty vector.
  * @param[in] options  Optional parameters.
  *                     <ul>
  *                         <li>@ref gpudb::clear_tables_no_error_if_not_exists
@@ -14447,6 +14773,12 @@ CreateDatasinkResponse& createDatasink( const CreateDatasinkRequest& request_,
  *                             "create_datasink_s3_aws_role_arn": Amazon IAM
  *                             Role ARN which has required S3 permissions that
  *                             can be assumed for the given S3 IAM user.
+ *                             Assuming the role requires access keys, from the
+ *                             @ref gpudb::create_datasink_credential
+ *                             "credential", or @ref
+ *                             gpudb::create_datasink_use_managed_credentials
+ *                             "use_managed_credentials" set to true; with
+ *                             neither, connecting to the bucket fails.
  *                         <li>@ref
  *                             gpudb::create_datasink_s3_encryption_customer_algorithm
  *                             "create_datasink_s3_encryption_customer_algorithm":
@@ -14693,6 +15025,12 @@ CreateDatasinkResponse createDatasink( const std::string& name,
  *                             "create_datasink_s3_aws_role_arn": Amazon IAM
  *                             Role ARN which has required S3 permissions that
  *                             can be assumed for the given S3 IAM user.
+ *                             Assuming the role requires access keys, from the
+ *                             @ref gpudb::create_datasink_credential
+ *                             "credential", or @ref
+ *                             gpudb::create_datasink_use_managed_credentials
+ *                             "use_managed_credentials" set to true; with
+ *                             neither, connecting to the bucket fails.
  *                         <li>@ref
  *                             gpudb::create_datasink_s3_encryption_customer_algorithm
  *                             "create_datasink_s3_encryption_customer_algorithm":
@@ -14988,6 +15326,13 @@ CreateDatasourceResponse& createDatasource( const CreateDatasourceRequest& reque
  *                             "create_datasource_s3_aws_role_arn": Amazon IAM
  *                             Role ARN which has required S3 permissions that
  *                             can be assumed for the given S3 IAM user.
+ *                             Assuming the role requires access keys, from the
+ *                             @ref gpudb::create_datasource_credential
+ *                             "credential" or the user name and password, or
+ *                             @ref
+ *                             gpudb::create_datasource_use_managed_credentials
+ *                             "use_managed_credentials" set to true; with
+ *                             neither, connecting to the bucket fails.
  *                         <li>@ref
  *                             gpudb::create_datasource_s3_encryption_customer_algorithm
  *                             "create_datasource_s3_encryption_customer_algorithm":
@@ -15270,6 +15615,13 @@ CreateDatasourceResponse createDatasource( const std::string& name,
  *                             "create_datasource_s3_aws_role_arn": Amazon IAM
  *                             Role ARN which has required S3 permissions that
  *                             can be assumed for the given S3 IAM user.
+ *                             Assuming the role requires access keys, from the
+ *                             @ref gpudb::create_datasource_credential
+ *                             "credential" or the user name and password, or
+ *                             @ref
+ *                             gpudb::create_datasource_use_managed_credentials
+ *                             "use_managed_credentials" set to true; with
+ *                             neither, connecting to the bucket fails.
  *                         <li>@ref
  *                             gpudb::create_datasource_s3_encryption_customer_algorithm
  *                             "create_datasource_s3_encryption_customer_algorithm":
@@ -19427,21 +19779,57 @@ CreateTableExternalResponse& createTableExternal( const CreateTableExternalReque
  *                                source.
  *                                <ul>
  *                                    <li>@ref
- *                                        gpudb::create_table_external_type_id
- *                                        "create_table_external_type_id": ID
- *                                        of a currently registered <a
- *                                        href="../../../concepts/types/"
- *                                        target="_top">type</a>.
+ *                                        gpudb::create_table_external_chunk_column_max_memory
+ *                                        "create_table_external_chunk_column_max_memory":
+ *                                        Indicates the target maximum data
+ *                                        size for each column in a chunk to be
+ *                                        used for this table.
  *                                    <li>@ref
- *                                        gpudb::create_table_external_no_error_if_exists
- *                                        "create_table_external_no_error_if_exists":
+ *                                        gpudb::create_table_external_chunk_max_memory
+ *                                        "create_table_external_chunk_max_memory":
+ *                                        Indicates the target maximum data
+ *                                        size for all columns in a chunk to be
+ *                                        used for this table.
+ *                                    <li>@ref
+ *                                        gpudb::create_table_external_chunk_size
+ *                                        "create_table_external_chunk_size":
+ *                                        Indicates the number of records per
+ *                                        chunk to be used for this table.
+ *                                    <li>@ref
+ *                                        gpudb::create_table_external_compression_codec
+ *                                        "create_table_external_compression_codec":
+ *                                        The default <a
+ *                                        href="../../../concepts/column_compression/"
+ *                                        target="_top">compression codec</a>
+ *                                        for this table's columns.
+ *                                    <li>@ref
+ *                                        gpudb::create_table_external_foreign_keys
+ *                                        "create_table_external_foreign_keys":
+ *                                        Semicolon-separated list of <a
+ *                                        href="../../../concepts/tables/#foreign-keys"
+ *                                        target="_top">foreign keys</a>, of
+ *                                        the format '(source_column_name [,
+ *                                        ...]) references
+ *                                        target_table_name(primary_key_column_name
+ *                                        [, ...]) [as foreign_key_name]'.
+ *                                    <li>@ref
+ *                                        gpudb::create_table_external_foreign_shard_key
+ *                                        "create_table_external_foreign_shard_key":
+ *                                        Foreign shard key of the format
+ *                                        'source_column references
+ *                                        shard_by_column from
+ *                                        target_table(primary_key_column)'.
+ *                                    <li>@ref
+ *                                        gpudb::create_table_external_is_automatic_partition
+ *                                        "create_table_external_is_automatic_partition":
  *                                        If @ref
  *                                        gpudb::create_table_external_true
- *                                        "true", prevents an error from
- *                                        occurring if the table already exists
- *                                        and is of the given type.  If a table
- *                                        with the same name but a different
- *                                        type exists, it is still an error.
+ *                                        "true", a new partition will be
+ *                                        created for values which don't fall
+ *                                        into an existing partition.
+ *                                        Currently, only supported for <a
+ *                                        href="../../../concepts/tables/#partitioning-by-list"
+ *                                        target="_top">list partitions</a>.
  *                                        Supported values:
  *                                        <ul>
  *                                            <li>@ref
@@ -19497,22 +19885,84 @@ CreateTableExternalResponse& createTableExternal( const CreateTableExternalReque
  *                                        gpudb::create_table_external_false
  *                                        "create_table_external_false".
  *                                    <li>@ref
- *                                        gpudb::create_table_external_foreign_keys
- *                                        "create_table_external_foreign_keys":
- *                                        Semicolon-separated list of <a
- *                                        href="../../../concepts/tables/#foreign-keys"
- *                                        target="_top">foreign keys</a>, of
- *                                        the format '(source_column_name [,
- *                                        ...]) references
- *                                        target_table_name(primary_key_column_name
- *                                        [, ...]) [as foreign_key_name]'.
+ *                                        gpudb::create_table_external_is_result_table
+ *                                        "create_table_external_is_result_table":
+ *                                        Indicates whether the table is a <a
+ *                                        href="../../../concepts/tables_memory_only/"
+ *                                        target="_top">memory-only table</a>.
+ *                                        A result table cannot contain columns
+ *                                        with text_search <a
+ *                                        href="../../../concepts/types/#data-handling"
+ *                                        target="_top">data-handling</a>, and
+ *                                        it will not be retained if the server
+ *                                        is restarted.
+ *                                        Supported values:
+ *                                        <ul>
+ *                                            <li>@ref
+ *                                                gpudb::create_table_external_true
+ *                                                "create_table_external_true"
+ *                                            <li>@ref
+ *                                                gpudb::create_table_external_false
+ *                                                "create_table_external_false"
+ *                                        </ul>
+ *                                        The default value is @ref
+ *                                        gpudb::create_table_external_false
+ *                                        "create_table_external_false".
  *                                    <li>@ref
- *                                        gpudb::create_table_external_foreign_shard_key
- *                                        "create_table_external_foreign_shard_key":
- *                                        Foreign shard key of the format
- *                                        'source_column references
- *                                        shard_by_column from
- *                                        target_table(primary_key_column)'.
+ *                                        gpudb::create_table_external_no_error_if_exists
+ *                                        "create_table_external_no_error_if_exists":
+ *                                        If @ref
+ *                                        gpudb::create_table_external_true
+ *                                        "true", prevents an error from
+ *                                        occurring if the table already exists
+ *                                        and is of the given type.  If a table
+ *                                        with the same name but a different
+ *                                        type exists, it is still an error.
+ *                                        Supported values:
+ *                                        <ul>
+ *                                            <li>@ref
+ *                                                gpudb::create_table_external_true
+ *                                                "create_table_external_true"
+ *                                            <li>@ref
+ *                                                gpudb::create_table_external_false
+ *                                                "create_table_external_false"
+ *                                        </ul>
+ *                                        The default value is @ref
+ *                                        gpudb::create_table_external_false
+ *                                        "create_table_external_false".
+ *                                    <li>@ref
+ *                                        gpudb::create_table_external_partition_definitions
+ *                                        "create_table_external_partition_definitions":
+ *                                        Comma-separated list of partition
+ *                                        definitions, whose format depends on
+ *                                        the choice of @ref
+ *                                        gpudb::create_table_external_partition_type
+ *                                        "partition_type".  See <a
+ *                                        href="../../../concepts/tables/#partitioning-by-range"
+ *                                        target="_top">range partitioning</a>,
+ *                                        <a
+ *                                        href="../../../concepts/tables/#partitioning-by-interval"
+ *                                        target="_top">interval
+ *                                        partitioning</a>, <a
+ *                                        href="../../../concepts/tables/#partitioning-by-list"
+ *                                        target="_top">list partitioning</a>,
+ *                                        <a
+ *                                        href="../../../concepts/tables/#partitioning-by-hash"
+ *                                        target="_top">hash partitioning</a>,
+ *                                        or <a
+ *                                        href="../../../concepts/tables/#partitioning-by-series"
+ *                                        target="_top">series partitioning</a>
+ *                                        for example formats.
+ *                                    <li>@ref
+ *                                        gpudb::create_table_external_partition_keys
+ *                                        "create_table_external_partition_keys":
+ *                                        Comma-separated list of partition
+ *                                        keys, which are the columns or column
+ *                                        expressions by which records will be
+ *                                        assigned to partitions defined by
+ *                                        @ref
+ *                                        gpudb::create_table_external_partition_definitions
+ *                                        "partition_definitions".
  *                                    <li>@ref
  *                                        gpudb::create_table_external_partition_type
  *                                        "create_table_external_partition_type":
@@ -19559,137 +20009,46 @@ CreateTableExternalResponse& createTableExternal( const CreateTableExternalReque
  *                                                partitioning</a>.
  *                                        </ul>
  *                                    <li>@ref
- *                                        gpudb::create_table_external_partition_keys
- *                                        "create_table_external_partition_keys":
- *                                        Comma-separated list of partition
- *                                        keys, which are the columns or column
- *                                        expressions by which records will be
- *                                        assigned to partitions defined by
- *                                        @ref
- *                                        gpudb::create_table_external_partition_definitions
- *                                        "partition_definitions".
- *                                    <li>@ref
- *                                        gpudb::create_table_external_partition_definitions
- *                                        "create_table_external_partition_definitions":
- *                                        Comma-separated list of partition
- *                                        definitions, whose format depends on
- *                                        the choice of @ref
- *                                        gpudb::create_table_external_partition_type
- *                                        "partition_type".  See <a
- *                                        href="../../../concepts/tables/#partitioning-by-range"
- *                                        target="_top">range partitioning</a>,
- *                                        <a
- *                                        href="../../../concepts/tables/#partitioning-by-interval"
- *                                        target="_top">interval
- *                                        partitioning</a>, <a
- *                                        href="../../../concepts/tables/#partitioning-by-list"
- *                                        target="_top">list partitioning</a>,
- *                                        <a
- *                                        href="../../../concepts/tables/#partitioning-by-hash"
- *                                        target="_top">hash partitioning</a>,
- *                                        or <a
- *                                        href="../../../concepts/tables/#partitioning-by-series"
- *                                        target="_top">series partitioning</a>
- *                                        for example formats.
- *                                    <li>@ref
- *                                        gpudb::create_table_external_is_automatic_partition
- *                                        "create_table_external_is_automatic_partition":
- *                                        If @ref
- *                                        gpudb::create_table_external_true
- *                                        "true", a new partition will be
- *                                        created for values which don't fall
- *                                        into an existing partition.
- *                                        Currently, only supported for <a
- *                                        href="../../../concepts/tables/#partitioning-by-list"
- *                                        target="_top">list partitions</a>.
- *                                        Supported values:
- *                                        <ul>
- *                                            <li>@ref
- *                                                gpudb::create_table_external_true
- *                                                "create_table_external_true"
- *                                            <li>@ref
- *                                                gpudb::create_table_external_false
- *                                                "create_table_external_false"
- *                                        </ul>
- *                                        The default value is @ref
- *                                        gpudb::create_table_external_false
- *                                        "create_table_external_false".
- *                                    <li>@ref gpudb::create_table_external_ttl
- *                                        "create_table_external_ttl": Sets the
- *                                        <a href="../../../concepts/ttl/"
- *                                        target="_top">TTL</a> of the table
- *                                        specified in @a tableName.
- *                                    <li>@ref
- *                                        gpudb::create_table_external_chunk_size
- *                                        "create_table_external_chunk_size":
- *                                        Indicates the number of records per
- *                                        chunk to be used for this table.
- *                                    <li>@ref
- *                                        gpudb::create_table_external_chunk_column_max_memory
- *                                        "create_table_external_chunk_column_max_memory":
- *                                        Indicates the target maximum data
- *                                        size for each column in a chunk to be
- *                                        used for this table.
- *                                    <li>@ref
- *                                        gpudb::create_table_external_chunk_max_memory
- *                                        "create_table_external_chunk_max_memory":
- *                                        Indicates the target maximum data
- *                                        size for all columns in a chunk to be
- *                                        used for this table.
- *                                    <li>@ref
- *                                        gpudb::create_table_external_is_result_table
- *                                        "create_table_external_is_result_table":
- *                                        Indicates whether the table is a <a
- *                                        href="../../../concepts/tables_memory_only/"
- *                                        target="_top">memory-only table</a>.
- *                                        A result table cannot contain columns
- *                                        with text_search <a
- *                                        href="../../../concepts/types/#data-handling"
- *                                        target="_top">data-handling</a>, and
- *                                        it will not be retained if the server
- *                                        is restarted.
- *                                        Supported values:
- *                                        <ul>
- *                                            <li>@ref
- *                                                gpudb::create_table_external_true
- *                                                "create_table_external_true"
- *                                            <li>@ref
- *                                                gpudb::create_table_external_false
- *                                                "create_table_external_false"
- *                                        </ul>
- *                                        The default value is @ref
- *                                        gpudb::create_table_external_false
- *                                        "create_table_external_false".
- *                                    <li>@ref
  *                                        gpudb::create_table_external_strategy_definition
  *                                        "create_table_external_strategy_definition":
  *                                        The <a
  *                                        href="../../../rm/concepts/#tier-strategies"
  *                                        target="_top">tier strategy</a> for
  *                                        the table and its columns.
+ *                                    <li>@ref gpudb::create_table_external_ttl
+ *                                        "create_table_external_ttl": Sets the
+ *                                        <a href="../../../concepts/ttl/"
+ *                                        target="_top">TTL</a> of the table
+ *                                        specified in @a tableName.
  *                                    <li>@ref
- *                                        gpudb::create_table_external_compression_codec
- *                                        "create_table_external_compression_codec":
- *                                        The default <a
- *                                        href="../../../concepts/column_compression/"
- *                                        target="_top">compression codec</a>
- *                                        for this table's columns.
+ *                                        gpudb::create_table_external_type_id
+ *                                        "create_table_external_type_id": ID
+ *                                        of a currently registered <a
+ *                                        href="../../../concepts/types/"
+ *                                        target="_top">type</a>.
  *                                </ul>
  *                                The default value is an empty map.
  * @param[in] options  Optional parameters.
  *                     <ul>
+ *                         <li>@ref gpudb::create_table_external_avro_schema
+ *                             "create_table_external_avro_schema": String
+ *                             representing the Avro schema, for data that
+ *                             includes only records (i.e. does not embed its
+ *                             own schema).
  *                         <li>@ref
- *                             gpudb::create_table_external_bad_record_table_name
- *                             "create_table_external_bad_record_table_name":
- *                             Name of a table to which records that were
- *                             rejected are written. The bad-record-table has
- *                             the following columns: line_number (long),
- *                             line_rejected (string), error_message (string).
- *                             When @ref
- *                             gpudb::create_table_external_error_handling
- *                             "error_handling" is @ref
- *                             gpudb::create_table_external_abort "abort", bad
- *                             records table is not populated.
+ *                             gpudb::create_table_external_avro_schema_no_inference
+ *                             "create_table_external_avro_schema_no_inference":
+ *                             Create table solely from the Avro schema
+ *                             definition, when @ref
+ *                             gpudb::create_table_external_avro_schema
+ *                             "avro_schema" exists; do not infer from data.
+ *                             Supported values:
+ *                             <ul>
+ *                                 <li>@ref gpudb::create_table_external_true
+ *                                     "create_table_external_true"
+ *                                 <li>@ref gpudb::create_table_external_false
+ *                                     "create_table_external_false"
+ *                             </ul>
  *                         <li>@ref
  *                             gpudb::create_table_external_bad_record_table_limit
  *                             "create_table_external_bad_record_table_limit":
@@ -19708,6 +20067,18 @@ CreateTableExternalResponse& createTableExternal( const CreateTableExternalReque
  *                             table per rank is limited to @ref
  *                             gpudb::create_table_external_bad_record_table_limit
  *                             "bad_record_table_limit".
+ *                         <li>@ref
+ *                             gpudb::create_table_external_bad_record_table_name
+ *                             "create_table_external_bad_record_table_name":
+ *                             Name of a table to which records that were
+ *                             rejected are written. The bad-record-table has
+ *                             the following columns: line_number (long),
+ *                             line_rejected (string), error_message (string).
+ *                             When @ref
+ *                             gpudb::create_table_external_error_handling
+ *                             "error_handling" is @ref
+ *                             gpudb::create_table_external_abort "abort", bad
+ *                             records table is not populated.
  *                         <li>@ref gpudb::create_table_external_batch_size
  *                             "create_table_external_batch_size": Number of
  *                             records to insert per batch when inserting data.
@@ -19733,66 +20104,164 @@ CreateTableExternalResponse& createTableExternal( const CreateTableExternalReque
  *                         <li>@ref
  *                             gpudb::create_table_external_columns_to_load
  *                             "create_table_external_columns_to_load":
- *                             Specifies a comma-delimited list of columns from
- *                             the source data to load.  If more than one file
- *                             is being loaded, this list applies to all files.
- *                             Column numbers can be specified discretely or as
- *                             a range.  For example, a value of '5,7,1..3'
- *                             will insert values from the fifth column in the
- *                             source data into the first column in the target
- *                             table, from the seventh column in the source
- *                             data into the second column in the target table,
- *                             and from the first through third columns in the
- *                             source data into the third through fifth columns
- *                             in the target table.  If the source data
- *                             contains a header, column names matching the
- *                             file header names may be provided instead of
- *                             column numbers.  If the target table doesn't
- *                             exist, the table will be created with the
- *                             columns in this order.  If the target table does
- *                             exist with columns in a different order than the
- *                             source data, this list can be used to match the
- *                             order of the target table.  For example, a value
- *                             of 'C, B, A' will create a three column table
- *                             with column C, followed by column B, followed by
- *                             column A; or will insert those fields in that
- *                             order into a table created with columns in that
- *                             order.  If the target table exists, the column
- *                             names must match the source data field names for
- *                             a name-mapping to be successful.  Mutually
- *                             exclusive with @ref
+ *                             Specifies a comma-delimited list of source-data
+ *                             columns that supply the target table's columns.
+ *                             If more than one file is being loaded, this list
+ *                             applies to all files.  Mutually exclusive with
+ *                             @ref
+ *                             gpudb::create_table_external_columns_to_skip
+ *                             "columns_to_skip".  This list is a positional
+ *                             mapping onto the target table rather than a
+ *                             filter: the i-th entry identifies the source
+ *                             column that feeds the i-th column of the target
+ *                             table.  Entries may be column numbers, column
+ *                             names, or empty.  Column numbers are 1-based,
+ *                             specified discretely or as a range. For example,
+ *                             '5,7,,1..3' inserts the fifth source column into
+ *                             the first target column, the seventh into the
+ *                             second, null into the third, and the first
+ *                             through third into the fourth through sixth. A
+ *                             range may descend ('3..1') to reverse that
+ *                             group's order.  Zero is not a valid column
+ *                             number. Numbers are supported only for
+ *                             delimited-text and Avro sources.  Column names
+ *                             are strings, matching the source-data field
+ *                             names -- either the file's header names or the
+ *                             names supplied by @ref
+ *                             gpudb::create_table_external_name_columns_from_file
+ *                             "name_columns_from_file". Requires that the
+ *                             source data have column names. Names are matched
+ *                             case-sensitively, and a name not present in the
+ *                             source will fail.  An empty entry, acting as a
+ *                             placeholder meaning that no source column feeds
+ *                             the corresponding target column.  Numbers and
+ *                             names cannot be mixed: a single non-numeric
+ *                             entry causes the entire list to be interpreted
+ *                             as names.  If the external table has no column
+ *                             definition, it is created with these columns in
+ *                             this order, and the list may name any subset of
+ *                             the source columns.  If the external table has a
+ *                             column definition, the number of entries must
+ *                             equal the table's column count. Use empty
+ *                             entries to pad the list to the table's width.
+ *                             Because the mapping is positional, this option
+ *                             can also reorder source columns into the table's
+ *                             column order -- for example 'C, B, A' for an
+ *                             external table whose columns are C, B, A.  Note:
+ *                             specifying @ref
+ *                             gpudb::create_table_external_columns_to_load
+ *                             "columns_to_load" disables server-side
+ *                             population of target columns that no source
+ *                             column feeds. Such columns receive NULL instead
+ *                             of their default value, 'init_with_now', or
+ *                             'init_with_uuid' value; if the column is
+ *                             non-nullable, the record is rejected. To have
+ *                             unfed target columns take their defaults, omit
+ *                             @ref
+ *                             gpudb::create_table_external_columns_to_load
+ *                             "columns_to_load" and rely on name-based
+ *                             matching, optionally with @ref
  *                             gpudb::create_table_external_columns_to_skip
  *                             "columns_to_skip".
  *                         <li>@ref
  *                             gpudb::create_table_external_columns_to_skip
  *                             "create_table_external_columns_to_skip":
- *                             Specifies a comma-delimited list of columns from
- *                             the source data to skip.  Mutually exclusive
- *                             with @ref
+ *                             Specifies a comma-delimited list of source-data
+ *                             columns to exclude from the load. If more than
+ *                             one file is being loaded, this list applies to
+ *                             all files.  Mutually exclusive with @ref
  *                             gpudb::create_table_external_columns_to_load
- *                             "columns_to_load".
+ *                             "columns_to_load".  Entries may be column names
+ *                             matching the source-data field names (the file's
+ *                             header names, or the names supplied by @ref
+ *                             gpudb::create_table_external_name_columns_from_file
+ *                             "name_columns_from_file", matched
+ *                             case-sensitively), or 1-based column numbers.
+ *                             Numbers are supported only for delimited-text
+ *                             sources. Name-based entries require the source
+ *                             data to have column names.  If the external
+ *                             table has no column definition, the non-excluded
+ *                             source columns define the external table's
+ *                             columns, in source-data order.  If the external
+ *                             table has a column definition, the non-excluded
+ *                             source columns are matched to its columns by
+ *                             name, case-insensitively — unlike @ref
+ *                             gpudb::create_table_external_columns_to_load
+ *                             "columns_to_load", this option does not change
+ *                             how that matching is done. The order and number
+ *                             of source columns therefore need not correspond
+ *                             to the external table's columns, and source
+ *                             columns matching none of them need not be
+ *                             listed; they are ignored.  Excluding a source
+ *                             column that corresponds to a target table column
+ *                             causes that target column to be populated from
+ *                             its default value, 'init_with_*' property, or
+ *                             null.  This makes @ref
+ *                             gpudb::create_table_external_columns_to_skip
+ *                             "columns_to_skip" the means of preferring a
+ *                             target column's default over a value present in
+ *                             the source data.  If the external table has a
+ *                             column definition and the source data has no
+ *                             column names (no header row and no @ref
+ *                             gpudb::create_table_external_name_columns_from_file
+ *                             "name_columns_from_file"), the non-excluded
+ *                             source columns are matched to its columns by
+ *                             position rather than by name; the source column
+ *                             count must then equal the external table's
+ *                             column count plus the number of columns skipped.
  *                         <li>@ref
  *                             gpudb::create_table_external_compression_type
  *                             "create_table_external_compression_type": Source
- *                             data compression type.
+ *                             data compression type: which files are checked
+ *                             for compression. A checked file compressed as
+ *                             gzip, bzip2, zstd or lz4 is recognized by its
+ *                             format and decompressed; other files are read as
+ *                             is, so a load can mix compressed and
+ *                             uncompressed files. Compressed data that is
+ *                             corrupt or truncated fails the load. Only
+ *                             delimited_text and json files are decompressed;
+ *                             other file types accept only auto and none, and
+ *                             are read as is.
  *                             Supported values:
  *                             <ul>
  *                                 <li>@ref gpudb::create_table_external_none
  *                                     "create_table_external_none": No
- *                                     compression.
+ *                                     decompression: files are read as is.
  *                                 <li>@ref gpudb::create_table_external_auto
- *                                     "create_table_external_auto": Auto
- *                                     detect compression type.
+ *                                     "create_table_external_auto": Decompress
+ *                                     files whose names end in .gz, .bz2, .zst
+ *                                     or .lz4.
  *                                 <li>@ref gpudb::create_table_external_gzip
- *                                     "create_table_external_gzip": gzip file
- *                                     compression.
+ *                                     "create_table_external_gzip": Check
+ *                                     every file, whatever its name. Named for
+ *                                     gzip, but any supported format is
+ *                                     decompressed.
  *                                 <li>@ref gpudb::create_table_external_bzip2
- *                                     "create_table_external_bzip2": bzip2
- *                                     file compression.
+ *                                     "create_table_external_bzip2": Check
+ *                                     every file, whatever its name. Named for
+ *                                     bzip2, but any supported format is
+ *                                     decompressed.
+ *                                 <li>@ref gpudb::create_table_external_zstd
+ *                                     "create_table_external_zstd": Check
+ *                                     every file, whatever its name. Named for
+ *                                     zstd, but any supported format is
+ *                                     decompressed.
  *                             </ul>
  *                             The default value is @ref
  *                             gpudb::create_table_external_auto
  *                             "create_table_external_auto".
+ *                         <li>@ref
+ *                             gpudb::create_table_external_datalake_catalog
+ *                             "create_table_external_datalake_catalog": Name
+ *                             of an existing datalake(iceberg) catalog used in
+ *                             loading files.
+ *                         <li>@ref gpudb::create_table_external_datalake_path
+ *                             "create_table_external_datalake_path": Path of
+ *                             datalake(iceberg) object.
+ *                         <li>@ref
+ *                             gpudb::create_table_external_datalake_snapshot
+ *                             "create_table_external_datalake_snapshot":
+ *                             Snapshot ID of datalake(iceberg) object.
  *                         <li>@ref
  *                             gpudb::create_table_external_datasource_name
  *                             "create_table_external_datasource_name": Name of
@@ -19838,17 +20307,27 @@ CreateTableExternalResponse& createTableExternal( const CreateTableExternalReque
  *                             "%m/%d/%Y %H:%M:%S" }' would be used to
  *                             interpret text as "05/04/2000 12:12:11".
  *                         <li>@ref
- *                             gpudb::create_table_external_datalake_catalog
- *                             "create_table_external_datalake_catalog": Name
- *                             of an existing datalake(iceberg) catalog used in
- *                             loading files.
- *                         <li>@ref gpudb::create_table_external_datalake_path
- *                             "create_table_external_datalake_path": Path of
- *                             datalake(iceberg) object.
- *                         <li>@ref
- *                             gpudb::create_table_external_datalake_snapshot
- *                             "create_table_external_datalake_snapshot":
- *                             Snapshot ID of datalake(iceberg) object.
+ *                             gpudb::create_table_external_enable_inplace_updates
+ *                             "create_table_external_enable_inplace_updates":
+ *                             Applies only when upserting (when
+ *                             update_on_existing_pk is true). If set to true
+ *                             (the default), an existing record matched by
+ *                             primary key is modified in place. If set to
+ *                             false, the matched record is updated by deleting
+ *                             it and inserting a replacement (delete and
+ *                             insert), which prevents the change from being
+ *                             reflected in dependent materialized views until
+ *                             they are refreshed.
+ *                             Supported values:
+ *                             <ul>
+ *                                 <li>@ref gpudb::create_table_external_true
+ *                                     "create_table_external_true"
+ *                                 <li>@ref gpudb::create_table_external_false
+ *                                     "create_table_external_false"
+ *                             </ul>
+ *                             The default value is @ref
+ *                             gpudb::create_table_external_true
+ *                             "create_table_external_true".
  *                         <li>@ref gpudb::create_table_external_error_handling
  *                             "create_table_external_error_handling":
  *                             Specifies how errors should be handled upon
@@ -19868,7 +20347,9 @@ CreateTableExternalResponse& createTableExternal( const CreateTableExternalReque
  *                                 <li>@ref
  *                                     gpudb::create_table_external_ignore_bad_records
  *                                     "create_table_external_ignore_bad_records":
- *                                     Alias for skip.
+ *                                     Deprecated. Alias for @ref
+ *                                     gpudb::create_table_external_skip
+ *                                     "skip".
  *                                 <li>@ref gpudb::create_table_external_abort
  *                                     "create_table_external_abort": Stops
  *                                     current insertion and aborts entire
@@ -20152,6 +20633,11 @@ CreateTableExternalResponse& createTableExternal( const CreateTableExternalReque
  *                             "create_table_external_local_time_offset": Apply
  *                             an offset to Avro local timestamp columns.
  *                         <li>@ref
+ *                             gpudb::create_table_external_max_consecutive_invalid_schema_failure
+ *                             "create_table_external_max_consecutive_invalid_schema_failure":
+ *                             Max records to skip due to schema related
+ *                             errors, before failing.
+ *                         <li>@ref
  *                             gpudb::create_table_external_max_records_to_load
  *                             "create_table_external_max_records_to_load":
  *                             Limit the number of records to load in this
@@ -20165,28 +20651,54 @@ CreateTableExternalResponse& createTableExternal( const CreateTableExternalReque
  *                             gpudb::create_table_external_name_columns_from_file
  *                             "create_table_external_name_columns_from_file":
  *                             Specifies a comma-delimited list of column names
- *                             to be used as the source-data column names.  If
- *                             the file has a header row (i.e., @ref
+ *                             to be used as the source-data column names.
+ *                             Supported for delimited-text sources only.  The
+ *                             i-th name in this list applies to the i-th
+ *                             column in the file. If the file has a header row
+ *                             (i.e., @ref
  *                             gpudb::create_table_external_text_has_header
  *                             "text_has_header" is @ref
  *                             gpudb::create_table_external_true "true"), these
- *                             names override the file's header names.  If the
- *                             file has no header row, these names are used as
- *                             the source-data column names. Either way, the
- *                             i-th name in this list applies to the i-th
- *                             column in the file, enabling name-based matching
- *                             against the target table's columns (and use with
+ *                             names override the file's header names. If the
+ *                             file has no header row, these names become the
+ *                             source-data column names.  Naming the source
+ *                             columns enables name-based matching against the
+ *                             target table's columns, and permits name-based
  *                             @ref
  *                             gpudb::create_table_external_columns_to_load
  *                             "columns_to_load" / @ref
  *                             gpudb::create_table_external_columns_to_skip
- *                             "columns_to_skip").
+ *                             "columns_to_skip", which otherwise require a
+ *                             header row.  Note: for a source with no header
+ *                             row, supplying this option changes how source
+ *                             columns are matched to target columns -- from
+ *                             positional matching to matching by name. Target
+ *                             columns with no matching source column are then
+ *                             populated from their defaults or null rather
+ *                             than being filled positionally.  The list is not
+ *                             validated against the file's actual column
+ *                             count. If it is shorter, the trailing source
+ *                             columns are left unnamed.
  *                         <li>@ref
  *                             gpudb::create_table_external_num_tasks_per_rank
  *                             "create_table_external_num_tasks_per_rank":
  *                             Number of tasks for reading file per rank.
  *                             Default will be system configuration parameter,
- *                             external_file_reader_num_tasks.
+ *                             <a
+ *                             href="../../../config/#config-main-external-files"
+ *                             target="_top">external_file_reader_num_tasks</a>.
+ *                         <li>@ref
+ *                             gpudb::create_table_external_pk_conflict_predicate_higher
+ *                             "create_table_external_pk_conflict_predicate_higher":
+ *                             The record with higher value for the column
+ *                             resolves the primary-key insert conflict. The
+ *                             default value is ''.
+ *                         <li>@ref
+ *                             gpudb::create_table_external_pk_conflict_predicate_lower
+ *                             "create_table_external_pk_conflict_predicate_lower":
+ *                             The record with lower value for the column
+ *                             resolves the primary-key insert conflict. The
+ *                             default value is ''.
  *                         <li>@ref gpudb::create_table_external_poll_interval
  *                             "create_table_external_poll_interval": If @ref
  *                             gpudb::create_table_external_true "true", the
@@ -20224,6 +20736,27 @@ CreateTableExternalResponse& createTableExternal( const CreateTableExternalReque
  *                             The default value is @ref
  *                             gpudb::create_table_external_manual
  *                             "create_table_external_manual".
+ *                         <li>@ref gpudb::create_table_external_remote_query
+ *                             "create_table_external_remote_query": Remote SQL
+ *                             query from which data will be sourced.
+ *                         <li>@ref
+ *                             gpudb::create_table_external_remote_query_filter_column
+ *                             "create_table_external_remote_query_filter_column":
+ *                             Name of column to be used for splitting @ref
+ *                             gpudb::create_table_external_remote_query
+ *                             "remote_query" into multiple sub-queries using
+ *                             the data distribution of given column.
+ *                         <li>@ref
+ *                             gpudb::create_table_external_remote_query_increasing_column
+ *                             "create_table_external_remote_query_increasing_column":
+ *                             Column on subscribed remote query result that
+ *                             will increase for new records (e.g., TIMESTAMP).
+ *                         <li>@ref
+ *                             gpudb::create_table_external_remote_query_partition_column
+ *                             "create_table_external_remote_query_partition_column":
+ *                             Alias name for @ref
+ *                             gpudb::create_table_external_remote_query_filter_column
+ *                             "remote_query_filter_column".
  *                         <li>@ref
  *                             gpudb::create_table_external_schema_registry_connection_retries
  *                             "create_table_external_schema_registry_connection_retries":
@@ -20239,11 +20772,6 @@ CreateTableExternalResponse& createTableExternal( const CreateTableExternalReque
  *                             "create_table_external_schema_registry_max_consecutive_connection_failures":
  *                             Max records to skip due to SR connection
  *                             failures, before failing.
- *                         <li>@ref
- *                             gpudb::create_table_external_max_consecutive_invalid_schema_failure
- *                             "create_table_external_max_consecutive_invalid_schema_failure":
- *                             Max records to skip due to schema related
- *                             errors, before failing.
  *                         <li>@ref
  *                             gpudb::create_table_external_schema_registry_schema_name
  *                             "create_table_external_schema_registry_schema_name":
@@ -20493,49 +21021,6 @@ CreateTableExternalResponse& createTableExternal( const CreateTableExternalReque
  *                             The default value is @ref
  *                             gpudb::create_table_external_speed
  *                             "create_table_external_speed".
- *                         <li>@ref gpudb::create_table_external_remote_query
- *                             "create_table_external_remote_query": Remote SQL
- *                             query from which data will be sourced.
- *                         <li>@ref
- *                             gpudb::create_table_external_remote_query_filter_column
- *                             "create_table_external_remote_query_filter_column":
- *                             Name of column to be used for splitting @ref
- *                             gpudb::create_table_external_remote_query
- *                             "remote_query" into multiple sub-queries using
- *                             the data distribution of given column.
- *                         <li>@ref
- *                             gpudb::create_table_external_remote_query_increasing_column
- *                             "create_table_external_remote_query_increasing_column":
- *                             Column on subscribed remote query result that
- *                             will increase for new records (e.g., TIMESTAMP).
- *                         <li>@ref
- *                             gpudb::create_table_external_remote_query_partition_column
- *                             "create_table_external_remote_query_partition_column":
- *                             Alias name for @ref
- *                             gpudb::create_table_external_remote_query_filter_column
- *                             "remote_query_filter_column".
- *                         <li>@ref
- *                             gpudb::create_table_external_enable_inplace_updates
- *                             "create_table_external_enable_inplace_updates":
- *                             Applies only when upserting (when
- *                             update_on_existing_pk is true). If set to true
- *                             (the default), an existing record matched by
- *                             primary key is modified in place. If set to
- *                             false, the matched record is updated by deleting
- *                             it and inserting a replacement (delete and
- *                             insert), which prevents the change from being
- *                             reflected in dependent materialized views until
- *                             they are refreshed.
- *                             Supported values:
- *                             <ul>
- *                                 <li>@ref gpudb::create_table_external_true
- *                                     "create_table_external_true"
- *                                 <li>@ref gpudb::create_table_external_false
- *                                     "create_table_external_false"
- *                             </ul>
- *                             The default value is @ref
- *                             gpudb::create_table_external_true
- *                             "create_table_external_true".
  *                         <li>@ref
  *                             gpudb::create_table_external_update_on_existing_pk
  *                             "create_table_external_update_on_existing_pk":
@@ -20643,21 +21128,57 @@ CreateTableExternalResponse createTableExternal( const std::string& tableName,
  *                                source.
  *                                <ul>
  *                                    <li>@ref
- *                                        gpudb::create_table_external_type_id
- *                                        "create_table_external_type_id": ID
- *                                        of a currently registered <a
- *                                        href="../../../concepts/types/"
- *                                        target="_top">type</a>.
+ *                                        gpudb::create_table_external_chunk_column_max_memory
+ *                                        "create_table_external_chunk_column_max_memory":
+ *                                        Indicates the target maximum data
+ *                                        size for each column in a chunk to be
+ *                                        used for this table.
  *                                    <li>@ref
- *                                        gpudb::create_table_external_no_error_if_exists
- *                                        "create_table_external_no_error_if_exists":
+ *                                        gpudb::create_table_external_chunk_max_memory
+ *                                        "create_table_external_chunk_max_memory":
+ *                                        Indicates the target maximum data
+ *                                        size for all columns in a chunk to be
+ *                                        used for this table.
+ *                                    <li>@ref
+ *                                        gpudb::create_table_external_chunk_size
+ *                                        "create_table_external_chunk_size":
+ *                                        Indicates the number of records per
+ *                                        chunk to be used for this table.
+ *                                    <li>@ref
+ *                                        gpudb::create_table_external_compression_codec
+ *                                        "create_table_external_compression_codec":
+ *                                        The default <a
+ *                                        href="../../../concepts/column_compression/"
+ *                                        target="_top">compression codec</a>
+ *                                        for this table's columns.
+ *                                    <li>@ref
+ *                                        gpudb::create_table_external_foreign_keys
+ *                                        "create_table_external_foreign_keys":
+ *                                        Semicolon-separated list of <a
+ *                                        href="../../../concepts/tables/#foreign-keys"
+ *                                        target="_top">foreign keys</a>, of
+ *                                        the format '(source_column_name [,
+ *                                        ...]) references
+ *                                        target_table_name(primary_key_column_name
+ *                                        [, ...]) [as foreign_key_name]'.
+ *                                    <li>@ref
+ *                                        gpudb::create_table_external_foreign_shard_key
+ *                                        "create_table_external_foreign_shard_key":
+ *                                        Foreign shard key of the format
+ *                                        'source_column references
+ *                                        shard_by_column from
+ *                                        target_table(primary_key_column)'.
+ *                                    <li>@ref
+ *                                        gpudb::create_table_external_is_automatic_partition
+ *                                        "create_table_external_is_automatic_partition":
  *                                        If @ref
  *                                        gpudb::create_table_external_true
- *                                        "true", prevents an error from
- *                                        occurring if the table already exists
- *                                        and is of the given type.  If a table
- *                                        with the same name but a different
- *                                        type exists, it is still an error.
+ *                                        "true", a new partition will be
+ *                                        created for values which don't fall
+ *                                        into an existing partition.
+ *                                        Currently, only supported for <a
+ *                                        href="../../../concepts/tables/#partitioning-by-list"
+ *                                        target="_top">list partitions</a>.
  *                                        Supported values:
  *                                        <ul>
  *                                            <li>@ref
@@ -20713,22 +21234,84 @@ CreateTableExternalResponse createTableExternal( const std::string& tableName,
  *                                        gpudb::create_table_external_false
  *                                        "create_table_external_false".
  *                                    <li>@ref
- *                                        gpudb::create_table_external_foreign_keys
- *                                        "create_table_external_foreign_keys":
- *                                        Semicolon-separated list of <a
- *                                        href="../../../concepts/tables/#foreign-keys"
- *                                        target="_top">foreign keys</a>, of
- *                                        the format '(source_column_name [,
- *                                        ...]) references
- *                                        target_table_name(primary_key_column_name
- *                                        [, ...]) [as foreign_key_name]'.
+ *                                        gpudb::create_table_external_is_result_table
+ *                                        "create_table_external_is_result_table":
+ *                                        Indicates whether the table is a <a
+ *                                        href="../../../concepts/tables_memory_only/"
+ *                                        target="_top">memory-only table</a>.
+ *                                        A result table cannot contain columns
+ *                                        with text_search <a
+ *                                        href="../../../concepts/types/#data-handling"
+ *                                        target="_top">data-handling</a>, and
+ *                                        it will not be retained if the server
+ *                                        is restarted.
+ *                                        Supported values:
+ *                                        <ul>
+ *                                            <li>@ref
+ *                                                gpudb::create_table_external_true
+ *                                                "create_table_external_true"
+ *                                            <li>@ref
+ *                                                gpudb::create_table_external_false
+ *                                                "create_table_external_false"
+ *                                        </ul>
+ *                                        The default value is @ref
+ *                                        gpudb::create_table_external_false
+ *                                        "create_table_external_false".
  *                                    <li>@ref
- *                                        gpudb::create_table_external_foreign_shard_key
- *                                        "create_table_external_foreign_shard_key":
- *                                        Foreign shard key of the format
- *                                        'source_column references
- *                                        shard_by_column from
- *                                        target_table(primary_key_column)'.
+ *                                        gpudb::create_table_external_no_error_if_exists
+ *                                        "create_table_external_no_error_if_exists":
+ *                                        If @ref
+ *                                        gpudb::create_table_external_true
+ *                                        "true", prevents an error from
+ *                                        occurring if the table already exists
+ *                                        and is of the given type.  If a table
+ *                                        with the same name but a different
+ *                                        type exists, it is still an error.
+ *                                        Supported values:
+ *                                        <ul>
+ *                                            <li>@ref
+ *                                                gpudb::create_table_external_true
+ *                                                "create_table_external_true"
+ *                                            <li>@ref
+ *                                                gpudb::create_table_external_false
+ *                                                "create_table_external_false"
+ *                                        </ul>
+ *                                        The default value is @ref
+ *                                        gpudb::create_table_external_false
+ *                                        "create_table_external_false".
+ *                                    <li>@ref
+ *                                        gpudb::create_table_external_partition_definitions
+ *                                        "create_table_external_partition_definitions":
+ *                                        Comma-separated list of partition
+ *                                        definitions, whose format depends on
+ *                                        the choice of @ref
+ *                                        gpudb::create_table_external_partition_type
+ *                                        "partition_type".  See <a
+ *                                        href="../../../concepts/tables/#partitioning-by-range"
+ *                                        target="_top">range partitioning</a>,
+ *                                        <a
+ *                                        href="../../../concepts/tables/#partitioning-by-interval"
+ *                                        target="_top">interval
+ *                                        partitioning</a>, <a
+ *                                        href="../../../concepts/tables/#partitioning-by-list"
+ *                                        target="_top">list partitioning</a>,
+ *                                        <a
+ *                                        href="../../../concepts/tables/#partitioning-by-hash"
+ *                                        target="_top">hash partitioning</a>,
+ *                                        or <a
+ *                                        href="../../../concepts/tables/#partitioning-by-series"
+ *                                        target="_top">series partitioning</a>
+ *                                        for example formats.
+ *                                    <li>@ref
+ *                                        gpudb::create_table_external_partition_keys
+ *                                        "create_table_external_partition_keys":
+ *                                        Comma-separated list of partition
+ *                                        keys, which are the columns or column
+ *                                        expressions by which records will be
+ *                                        assigned to partitions defined by
+ *                                        @ref
+ *                                        gpudb::create_table_external_partition_definitions
+ *                                        "partition_definitions".
  *                                    <li>@ref
  *                                        gpudb::create_table_external_partition_type
  *                                        "create_table_external_partition_type":
@@ -20775,137 +21358,46 @@ CreateTableExternalResponse createTableExternal( const std::string& tableName,
  *                                                partitioning</a>.
  *                                        </ul>
  *                                    <li>@ref
- *                                        gpudb::create_table_external_partition_keys
- *                                        "create_table_external_partition_keys":
- *                                        Comma-separated list of partition
- *                                        keys, which are the columns or column
- *                                        expressions by which records will be
- *                                        assigned to partitions defined by
- *                                        @ref
- *                                        gpudb::create_table_external_partition_definitions
- *                                        "partition_definitions".
- *                                    <li>@ref
- *                                        gpudb::create_table_external_partition_definitions
- *                                        "create_table_external_partition_definitions":
- *                                        Comma-separated list of partition
- *                                        definitions, whose format depends on
- *                                        the choice of @ref
- *                                        gpudb::create_table_external_partition_type
- *                                        "partition_type".  See <a
- *                                        href="../../../concepts/tables/#partitioning-by-range"
- *                                        target="_top">range partitioning</a>,
- *                                        <a
- *                                        href="../../../concepts/tables/#partitioning-by-interval"
- *                                        target="_top">interval
- *                                        partitioning</a>, <a
- *                                        href="../../../concepts/tables/#partitioning-by-list"
- *                                        target="_top">list partitioning</a>,
- *                                        <a
- *                                        href="../../../concepts/tables/#partitioning-by-hash"
- *                                        target="_top">hash partitioning</a>,
- *                                        or <a
- *                                        href="../../../concepts/tables/#partitioning-by-series"
- *                                        target="_top">series partitioning</a>
- *                                        for example formats.
- *                                    <li>@ref
- *                                        gpudb::create_table_external_is_automatic_partition
- *                                        "create_table_external_is_automatic_partition":
- *                                        If @ref
- *                                        gpudb::create_table_external_true
- *                                        "true", a new partition will be
- *                                        created for values which don't fall
- *                                        into an existing partition.
- *                                        Currently, only supported for <a
- *                                        href="../../../concepts/tables/#partitioning-by-list"
- *                                        target="_top">list partitions</a>.
- *                                        Supported values:
- *                                        <ul>
- *                                            <li>@ref
- *                                                gpudb::create_table_external_true
- *                                                "create_table_external_true"
- *                                            <li>@ref
- *                                                gpudb::create_table_external_false
- *                                                "create_table_external_false"
- *                                        </ul>
- *                                        The default value is @ref
- *                                        gpudb::create_table_external_false
- *                                        "create_table_external_false".
- *                                    <li>@ref gpudb::create_table_external_ttl
- *                                        "create_table_external_ttl": Sets the
- *                                        <a href="../../../concepts/ttl/"
- *                                        target="_top">TTL</a> of the table
- *                                        specified in @a tableName.
- *                                    <li>@ref
- *                                        gpudb::create_table_external_chunk_size
- *                                        "create_table_external_chunk_size":
- *                                        Indicates the number of records per
- *                                        chunk to be used for this table.
- *                                    <li>@ref
- *                                        gpudb::create_table_external_chunk_column_max_memory
- *                                        "create_table_external_chunk_column_max_memory":
- *                                        Indicates the target maximum data
- *                                        size for each column in a chunk to be
- *                                        used for this table.
- *                                    <li>@ref
- *                                        gpudb::create_table_external_chunk_max_memory
- *                                        "create_table_external_chunk_max_memory":
- *                                        Indicates the target maximum data
- *                                        size for all columns in a chunk to be
- *                                        used for this table.
- *                                    <li>@ref
- *                                        gpudb::create_table_external_is_result_table
- *                                        "create_table_external_is_result_table":
- *                                        Indicates whether the table is a <a
- *                                        href="../../../concepts/tables_memory_only/"
- *                                        target="_top">memory-only table</a>.
- *                                        A result table cannot contain columns
- *                                        with text_search <a
- *                                        href="../../../concepts/types/#data-handling"
- *                                        target="_top">data-handling</a>, and
- *                                        it will not be retained if the server
- *                                        is restarted.
- *                                        Supported values:
- *                                        <ul>
- *                                            <li>@ref
- *                                                gpudb::create_table_external_true
- *                                                "create_table_external_true"
- *                                            <li>@ref
- *                                                gpudb::create_table_external_false
- *                                                "create_table_external_false"
- *                                        </ul>
- *                                        The default value is @ref
- *                                        gpudb::create_table_external_false
- *                                        "create_table_external_false".
- *                                    <li>@ref
  *                                        gpudb::create_table_external_strategy_definition
  *                                        "create_table_external_strategy_definition":
  *                                        The <a
  *                                        href="../../../rm/concepts/#tier-strategies"
  *                                        target="_top">tier strategy</a> for
  *                                        the table and its columns.
+ *                                    <li>@ref gpudb::create_table_external_ttl
+ *                                        "create_table_external_ttl": Sets the
+ *                                        <a href="../../../concepts/ttl/"
+ *                                        target="_top">TTL</a> of the table
+ *                                        specified in @a tableName.
  *                                    <li>@ref
- *                                        gpudb::create_table_external_compression_codec
- *                                        "create_table_external_compression_codec":
- *                                        The default <a
- *                                        href="../../../concepts/column_compression/"
- *                                        target="_top">compression codec</a>
- *                                        for this table's columns.
+ *                                        gpudb::create_table_external_type_id
+ *                                        "create_table_external_type_id": ID
+ *                                        of a currently registered <a
+ *                                        href="../../../concepts/types/"
+ *                                        target="_top">type</a>.
  *                                </ul>
  *                                The default value is an empty map.
  * @param[in] options  Optional parameters.
  *                     <ul>
+ *                         <li>@ref gpudb::create_table_external_avro_schema
+ *                             "create_table_external_avro_schema": String
+ *                             representing the Avro schema, for data that
+ *                             includes only records (i.e. does not embed its
+ *                             own schema).
  *                         <li>@ref
- *                             gpudb::create_table_external_bad_record_table_name
- *                             "create_table_external_bad_record_table_name":
- *                             Name of a table to which records that were
- *                             rejected are written. The bad-record-table has
- *                             the following columns: line_number (long),
- *                             line_rejected (string), error_message (string).
- *                             When @ref
- *                             gpudb::create_table_external_error_handling
- *                             "error_handling" is @ref
- *                             gpudb::create_table_external_abort "abort", bad
- *                             records table is not populated.
+ *                             gpudb::create_table_external_avro_schema_no_inference
+ *                             "create_table_external_avro_schema_no_inference":
+ *                             Create table solely from the Avro schema
+ *                             definition, when @ref
+ *                             gpudb::create_table_external_avro_schema
+ *                             "avro_schema" exists; do not infer from data.
+ *                             Supported values:
+ *                             <ul>
+ *                                 <li>@ref gpudb::create_table_external_true
+ *                                     "create_table_external_true"
+ *                                 <li>@ref gpudb::create_table_external_false
+ *                                     "create_table_external_false"
+ *                             </ul>
  *                         <li>@ref
  *                             gpudb::create_table_external_bad_record_table_limit
  *                             "create_table_external_bad_record_table_limit":
@@ -20924,6 +21416,18 @@ CreateTableExternalResponse createTableExternal( const std::string& tableName,
  *                             table per rank is limited to @ref
  *                             gpudb::create_table_external_bad_record_table_limit
  *                             "bad_record_table_limit".
+ *                         <li>@ref
+ *                             gpudb::create_table_external_bad_record_table_name
+ *                             "create_table_external_bad_record_table_name":
+ *                             Name of a table to which records that were
+ *                             rejected are written. The bad-record-table has
+ *                             the following columns: line_number (long),
+ *                             line_rejected (string), error_message (string).
+ *                             When @ref
+ *                             gpudb::create_table_external_error_handling
+ *                             "error_handling" is @ref
+ *                             gpudb::create_table_external_abort "abort", bad
+ *                             records table is not populated.
  *                         <li>@ref gpudb::create_table_external_batch_size
  *                             "create_table_external_batch_size": Number of
  *                             records to insert per batch when inserting data.
@@ -20949,66 +21453,164 @@ CreateTableExternalResponse createTableExternal( const std::string& tableName,
  *                         <li>@ref
  *                             gpudb::create_table_external_columns_to_load
  *                             "create_table_external_columns_to_load":
- *                             Specifies a comma-delimited list of columns from
- *                             the source data to load.  If more than one file
- *                             is being loaded, this list applies to all files.
- *                             Column numbers can be specified discretely or as
- *                             a range.  For example, a value of '5,7,1..3'
- *                             will insert values from the fifth column in the
- *                             source data into the first column in the target
- *                             table, from the seventh column in the source
- *                             data into the second column in the target table,
- *                             and from the first through third columns in the
- *                             source data into the third through fifth columns
- *                             in the target table.  If the source data
- *                             contains a header, column names matching the
- *                             file header names may be provided instead of
- *                             column numbers.  If the target table doesn't
- *                             exist, the table will be created with the
- *                             columns in this order.  If the target table does
- *                             exist with columns in a different order than the
- *                             source data, this list can be used to match the
- *                             order of the target table.  For example, a value
- *                             of 'C, B, A' will create a three column table
- *                             with column C, followed by column B, followed by
- *                             column A; or will insert those fields in that
- *                             order into a table created with columns in that
- *                             order.  If the target table exists, the column
- *                             names must match the source data field names for
- *                             a name-mapping to be successful.  Mutually
- *                             exclusive with @ref
+ *                             Specifies a comma-delimited list of source-data
+ *                             columns that supply the target table's columns.
+ *                             If more than one file is being loaded, this list
+ *                             applies to all files.  Mutually exclusive with
+ *                             @ref
+ *                             gpudb::create_table_external_columns_to_skip
+ *                             "columns_to_skip".  This list is a positional
+ *                             mapping onto the target table rather than a
+ *                             filter: the i-th entry identifies the source
+ *                             column that feeds the i-th column of the target
+ *                             table.  Entries may be column numbers, column
+ *                             names, or empty.  Column numbers are 1-based,
+ *                             specified discretely or as a range. For example,
+ *                             '5,7,,1..3' inserts the fifth source column into
+ *                             the first target column, the seventh into the
+ *                             second, null into the third, and the first
+ *                             through third into the fourth through sixth. A
+ *                             range may descend ('3..1') to reverse that
+ *                             group's order.  Zero is not a valid column
+ *                             number. Numbers are supported only for
+ *                             delimited-text and Avro sources.  Column names
+ *                             are strings, matching the source-data field
+ *                             names -- either the file's header names or the
+ *                             names supplied by @ref
+ *                             gpudb::create_table_external_name_columns_from_file
+ *                             "name_columns_from_file". Requires that the
+ *                             source data have column names. Names are matched
+ *                             case-sensitively, and a name not present in the
+ *                             source will fail.  An empty entry, acting as a
+ *                             placeholder meaning that no source column feeds
+ *                             the corresponding target column.  Numbers and
+ *                             names cannot be mixed: a single non-numeric
+ *                             entry causes the entire list to be interpreted
+ *                             as names.  If the external table has no column
+ *                             definition, it is created with these columns in
+ *                             this order, and the list may name any subset of
+ *                             the source columns.  If the external table has a
+ *                             column definition, the number of entries must
+ *                             equal the table's column count. Use empty
+ *                             entries to pad the list to the table's width.
+ *                             Because the mapping is positional, this option
+ *                             can also reorder source columns into the table's
+ *                             column order -- for example 'C, B, A' for an
+ *                             external table whose columns are C, B, A.  Note:
+ *                             specifying @ref
+ *                             gpudb::create_table_external_columns_to_load
+ *                             "columns_to_load" disables server-side
+ *                             population of target columns that no source
+ *                             column feeds. Such columns receive NULL instead
+ *                             of their default value, 'init_with_now', or
+ *                             'init_with_uuid' value; if the column is
+ *                             non-nullable, the record is rejected. To have
+ *                             unfed target columns take their defaults, omit
+ *                             @ref
+ *                             gpudb::create_table_external_columns_to_load
+ *                             "columns_to_load" and rely on name-based
+ *                             matching, optionally with @ref
  *                             gpudb::create_table_external_columns_to_skip
  *                             "columns_to_skip".
  *                         <li>@ref
  *                             gpudb::create_table_external_columns_to_skip
  *                             "create_table_external_columns_to_skip":
- *                             Specifies a comma-delimited list of columns from
- *                             the source data to skip.  Mutually exclusive
- *                             with @ref
+ *                             Specifies a comma-delimited list of source-data
+ *                             columns to exclude from the load. If more than
+ *                             one file is being loaded, this list applies to
+ *                             all files.  Mutually exclusive with @ref
  *                             gpudb::create_table_external_columns_to_load
- *                             "columns_to_load".
+ *                             "columns_to_load".  Entries may be column names
+ *                             matching the source-data field names (the file's
+ *                             header names, or the names supplied by @ref
+ *                             gpudb::create_table_external_name_columns_from_file
+ *                             "name_columns_from_file", matched
+ *                             case-sensitively), or 1-based column numbers.
+ *                             Numbers are supported only for delimited-text
+ *                             sources. Name-based entries require the source
+ *                             data to have column names.  If the external
+ *                             table has no column definition, the non-excluded
+ *                             source columns define the external table's
+ *                             columns, in source-data order.  If the external
+ *                             table has a column definition, the non-excluded
+ *                             source columns are matched to its columns by
+ *                             name, case-insensitively — unlike @ref
+ *                             gpudb::create_table_external_columns_to_load
+ *                             "columns_to_load", this option does not change
+ *                             how that matching is done. The order and number
+ *                             of source columns therefore need not correspond
+ *                             to the external table's columns, and source
+ *                             columns matching none of them need not be
+ *                             listed; they are ignored.  Excluding a source
+ *                             column that corresponds to a target table column
+ *                             causes that target column to be populated from
+ *                             its default value, 'init_with_*' property, or
+ *                             null.  This makes @ref
+ *                             gpudb::create_table_external_columns_to_skip
+ *                             "columns_to_skip" the means of preferring a
+ *                             target column's default over a value present in
+ *                             the source data.  If the external table has a
+ *                             column definition and the source data has no
+ *                             column names (no header row and no @ref
+ *                             gpudb::create_table_external_name_columns_from_file
+ *                             "name_columns_from_file"), the non-excluded
+ *                             source columns are matched to its columns by
+ *                             position rather than by name; the source column
+ *                             count must then equal the external table's
+ *                             column count plus the number of columns skipped.
  *                         <li>@ref
  *                             gpudb::create_table_external_compression_type
  *                             "create_table_external_compression_type": Source
- *                             data compression type.
+ *                             data compression type: which files are checked
+ *                             for compression. A checked file compressed as
+ *                             gzip, bzip2, zstd or lz4 is recognized by its
+ *                             format and decompressed; other files are read as
+ *                             is, so a load can mix compressed and
+ *                             uncompressed files. Compressed data that is
+ *                             corrupt or truncated fails the load. Only
+ *                             delimited_text and json files are decompressed;
+ *                             other file types accept only auto and none, and
+ *                             are read as is.
  *                             Supported values:
  *                             <ul>
  *                                 <li>@ref gpudb::create_table_external_none
  *                                     "create_table_external_none": No
- *                                     compression.
+ *                                     decompression: files are read as is.
  *                                 <li>@ref gpudb::create_table_external_auto
- *                                     "create_table_external_auto": Auto
- *                                     detect compression type.
+ *                                     "create_table_external_auto": Decompress
+ *                                     files whose names end in .gz, .bz2, .zst
+ *                                     or .lz4.
  *                                 <li>@ref gpudb::create_table_external_gzip
- *                                     "create_table_external_gzip": gzip file
- *                                     compression.
+ *                                     "create_table_external_gzip": Check
+ *                                     every file, whatever its name. Named for
+ *                                     gzip, but any supported format is
+ *                                     decompressed.
  *                                 <li>@ref gpudb::create_table_external_bzip2
- *                                     "create_table_external_bzip2": bzip2
- *                                     file compression.
+ *                                     "create_table_external_bzip2": Check
+ *                                     every file, whatever its name. Named for
+ *                                     bzip2, but any supported format is
+ *                                     decompressed.
+ *                                 <li>@ref gpudb::create_table_external_zstd
+ *                                     "create_table_external_zstd": Check
+ *                                     every file, whatever its name. Named for
+ *                                     zstd, but any supported format is
+ *                                     decompressed.
  *                             </ul>
  *                             The default value is @ref
  *                             gpudb::create_table_external_auto
  *                             "create_table_external_auto".
+ *                         <li>@ref
+ *                             gpudb::create_table_external_datalake_catalog
+ *                             "create_table_external_datalake_catalog": Name
+ *                             of an existing datalake(iceberg) catalog used in
+ *                             loading files.
+ *                         <li>@ref gpudb::create_table_external_datalake_path
+ *                             "create_table_external_datalake_path": Path of
+ *                             datalake(iceberg) object.
+ *                         <li>@ref
+ *                             gpudb::create_table_external_datalake_snapshot
+ *                             "create_table_external_datalake_snapshot":
+ *                             Snapshot ID of datalake(iceberg) object.
  *                         <li>@ref
  *                             gpudb::create_table_external_datasource_name
  *                             "create_table_external_datasource_name": Name of
@@ -21054,17 +21656,27 @@ CreateTableExternalResponse createTableExternal( const std::string& tableName,
  *                             "%m/%d/%Y %H:%M:%S" }' would be used to
  *                             interpret text as "05/04/2000 12:12:11".
  *                         <li>@ref
- *                             gpudb::create_table_external_datalake_catalog
- *                             "create_table_external_datalake_catalog": Name
- *                             of an existing datalake(iceberg) catalog used in
- *                             loading files.
- *                         <li>@ref gpudb::create_table_external_datalake_path
- *                             "create_table_external_datalake_path": Path of
- *                             datalake(iceberg) object.
- *                         <li>@ref
- *                             gpudb::create_table_external_datalake_snapshot
- *                             "create_table_external_datalake_snapshot":
- *                             Snapshot ID of datalake(iceberg) object.
+ *                             gpudb::create_table_external_enable_inplace_updates
+ *                             "create_table_external_enable_inplace_updates":
+ *                             Applies only when upserting (when
+ *                             update_on_existing_pk is true). If set to true
+ *                             (the default), an existing record matched by
+ *                             primary key is modified in place. If set to
+ *                             false, the matched record is updated by deleting
+ *                             it and inserting a replacement (delete and
+ *                             insert), which prevents the change from being
+ *                             reflected in dependent materialized views until
+ *                             they are refreshed.
+ *                             Supported values:
+ *                             <ul>
+ *                                 <li>@ref gpudb::create_table_external_true
+ *                                     "create_table_external_true"
+ *                                 <li>@ref gpudb::create_table_external_false
+ *                                     "create_table_external_false"
+ *                             </ul>
+ *                             The default value is @ref
+ *                             gpudb::create_table_external_true
+ *                             "create_table_external_true".
  *                         <li>@ref gpudb::create_table_external_error_handling
  *                             "create_table_external_error_handling":
  *                             Specifies how errors should be handled upon
@@ -21084,7 +21696,9 @@ CreateTableExternalResponse createTableExternal( const std::string& tableName,
  *                                 <li>@ref
  *                                     gpudb::create_table_external_ignore_bad_records
  *                                     "create_table_external_ignore_bad_records":
- *                                     Alias for skip.
+ *                                     Deprecated. Alias for @ref
+ *                                     gpudb::create_table_external_skip
+ *                                     "skip".
  *                                 <li>@ref gpudb::create_table_external_abort
  *                                     "create_table_external_abort": Stops
  *                                     current insertion and aborts entire
@@ -21368,6 +21982,11 @@ CreateTableExternalResponse createTableExternal( const std::string& tableName,
  *                             "create_table_external_local_time_offset": Apply
  *                             an offset to Avro local timestamp columns.
  *                         <li>@ref
+ *                             gpudb::create_table_external_max_consecutive_invalid_schema_failure
+ *                             "create_table_external_max_consecutive_invalid_schema_failure":
+ *                             Max records to skip due to schema related
+ *                             errors, before failing.
+ *                         <li>@ref
  *                             gpudb::create_table_external_max_records_to_load
  *                             "create_table_external_max_records_to_load":
  *                             Limit the number of records to load in this
@@ -21381,28 +22000,54 @@ CreateTableExternalResponse createTableExternal( const std::string& tableName,
  *                             gpudb::create_table_external_name_columns_from_file
  *                             "create_table_external_name_columns_from_file":
  *                             Specifies a comma-delimited list of column names
- *                             to be used as the source-data column names.  If
- *                             the file has a header row (i.e., @ref
+ *                             to be used as the source-data column names.
+ *                             Supported for delimited-text sources only.  The
+ *                             i-th name in this list applies to the i-th
+ *                             column in the file. If the file has a header row
+ *                             (i.e., @ref
  *                             gpudb::create_table_external_text_has_header
  *                             "text_has_header" is @ref
  *                             gpudb::create_table_external_true "true"), these
- *                             names override the file's header names.  If the
- *                             file has no header row, these names are used as
- *                             the source-data column names. Either way, the
- *                             i-th name in this list applies to the i-th
- *                             column in the file, enabling name-based matching
- *                             against the target table's columns (and use with
+ *                             names override the file's header names. If the
+ *                             file has no header row, these names become the
+ *                             source-data column names.  Naming the source
+ *                             columns enables name-based matching against the
+ *                             target table's columns, and permits name-based
  *                             @ref
  *                             gpudb::create_table_external_columns_to_load
  *                             "columns_to_load" / @ref
  *                             gpudb::create_table_external_columns_to_skip
- *                             "columns_to_skip").
+ *                             "columns_to_skip", which otherwise require a
+ *                             header row.  Note: for a source with no header
+ *                             row, supplying this option changes how source
+ *                             columns are matched to target columns -- from
+ *                             positional matching to matching by name. Target
+ *                             columns with no matching source column are then
+ *                             populated from their defaults or null rather
+ *                             than being filled positionally.  The list is not
+ *                             validated against the file's actual column
+ *                             count. If it is shorter, the trailing source
+ *                             columns are left unnamed.
  *                         <li>@ref
  *                             gpudb::create_table_external_num_tasks_per_rank
  *                             "create_table_external_num_tasks_per_rank":
  *                             Number of tasks for reading file per rank.
  *                             Default will be system configuration parameter,
- *                             external_file_reader_num_tasks.
+ *                             <a
+ *                             href="../../../config/#config-main-external-files"
+ *                             target="_top">external_file_reader_num_tasks</a>.
+ *                         <li>@ref
+ *                             gpudb::create_table_external_pk_conflict_predicate_higher
+ *                             "create_table_external_pk_conflict_predicate_higher":
+ *                             The record with higher value for the column
+ *                             resolves the primary-key insert conflict. The
+ *                             default value is ''.
+ *                         <li>@ref
+ *                             gpudb::create_table_external_pk_conflict_predicate_lower
+ *                             "create_table_external_pk_conflict_predicate_lower":
+ *                             The record with lower value for the column
+ *                             resolves the primary-key insert conflict. The
+ *                             default value is ''.
  *                         <li>@ref gpudb::create_table_external_poll_interval
  *                             "create_table_external_poll_interval": If @ref
  *                             gpudb::create_table_external_true "true", the
@@ -21440,6 +22085,27 @@ CreateTableExternalResponse createTableExternal( const std::string& tableName,
  *                             The default value is @ref
  *                             gpudb::create_table_external_manual
  *                             "create_table_external_manual".
+ *                         <li>@ref gpudb::create_table_external_remote_query
+ *                             "create_table_external_remote_query": Remote SQL
+ *                             query from which data will be sourced.
+ *                         <li>@ref
+ *                             gpudb::create_table_external_remote_query_filter_column
+ *                             "create_table_external_remote_query_filter_column":
+ *                             Name of column to be used for splitting @ref
+ *                             gpudb::create_table_external_remote_query
+ *                             "remote_query" into multiple sub-queries using
+ *                             the data distribution of given column.
+ *                         <li>@ref
+ *                             gpudb::create_table_external_remote_query_increasing_column
+ *                             "create_table_external_remote_query_increasing_column":
+ *                             Column on subscribed remote query result that
+ *                             will increase for new records (e.g., TIMESTAMP).
+ *                         <li>@ref
+ *                             gpudb::create_table_external_remote_query_partition_column
+ *                             "create_table_external_remote_query_partition_column":
+ *                             Alias name for @ref
+ *                             gpudb::create_table_external_remote_query_filter_column
+ *                             "remote_query_filter_column".
  *                         <li>@ref
  *                             gpudb::create_table_external_schema_registry_connection_retries
  *                             "create_table_external_schema_registry_connection_retries":
@@ -21455,11 +22121,6 @@ CreateTableExternalResponse createTableExternal( const std::string& tableName,
  *                             "create_table_external_schema_registry_max_consecutive_connection_failures":
  *                             Max records to skip due to SR connection
  *                             failures, before failing.
- *                         <li>@ref
- *                             gpudb::create_table_external_max_consecutive_invalid_schema_failure
- *                             "create_table_external_max_consecutive_invalid_schema_failure":
- *                             Max records to skip due to schema related
- *                             errors, before failing.
  *                         <li>@ref
  *                             gpudb::create_table_external_schema_registry_schema_name
  *                             "create_table_external_schema_registry_schema_name":
@@ -21709,49 +22370,6 @@ CreateTableExternalResponse createTableExternal( const std::string& tableName,
  *                             The default value is @ref
  *                             gpudb::create_table_external_speed
  *                             "create_table_external_speed".
- *                         <li>@ref gpudb::create_table_external_remote_query
- *                             "create_table_external_remote_query": Remote SQL
- *                             query from which data will be sourced.
- *                         <li>@ref
- *                             gpudb::create_table_external_remote_query_filter_column
- *                             "create_table_external_remote_query_filter_column":
- *                             Name of column to be used for splitting @ref
- *                             gpudb::create_table_external_remote_query
- *                             "remote_query" into multiple sub-queries using
- *                             the data distribution of given column.
- *                         <li>@ref
- *                             gpudb::create_table_external_remote_query_increasing_column
- *                             "create_table_external_remote_query_increasing_column":
- *                             Column on subscribed remote query result that
- *                             will increase for new records (e.g., TIMESTAMP).
- *                         <li>@ref
- *                             gpudb::create_table_external_remote_query_partition_column
- *                             "create_table_external_remote_query_partition_column":
- *                             Alias name for @ref
- *                             gpudb::create_table_external_remote_query_filter_column
- *                             "remote_query_filter_column".
- *                         <li>@ref
- *                             gpudb::create_table_external_enable_inplace_updates
- *                             "create_table_external_enable_inplace_updates":
- *                             Applies only when upserting (when
- *                             update_on_existing_pk is true). If set to true
- *                             (the default), an existing record matched by
- *                             primary key is modified in place. If set to
- *                             false, the matched record is updated by deleting
- *                             it and inserting a replacement (delete and
- *                             insert), which prevents the change from being
- *                             reflected in dependent materialized views until
- *                             they are refreshed.
- *                             Supported values:
- *                             <ul>
- *                                 <li>@ref gpudb::create_table_external_true
- *                                     "create_table_external_true"
- *                                 <li>@ref gpudb::create_table_external_false
- *                                     "create_table_external_false"
- *                             </ul>
- *                             The default value is @ref
- *                             gpudb::create_table_external_true
- *                             "create_table_external_true".
  *                         <li>@ref
  *                             gpudb::create_table_external_update_on_existing_pk
  *                             "create_table_external_update_on_existing_pk":
@@ -26137,6 +26755,94 @@ DropSchemaResponse& dropSchema( const std::string& schemaName,
                                 const std::map<std::string, std::string>& options,
                                 DropSchemaResponse& response_ ) const;
 
+/**
+ * Ends the client session named by the X-Kinetica-Session HTTP header of this
+ * request, dropping every session temp table (a table created in SQL as #name)
+ * that belongs to it.  Objects outside the session that depend on those tables
+ * are invalidated, not dropped.
+ *
+ * A client sends its session ID in the X-Kinetica-Session HTTP header to every
+ * endpoint (e.g., /execute/sql), and needs to call this endpoint only when a
+ * response's info map has carried session_id_used set to true.
+ *
+ * Only the user that owns the session, or a system administrator, may drop it.
+ * Dropping an unknown session is a no-op.
+ *
+ * @param[in] request_  @ref gpudb::DropSessionRequest "Request" object
+ *                      containing the parameters for the operation.
+ *
+ * @return @ref gpudb::DropSessionResponse "Response" object containing the
+ *         result of the operation.
+ */
+DropSessionResponse dropSession( const DropSessionRequest& request_ ) const;
+
+/**
+ * Ends the client session named by the X-Kinetica-Session HTTP header of this
+ * request, dropping every session temp table (a table created in SQL as #name)
+ * that belongs to it.  Objects outside the session that depend on those tables
+ * are invalidated, not dropped.
+ *
+ * A client sends its session ID in the X-Kinetica-Session HTTP header to every
+ * endpoint (e.g., /execute/sql), and needs to call this endpoint only when a
+ * response's info map has carried session_id_used set to true.
+ *
+ * Only the user that owns the session, or a system administrator, may drop it.
+ * Dropping an unknown session is a no-op.
+ *
+ * @param[in] request_  @ref gpudb::DropSessionRequest "Request" object
+ *                      containing the parameters for the operation.
+ * @param[out] response_  @ref gpudb::DropSessionResponse "Response" object
+ *                        containing the results of the operation.
+ *
+ * @return @ref gpudb::DropSessionResponse "Response" object containing the
+ *         result of the operation (initially passed in by reference).
+ */
+DropSessionResponse& dropSession( const DropSessionRequest& request_,
+                                  DropSessionResponse& response_ ) const;
+
+/**
+ * Ends the client session named by the X-Kinetica-Session HTTP header of this
+ * request, dropping every session temp table (a table created in SQL as #name)
+ * that belongs to it.  Objects outside the session that depend on those tables
+ * are invalidated, not dropped.
+ *
+ * A client sends its session ID in the X-Kinetica-Session HTTP header to every
+ * endpoint (e.g., /execute/sql), and needs to call this endpoint only when a
+ * response's info map has carried session_id_used set to true.
+ *
+ * Only the user that owns the session, or a system administrator, may drop it.
+ * Dropping an unknown session is a no-op.
+ *
+ * @param[in] options  Optional parameters. The default value is an empty map.
+ *
+ * @return @ref gpudb::DropSessionResponse "Response" object containing the
+ *         result of the operation.
+ */
+DropSessionResponse dropSession( const std::map<std::string, std::string>& options ) const;
+
+/**
+ * Ends the client session named by the X-Kinetica-Session HTTP header of this
+ * request, dropping every session temp table (a table created in SQL as #name)
+ * that belongs to it.  Objects outside the session that depend on those tables
+ * are invalidated, not dropped.
+ *
+ * A client sends its session ID in the X-Kinetica-Session HTTP header to every
+ * endpoint (e.g., /execute/sql), and needs to call this endpoint only when a
+ * response's info map has carried session_id_used set to true.
+ *
+ * Only the user that owns the session, or a system administrator, may drop it.
+ * Dropping an unknown session is a no-op.
+ *
+ * @param[in] options  Optional parameters. The default value is an empty map.
+ * @param[out] response_  @ref gpudb::DropSessionResponse "Response" object
+ *                        containing the results of the operation.
+ *
+ * @return @ref gpudb::DropSessionResponse "Response" object containing the
+ *         result of the operation (initially passed in by reference).
+ */
+DropSessionResponse& dropSession( const std::map<std::string, std::string>& options,
+                                  DropSessionResponse& response_ ) const;
+
 /** @private */
 EvaluateModelResponse evaluateModel( const EvaluateModelRequest& request_ ) const;
 
@@ -26670,7 +27376,10 @@ ExecuteSqlResponse& executeSql( const ExecuteSqlRequest& request_,
  *                             The default value is @ref
  *                             gpudb::execute_sql_false "execute_sql_false".
  *                         <li>@ref gpudb::execute_sql_distributed_joins
- *                             "execute_sql_distributed_joins": If @ref
+ *                             "execute_sql_distributed_joins":
+ *                             [DEPRECATED--please use @ref
+ *                             gpudb::execute_sql_distributed_operations
+ *                             "distributed_operations" instead] If @ref
  *                             gpudb::execute_sql_true "true", enables the use
  *                             of distributed joins in servicing the given
  *                             query.  Any query requiring a distributed join
@@ -26687,13 +27396,33 @@ ExecuteSqlResponse& executeSql( const ExecuteSqlRequest& request_,
  *                             The default value is @ref
  *                             gpudb::execute_sql_false "execute_sql_false".
  *                         <li>@ref gpudb::execute_sql_distributed_operations
- *                             "execute_sql_distributed_operations": If @ref
+ *                             "execute_sql_distributed_operations": Controls
+ *                             whether distributed operations (resharding,
+ *                             replication) can be used by the query planner to
+ *                             service the given query.  If @ref
  *                             gpudb::execute_sql_true "true", enables the use
  *                             of distributed operations in servicing the given
- *                             query.  Any query requiring a distributed join
- *                             will succeed, though hints can be used in the
- *                             query to change the distribution of the source
- *                             data to allow the query to succeed.
+ *                             query. The planner may redistribute data among
+ *                             the cluster's ranks, either resharding it on the
+ *                             needed columns or replicating it, so that
+ *                             operations on data that is not already
+ *                             distributed compatibly can run.  This applies to
+ *                             joins between tables that are not sharded on
+ *                             their join columns, or that mix sharded and
+ *                             replicated tables, and to set operations (UNION,
+ *                             INTERSECT, EXCEPT) over inputs with differing
+ *                             distributions.  It also lets the planner shard
+ *                             intermediate results, such as aggregations on
+ *                             their grouping columns, to reduce the data that
+ *                             later steps of the query must move.  If @ref
+ *                             gpudb::execute_sql_false "false", no data is
+ *                             redistributed, and any query requiring a
+ *                             distributed join or set operation will fail;
+ *                             hints can be used in the query to change the
+ *                             distribution of the source data to allow the
+ *                             query to succeed.  This option has no effect
+ *                             when the data being queried is in a single
+ *                             shard.
  *                             Supported values:
  *                             <ul>
  *                                 <li>@ref gpudb::execute_sql_true
@@ -27027,7 +27756,10 @@ ExecuteSqlResponse executeSql( const std::string& statement,
  *                             The default value is @ref
  *                             gpudb::execute_sql_false "execute_sql_false".
  *                         <li>@ref gpudb::execute_sql_distributed_joins
- *                             "execute_sql_distributed_joins": If @ref
+ *                             "execute_sql_distributed_joins":
+ *                             [DEPRECATED--please use @ref
+ *                             gpudb::execute_sql_distributed_operations
+ *                             "distributed_operations" instead] If @ref
  *                             gpudb::execute_sql_true "true", enables the use
  *                             of distributed joins in servicing the given
  *                             query.  Any query requiring a distributed join
@@ -27044,13 +27776,33 @@ ExecuteSqlResponse executeSql( const std::string& statement,
  *                             The default value is @ref
  *                             gpudb::execute_sql_false "execute_sql_false".
  *                         <li>@ref gpudb::execute_sql_distributed_operations
- *                             "execute_sql_distributed_operations": If @ref
+ *                             "execute_sql_distributed_operations": Controls
+ *                             whether distributed operations (resharding,
+ *                             replication) can be used by the query planner to
+ *                             service the given query.  If @ref
  *                             gpudb::execute_sql_true "true", enables the use
  *                             of distributed operations in servicing the given
- *                             query.  Any query requiring a distributed join
- *                             will succeed, though hints can be used in the
- *                             query to change the distribution of the source
- *                             data to allow the query to succeed.
+ *                             query. The planner may redistribute data among
+ *                             the cluster's ranks, either resharding it on the
+ *                             needed columns or replicating it, so that
+ *                             operations on data that is not already
+ *                             distributed compatibly can run.  This applies to
+ *                             joins between tables that are not sharded on
+ *                             their join columns, or that mix sharded and
+ *                             replicated tables, and to set operations (UNION,
+ *                             INTERSECT, EXCEPT) over inputs with differing
+ *                             distributions.  It also lets the planner shard
+ *                             intermediate results, such as aggregations on
+ *                             their grouping columns, to reduce the data that
+ *                             later steps of the query must move.  If @ref
+ *                             gpudb::execute_sql_false "false", no data is
+ *                             redistributed, and any query requiring a
+ *                             distributed join or set operation will fail;
+ *                             hints can be used in the query to change the
+ *                             distribution of the source data to allow the
+ *                             query to succeed.  This option has no effect
+ *                             when the data being queried is in a single
+ *                             shard.
  *                             Supported values:
  *                             <ul>
  *                                 <li>@ref gpudb::execute_sql_true
@@ -30425,7 +31177,7 @@ FilterBySeriesResponse& filterBySeries( const FilterBySeriesRequest& request_,
  *                       href="../../../concepts/tables/#table-name-resolution"
  *                       target="_top">name resolution rules</a>. Must be a
  *                       currently existing table with a <a
- *                       href="../../../geospatial/geo_objects/"
+ *                       href="../../../location_intelligence/geo_objects/"
  *                       target="_top">track</a> present.
  * @param[in] viewName  If provided, then this will be the name of the view
  *                      containing the results, in [schema_name.]view_name
@@ -30538,7 +31290,7 @@ FilterBySeriesResponse filterBySeries( const std::string& tableName,
  *                       href="../../../concepts/tables/#table-name-resolution"
  *                       target="_top">name resolution rules</a>. Must be a
  *                       currently existing table with a <a
- *                       href="../../../geospatial/geo_objects/"
+ *                       href="../../../location_intelligence/geo_objects/"
  *                       target="_top">track</a> present.
  * @param[in] viewName  If provided, then this will be the name of the view
  *                      containing the results, in [schema_name.]view_name
@@ -35203,7 +35955,9 @@ GrantPermissionResponse& grantPermission( const std::string& principal,
                                           GrantPermissionResponse& response_ ) const;
 
 /**
- * Grants a <a
+ * [DEPRECATED--please use @ref
+ * grantPermission(const GrantPermissionRequest&) const "grantPermission"
+ * instead]  Grants a <a
  * href="../../../security/sec_concepts/#security-concepts-permissions-credential"
  * target="_top">credential-level permission</a> to a user or role.
  *
@@ -35216,7 +35970,9 @@ GrantPermissionResponse& grantPermission( const std::string& principal,
 GrantPermissionCredentialResponse grantPermissionCredential( const GrantPermissionCredentialRequest& request_ ) const;
 
 /**
- * Grants a <a
+ * [DEPRECATED--please use @ref
+ * grantPermission(const GrantPermissionRequest&) const "grantPermission"
+ * instead]  Grants a <a
  * href="../../../security/sec_concepts/#security-concepts-permissions-credential"
  * target="_top">credential-level permission</a> to a user or role.
  *
@@ -35234,7 +35990,9 @@ GrantPermissionCredentialResponse& grantPermissionCredential( const GrantPermiss
                                                               GrantPermissionCredentialResponse& response_ ) const;
 
 /**
- * Grants a <a
+ * [DEPRECATED--please use @ref
+ * grantPermission(const std::string&, const std::string&, const std::string&, const std::string&, const std::map<std::string, std::string>&) const
+ * "grantPermission" instead]  Grants a <a
  * href="../../../security/sec_concepts/#security-concepts-permissions-credential"
  * target="_top">credential-level permission</a> to a user or role.
  *
@@ -35268,7 +36026,9 @@ GrantPermissionCredentialResponse grantPermissionCredential( const std::string& 
                                                              const std::map<std::string, std::string>& options ) const;
 
 /**
- * Grants a <a
+ * [DEPRECATED--please use @ref
+ * grantPermission(const std::string&, const std::string&, const std::string&, const std::string&, const std::map<std::string, std::string>&) const
+ * "grantPermission" instead]  Grants a <a
  * href="../../../security/sec_concepts/#security-concepts-permissions-credential"
  * target="_top">credential-level permission</a> to a user or role.
  *
@@ -35307,8 +36067,10 @@ GrantPermissionCredentialResponse& grantPermissionCredential( const std::string&
                                                               GrantPermissionCredentialResponse& response_ ) const;
 
 /**
- * Grants a <a href="../../../concepts/data_sources/" target="_top">data
- * source</a> permission to a user or role.
+ * [DEPRECATED--please use @ref
+ * grantPermission(const GrantPermissionRequest&) const "grantPermission"
+ * instead]  Grants a <a href="../../../concepts/data_sources/"
+ * target="_top">data source</a> permission to a user or role.
  *
  * @param[in] request_  @ref gpudb::GrantPermissionDatasourceRequest "Request"
  *                      object containing the parameters for the operation.
@@ -35319,8 +36081,10 @@ GrantPermissionCredentialResponse& grantPermissionCredential( const std::string&
 GrantPermissionDatasourceResponse grantPermissionDatasource( const GrantPermissionDatasourceRequest& request_ ) const;
 
 /**
- * Grants a <a href="../../../concepts/data_sources/" target="_top">data
- * source</a> permission to a user or role.
+ * [DEPRECATED--please use @ref
+ * grantPermission(const GrantPermissionRequest&) const "grantPermission"
+ * instead]  Grants a <a href="../../../concepts/data_sources/"
+ * target="_top">data source</a> permission to a user or role.
  *
  * @param[in] request_  @ref gpudb::GrantPermissionDatasourceRequest "Request"
  *                      object containing the parameters for the operation.
@@ -35336,8 +36100,11 @@ GrantPermissionDatasourceResponse& grantPermissionDatasource( const GrantPermiss
                                                               GrantPermissionDatasourceResponse& response_ ) const;
 
 /**
- * Grants a <a href="../../../concepts/data_sources/" target="_top">data
- * source</a> permission to a user or role.
+ * [DEPRECATED--please use @ref
+ * grantPermission(const std::string&, const std::string&, const std::string&, const std::string&, const std::map<std::string, std::string>&) const
+ * "grantPermission" instead]  Grants a <a
+ * href="../../../concepts/data_sources/" target="_top">data source</a>
+ * permission to a user or role.
  *
  * @param[in] name  Name of the user or role to which the permission will be
  *                  granted. Must be an existing user or role.
@@ -35367,8 +36134,11 @@ GrantPermissionDatasourceResponse grantPermissionDatasource( const std::string& 
                                                              const std::map<std::string, std::string>& options ) const;
 
 /**
- * Grants a <a href="../../../concepts/data_sources/" target="_top">data
- * source</a> permission to a user or role.
+ * [DEPRECATED--please use @ref
+ * grantPermission(const std::string&, const std::string&, const std::string&, const std::string&, const std::map<std::string, std::string>&) const
+ * "grantPermission" instead]  Grants a <a
+ * href="../../../concepts/data_sources/" target="_top">data source</a>
+ * permission to a user or role.
  *
  * @param[in] name  Name of the user or role to which the permission will be
  *                  granted. Must be an existing user or role.
@@ -35403,7 +36173,9 @@ GrantPermissionDatasourceResponse& grantPermissionDatasource( const std::string&
                                                               GrantPermissionDatasourceResponse& response_ ) const;
 
 /**
- * Grants a <a href="../../../tools/kifs/" target="_top">KiFS</a>
+ * [DEPRECATED--please use @ref
+ * grantPermission(const GrantPermissionRequest&) const "grantPermission"
+ * instead]  Grants a <a href="../../../tools/kifs/" target="_top">KiFS</a>
  * directory-level permission to a user or role.
  *
  * @param[in] request_  @ref gpudb::GrantPermissionDirectoryRequest "Request"
@@ -35415,7 +36187,9 @@ GrantPermissionDatasourceResponse& grantPermissionDatasource( const std::string&
 GrantPermissionDirectoryResponse grantPermissionDirectory( const GrantPermissionDirectoryRequest& request_ ) const;
 
 /**
- * Grants a <a href="../../../tools/kifs/" target="_top">KiFS</a>
+ * [DEPRECATED--please use @ref
+ * grantPermission(const GrantPermissionRequest&) const "grantPermission"
+ * instead]  Grants a <a href="../../../tools/kifs/" target="_top">KiFS</a>
  * directory-level permission to a user or role.
  *
  * @param[in] request_  @ref gpudb::GrantPermissionDirectoryRequest "Request"
@@ -35432,8 +36206,10 @@ GrantPermissionDirectoryResponse& grantPermissionDirectory( const GrantPermissio
                                                             GrantPermissionDirectoryResponse& response_ ) const;
 
 /**
- * Grants a <a href="../../../tools/kifs/" target="_top">KiFS</a>
- * directory-level permission to a user or role.
+ * [DEPRECATED--please use @ref
+ * grantPermission(const std::string&, const std::string&, const std::string&, const std::string&, const std::map<std::string, std::string>&) const
+ * "grantPermission" instead]  Grants a <a href="../../../tools/kifs/"
+ * target="_top">KiFS</a> directory-level permission to a user or role.
  *
  * @param[in] name  Name of the user or role to which the permission will be
  *                  granted. Must be an existing user or role.
@@ -35467,8 +36243,10 @@ GrantPermissionDirectoryResponse grantPermissionDirectory( const std::string& na
                                                            const std::map<std::string, std::string>& options ) const;
 
 /**
- * Grants a <a href="../../../tools/kifs/" target="_top">KiFS</a>
- * directory-level permission to a user or role.
+ * [DEPRECATED--please use @ref
+ * grantPermission(const std::string&, const std::string&, const std::string&, const std::string&, const std::map<std::string, std::string>&) const
+ * "grantPermission" instead]  Grants a <a href="../../../tools/kifs/"
+ * target="_top">KiFS</a> directory-level permission to a user or role.
  *
  * @param[in] name  Name of the user or role to which the permission will be
  *                  granted. Must be an existing user or role.
@@ -35507,7 +36285,9 @@ GrantPermissionDirectoryResponse& grantPermissionDirectory( const std::string& n
                                                             GrantPermissionDirectoryResponse& response_ ) const;
 
 /**
- * Grants a proc-level permission to a user or role.
+ * [DEPRECATED--please use @ref
+ * grantPermission(const GrantPermissionRequest&) const "grantPermission"
+ * instead]  Grants a proc-level permission to a user or role.
  *
  * @param[in] request_  @ref gpudb::GrantPermissionProcRequest "Request" object
  *                      containing the parameters for the operation.
@@ -35518,7 +36298,9 @@ GrantPermissionDirectoryResponse& grantPermissionDirectory( const std::string& n
 GrantPermissionProcResponse grantPermissionProc( const GrantPermissionProcRequest& request_ ) const;
 
 /**
- * Grants a proc-level permission to a user or role.
+ * [DEPRECATED--please use @ref
+ * grantPermission(const GrantPermissionRequest&) const "grantPermission"
+ * instead]  Grants a proc-level permission to a user or role.
  *
  * @param[in] request_  @ref gpudb::GrantPermissionProcRequest "Request" object
  *                      containing the parameters for the operation.
@@ -35532,7 +36314,10 @@ GrantPermissionProcResponse& grantPermissionProc( const GrantPermissionProcReque
                                                   GrantPermissionProcResponse& response_ ) const;
 
 /**
- * Grants a proc-level permission to a user or role.
+ * [DEPRECATED--please use @ref
+ * grantPermission(const std::string&, const std::string&, const std::string&, const std::string&, const std::map<std::string, std::string>&) const
+ * "grantPermission" instead]  Grants a proc-level permission to a user or
+ * role.
  *
  * @param[in] name  Name of the user or role to which the permission will be
  *                  granted. Must be an existing user or role.
@@ -35561,7 +36346,10 @@ GrantPermissionProcResponse grantPermissionProc( const std::string& name,
                                                  const std::map<std::string, std::string>& options ) const;
 
 /**
- * Grants a proc-level permission to a user or role.
+ * [DEPRECATED--please use @ref
+ * grantPermission(const std::string&, const std::string&, const std::string&, const std::string&, const std::map<std::string, std::string>&) const
+ * "grantPermission" instead]  Grants a proc-level permission to a user or
+ * role.
  *
  * @param[in] name  Name of the user or role to which the permission will be
  *                  granted. Must be an existing user or role.
@@ -35593,7 +36381,9 @@ GrantPermissionProcResponse& grantPermissionProc( const std::string& name,
                                                   GrantPermissionProcResponse& response_ ) const;
 
 /**
- * Grants a system-level permission to a user or role.
+ * [DEPRECATED--please use @ref
+ * grantPermission(const GrantPermissionRequest&) const "grantPermission"
+ * instead]  Grants a system-level permission to a user or role.
  *
  * @param[in] request_  @ref gpudb::GrantPermissionSystemRequest "Request"
  *                      object containing the parameters for the operation.
@@ -35604,7 +36394,9 @@ GrantPermissionProcResponse& grantPermissionProc( const std::string& name,
 GrantPermissionSystemResponse grantPermissionSystem( const GrantPermissionSystemRequest& request_ ) const;
 
 /**
- * Grants a system-level permission to a user or role.
+ * [DEPRECATED--please use @ref
+ * grantPermission(const GrantPermissionRequest&) const "grantPermission"
+ * instead]  Grants a system-level permission to a user or role.
  *
  * @param[in] request_  @ref gpudb::GrantPermissionSystemRequest "Request"
  *                      object containing the parameters for the operation.
@@ -35619,7 +36411,10 @@ GrantPermissionSystemResponse& grantPermissionSystem( const GrantPermissionSyste
                                                       GrantPermissionSystemResponse& response_ ) const;
 
 /**
- * Grants a system-level permission to a user or role.
+ * [DEPRECATED--please use @ref
+ * grantPermission(const std::string&, const std::string&, const std::string&, const std::string&, const std::map<std::string, std::string>&) const
+ * "grantPermission" instead]  Grants a system-level permission to a user or
+ * role.
  *
  * @param[in] name  Name of the user or role to which the permission will be
  *                  granted. Must be an existing user or role.
@@ -35658,7 +36453,10 @@ GrantPermissionSystemResponse grantPermissionSystem( const std::string& name,
                                                      const std::map<std::string, std::string>& options ) const;
 
 /**
- * Grants a system-level permission to a user or role.
+ * [DEPRECATED--please use @ref
+ * grantPermission(const std::string&, const std::string&, const std::string&, const std::string&, const std::map<std::string, std::string>&) const
+ * "grantPermission" instead]  Grants a system-level permission to a user or
+ * role.
  *
  * @param[in] name  Name of the user or role to which the permission will be
  *                  granted. Must be an existing user or role.
@@ -35701,7 +36499,9 @@ GrantPermissionSystemResponse& grantPermissionSystem( const std::string& name,
                                                       GrantPermissionSystemResponse& response_ ) const;
 
 /**
- * Grants a table-level permission to a user or role.
+ * [DEPRECATED--please use @ref
+ * grantPermission(const GrantPermissionRequest&) const "grantPermission"
+ * instead]  Grants a table-level permission to a user or role.
  *
  * @param[in] request_  @ref gpudb::GrantPermissionTableRequest "Request"
  *                      object containing the parameters for the operation.
@@ -35712,7 +36512,9 @@ GrantPermissionSystemResponse& grantPermissionSystem( const std::string& name,
 GrantPermissionTableResponse grantPermissionTable( const GrantPermissionTableRequest& request_ ) const;
 
 /**
- * Grants a table-level permission to a user or role.
+ * [DEPRECATED--please use @ref
+ * grantPermission(const GrantPermissionRequest&) const "grantPermission"
+ * instead]  Grants a table-level permission to a user or role.
  *
  * @param[in] request_  @ref gpudb::GrantPermissionTableRequest "Request"
  *                      object containing the parameters for the operation.
@@ -35727,7 +36529,10 @@ GrantPermissionTableResponse& grantPermissionTable( const GrantPermissionTableRe
                                                     GrantPermissionTableResponse& response_ ) const;
 
 /**
- * Grants a table-level permission to a user or role.
+ * [DEPRECATED--please use @ref
+ * grantPermission(const std::string&, const std::string&, const std::string&, const std::string&, const std::map<std::string, std::string>&) const
+ * "grantPermission" instead]  Grants a table-level permission to a user or
+ * role.
  *
  * @param[in] name  Name of the user or role to which the permission will be
  *                  granted. Must be an existing user or role.
@@ -35785,7 +36590,10 @@ GrantPermissionTableResponse grantPermissionTable( const std::string& name,
                                                    const std::map<std::string, std::string>& options ) const;
 
 /**
- * Grants a table-level permission to a user or role.
+ * [DEPRECATED--please use @ref
+ * grantPermission(const std::string&, const std::string&, const std::string&, const std::string&, const std::map<std::string, std::string>&) const
+ * "grantPermission" instead]  Grants a table-level permission to a user or
+ * role.
  *
  * @param[in] name  Name of the user or role to which the permission will be
  *                  granted. Must be an existing user or role.
@@ -36926,8 +37734,8 @@ InsertRecordsResponse& insertRecords( const InsertRecordsRequest<TRequest>& requ
  *                                     rest of the batch is inserted.
  *                                 <li>@ref gpudb::insert_records_abort
  *                                     "insert_records_abort": Stops the
- *                                     insertion and rejects the entire batch
- *                                     when any record is incorrect.
+ *                                     insertion and rejects the remaining
+ *                                     batch when any record is incorrect.
  *                             </ul>
  *                             The default value is @ref
  *                             gpudb::insert_records_abort
@@ -37228,8 +38036,8 @@ InsertRecordsResponse insertRecords( const std::string& tableName,
  *                                     rest of the batch is inserted.
  *                                 <li>@ref gpudb::insert_records_abort
  *                                     "insert_records_abort": Stops the
- *                                     insertion and rejects the entire batch
- *                                     when any record is incorrect.
+ *                                     insertion and rejects the remaining
+ *                                     batch when any record is incorrect.
  *                             </ul>
  *                             The default value is @ref
  *                             gpudb::insert_records_abort
@@ -37455,21 +38263,57 @@ InsertRecordsFromFilesResponse& insertRecordsFromFiles( const InsertRecordsFromF
  *                                source, when creating the target table.
  *                                <ul>
  *                                    <li>@ref
- *                                        gpudb::insert_records_from_files_type_id
- *                                        "insert_records_from_files_type_id":
- *                                        ID of a currently registered <a
- *                                        href="../../../concepts/types/"
- *                                        target="_top">type</a>.
+ *                                        gpudb::insert_records_from_files_chunk_column_max_memory
+ *                                        "insert_records_from_files_chunk_column_max_memory":
+ *                                        Indicates the target maximum data
+ *                                        size for each column in a chunk to be
+ *                                        used for this table.
  *                                    <li>@ref
- *                                        gpudb::insert_records_from_files_no_error_if_exists
- *                                        "insert_records_from_files_no_error_if_exists":
+ *                                        gpudb::insert_records_from_files_chunk_max_memory
+ *                                        "insert_records_from_files_chunk_max_memory":
+ *                                        Indicates the target maximum data
+ *                                        size for all columns in a chunk to be
+ *                                        used for this table.
+ *                                    <li>@ref
+ *                                        gpudb::insert_records_from_files_chunk_size
+ *                                        "insert_records_from_files_chunk_size":
+ *                                        Indicates the number of records per
+ *                                        chunk to be used for this table.
+ *                                    <li>@ref
+ *                                        gpudb::insert_records_from_files_compression_codec
+ *                                        "insert_records_from_files_compression_codec":
+ *                                        The default <a
+ *                                        href="../../../concepts/column_compression/"
+ *                                        target="_top">compression codec</a>
+ *                                        for this table's columns.
+ *                                    <li>@ref
+ *                                        gpudb::insert_records_from_files_foreign_keys
+ *                                        "insert_records_from_files_foreign_keys":
+ *                                        Semicolon-separated list of <a
+ *                                        href="../../../concepts/tables/#foreign-keys"
+ *                                        target="_top">foreign keys</a>, of
+ *                                        the format '(source_column_name [,
+ *                                        ...]) references
+ *                                        target_table_name(primary_key_column_name
+ *                                        [, ...]) [as foreign_key_name]'.
+ *                                    <li>@ref
+ *                                        gpudb::insert_records_from_files_foreign_shard_key
+ *                                        "insert_records_from_files_foreign_shard_key":
+ *                                        Foreign shard key of the format
+ *                                        'source_column references
+ *                                        shard_by_column from
+ *                                        target_table(primary_key_column)'.
+ *                                    <li>@ref
+ *                                        gpudb::insert_records_from_files_is_automatic_partition
+ *                                        "insert_records_from_files_is_automatic_partition":
  *                                        If @ref
  *                                        gpudb::insert_records_from_files_true
- *                                        "true", prevents an error from
- *                                        occurring if the table already exists
- *                                        and is of the given type.  If a table
- *                                        with the same name but a different
- *                                        type exists, it is still an error.
+ *                                        "true", a new partition will be
+ *                                        created for values which don't fall
+ *                                        into an existing partition.
+ *                                        Currently, only supported for <a
+ *                                        href="../../../concepts/tables/#partitioning-by-list"
+ *                                        target="_top">list partitions</a>.
  *                                        Supported values:
  *                                        <ul>
  *                                            <li>@ref
@@ -37525,22 +38369,84 @@ InsertRecordsFromFilesResponse& insertRecordsFromFiles( const InsertRecordsFromF
  *                                        gpudb::insert_records_from_files_false
  *                                        "insert_records_from_files_false".
  *                                    <li>@ref
- *                                        gpudb::insert_records_from_files_foreign_keys
- *                                        "insert_records_from_files_foreign_keys":
- *                                        Semicolon-separated list of <a
- *                                        href="../../../concepts/tables/#foreign-keys"
- *                                        target="_top">foreign keys</a>, of
- *                                        the format '(source_column_name [,
- *                                        ...]) references
- *                                        target_table_name(primary_key_column_name
- *                                        [, ...]) [as foreign_key_name]'.
+ *                                        gpudb::insert_records_from_files_is_result_table
+ *                                        "insert_records_from_files_is_result_table":
+ *                                        Indicates whether the table is a <a
+ *                                        href="../../../concepts/tables_memory_only/"
+ *                                        target="_top">memory-only table</a>.
+ *                                        A result table cannot contain columns
+ *                                        with text_search <a
+ *                                        href="../../../concepts/types/#data-handling"
+ *                                        target="_top">data-handling</a>, and
+ *                                        it will not be retained if the server
+ *                                        is restarted.
+ *                                        Supported values:
+ *                                        <ul>
+ *                                            <li>@ref
+ *                                                gpudb::insert_records_from_files_true
+ *                                                "insert_records_from_files_true"
+ *                                            <li>@ref
+ *                                                gpudb::insert_records_from_files_false
+ *                                                "insert_records_from_files_false"
+ *                                        </ul>
+ *                                        The default value is @ref
+ *                                        gpudb::insert_records_from_files_false
+ *                                        "insert_records_from_files_false".
  *                                    <li>@ref
- *                                        gpudb::insert_records_from_files_foreign_shard_key
- *                                        "insert_records_from_files_foreign_shard_key":
- *                                        Foreign shard key of the format
- *                                        'source_column references
- *                                        shard_by_column from
- *                                        target_table(primary_key_column)'.
+ *                                        gpudb::insert_records_from_files_no_error_if_exists
+ *                                        "insert_records_from_files_no_error_if_exists":
+ *                                        If @ref
+ *                                        gpudb::insert_records_from_files_true
+ *                                        "true", prevents an error from
+ *                                        occurring if the table already exists
+ *                                        and is of the given type.  If a table
+ *                                        with the same name but a different
+ *                                        type exists, it is still an error.
+ *                                        Supported values:
+ *                                        <ul>
+ *                                            <li>@ref
+ *                                                gpudb::insert_records_from_files_true
+ *                                                "insert_records_from_files_true"
+ *                                            <li>@ref
+ *                                                gpudb::insert_records_from_files_false
+ *                                                "insert_records_from_files_false"
+ *                                        </ul>
+ *                                        The default value is @ref
+ *                                        gpudb::insert_records_from_files_false
+ *                                        "insert_records_from_files_false".
+ *                                    <li>@ref
+ *                                        gpudb::insert_records_from_files_partition_definitions
+ *                                        "insert_records_from_files_partition_definitions":
+ *                                        Comma-separated list of partition
+ *                                        definitions, whose format depends on
+ *                                        the choice of @ref
+ *                                        gpudb::insert_records_from_files_partition_type
+ *                                        "partition_type".  See <a
+ *                                        href="../../../concepts/tables/#partitioning-by-range"
+ *                                        target="_top">range partitioning</a>,
+ *                                        <a
+ *                                        href="../../../concepts/tables/#partitioning-by-interval"
+ *                                        target="_top">interval
+ *                                        partitioning</a>, <a
+ *                                        href="../../../concepts/tables/#partitioning-by-list"
+ *                                        target="_top">list partitioning</a>,
+ *                                        <a
+ *                                        href="../../../concepts/tables/#partitioning-by-hash"
+ *                                        target="_top">hash partitioning</a>,
+ *                                        or <a
+ *                                        href="../../../concepts/tables/#partitioning-by-series"
+ *                                        target="_top">series partitioning</a>
+ *                                        for example formats.
+ *                                    <li>@ref
+ *                                        gpudb::insert_records_from_files_partition_keys
+ *                                        "insert_records_from_files_partition_keys":
+ *                                        Comma-separated list of partition
+ *                                        keys, which are the columns or column
+ *                                        expressions by which records will be
+ *                                        assigned to partitions defined by
+ *                                        @ref
+ *                                        gpudb::insert_records_from_files_partition_definitions
+ *                                        "partition_definitions".
  *                                    <li>@ref
  *                                        gpudb::insert_records_from_files_partition_type
  *                                        "insert_records_from_files_partition_type":
@@ -37587,109 +38493,6 @@ InsertRecordsFromFilesResponse& insertRecordsFromFiles( const InsertRecordsFromF
  *                                                partitioning</a>.
  *                                        </ul>
  *                                    <li>@ref
- *                                        gpudb::insert_records_from_files_partition_keys
- *                                        "insert_records_from_files_partition_keys":
- *                                        Comma-separated list of partition
- *                                        keys, which are the columns or column
- *                                        expressions by which records will be
- *                                        assigned to partitions defined by
- *                                        @ref
- *                                        gpudb::insert_records_from_files_partition_definitions
- *                                        "partition_definitions".
- *                                    <li>@ref
- *                                        gpudb::insert_records_from_files_partition_definitions
- *                                        "insert_records_from_files_partition_definitions":
- *                                        Comma-separated list of partition
- *                                        definitions, whose format depends on
- *                                        the choice of @ref
- *                                        gpudb::insert_records_from_files_partition_type
- *                                        "partition_type".  See <a
- *                                        href="../../../concepts/tables/#partitioning-by-range"
- *                                        target="_top">range partitioning</a>,
- *                                        <a
- *                                        href="../../../concepts/tables/#partitioning-by-interval"
- *                                        target="_top">interval
- *                                        partitioning</a>, <a
- *                                        href="../../../concepts/tables/#partitioning-by-list"
- *                                        target="_top">list partitioning</a>,
- *                                        <a
- *                                        href="../../../concepts/tables/#partitioning-by-hash"
- *                                        target="_top">hash partitioning</a>,
- *                                        or <a
- *                                        href="../../../concepts/tables/#partitioning-by-series"
- *                                        target="_top">series partitioning</a>
- *                                        for example formats.
- *                                    <li>@ref
- *                                        gpudb::insert_records_from_files_is_automatic_partition
- *                                        "insert_records_from_files_is_automatic_partition":
- *                                        If @ref
- *                                        gpudb::insert_records_from_files_true
- *                                        "true", a new partition will be
- *                                        created for values which don't fall
- *                                        into an existing partition.
- *                                        Currently, only supported for <a
- *                                        href="../../../concepts/tables/#partitioning-by-list"
- *                                        target="_top">list partitions</a>.
- *                                        Supported values:
- *                                        <ul>
- *                                            <li>@ref
- *                                                gpudb::insert_records_from_files_true
- *                                                "insert_records_from_files_true"
- *                                            <li>@ref
- *                                                gpudb::insert_records_from_files_false
- *                                                "insert_records_from_files_false"
- *                                        </ul>
- *                                        The default value is @ref
- *                                        gpudb::insert_records_from_files_false
- *                                        "insert_records_from_files_false".
- *                                    <li>@ref
- *                                        gpudb::insert_records_from_files_ttl
- *                                        "insert_records_from_files_ttl": Sets
- *                                        the <a href="../../../concepts/ttl/"
- *                                        target="_top">TTL</a> of the table
- *                                        specified in @a tableName.
- *                                    <li>@ref
- *                                        gpudb::insert_records_from_files_chunk_size
- *                                        "insert_records_from_files_chunk_size":
- *                                        Indicates the number of records per
- *                                        chunk to be used for this table.
- *                                    <li>@ref
- *                                        gpudb::insert_records_from_files_chunk_column_max_memory
- *                                        "insert_records_from_files_chunk_column_max_memory":
- *                                        Indicates the target maximum data
- *                                        size for each column in a chunk to be
- *                                        used for this table.
- *                                    <li>@ref
- *                                        gpudb::insert_records_from_files_chunk_max_memory
- *                                        "insert_records_from_files_chunk_max_memory":
- *                                        Indicates the target maximum data
- *                                        size for all columns in a chunk to be
- *                                        used for this table.
- *                                    <li>@ref
- *                                        gpudb::insert_records_from_files_is_result_table
- *                                        "insert_records_from_files_is_result_table":
- *                                        Indicates whether the table is a <a
- *                                        href="../../../concepts/tables_memory_only/"
- *                                        target="_top">memory-only table</a>.
- *                                        A result table cannot contain columns
- *                                        with text_search <a
- *                                        href="../../../concepts/types/#data-handling"
- *                                        target="_top">data-handling</a>, and
- *                                        it will not be retained if the server
- *                                        is restarted.
- *                                        Supported values:
- *                                        <ul>
- *                                            <li>@ref
- *                                                gpudb::insert_records_from_files_true
- *                                                "insert_records_from_files_true"
- *                                            <li>@ref
- *                                                gpudb::insert_records_from_files_false
- *                                                "insert_records_from_files_false"
- *                                        </ul>
- *                                        The default value is @ref
- *                                        gpudb::insert_records_from_files_false
- *                                        "insert_records_from_files_false".
- *                                    <li>@ref
  *                                        gpudb::insert_records_from_files_strategy_definition
  *                                        "insert_records_from_files_strategy_definition":
  *                                        The <a
@@ -37697,28 +38500,43 @@ InsertRecordsFromFilesResponse& insertRecordsFromFiles( const InsertRecordsFromF
  *                                        target="_top">tier strategy</a> for
  *                                        the table and its columns.
  *                                    <li>@ref
- *                                        gpudb::insert_records_from_files_compression_codec
- *                                        "insert_records_from_files_compression_codec":
- *                                        The default <a
- *                                        href="../../../concepts/column_compression/"
- *                                        target="_top">compression codec</a>
- *                                        for this table's columns.
+ *                                        gpudb::insert_records_from_files_ttl
+ *                                        "insert_records_from_files_ttl": Sets
+ *                                        the <a href="../../../concepts/ttl/"
+ *                                        target="_top">TTL</a> of the table
+ *                                        specified in @a tableName.
+ *                                    <li>@ref
+ *                                        gpudb::insert_records_from_files_type_id
+ *                                        "insert_records_from_files_type_id":
+ *                                        ID of a currently registered <a
+ *                                        href="../../../concepts/types/"
+ *                                        target="_top">type</a>.
  *                                </ul>
  *                                The default value is an empty map.
  * @param[in] options  Optional parameters.
  *                     <ul>
  *                         <li>@ref
- *                             gpudb::insert_records_from_files_bad_record_table_name
- *                             "insert_records_from_files_bad_record_table_name":
- *                             Name of a table to which records that were
- *                             rejected are written. The bad-record-table has
- *                             the following columns: line_number (long),
- *                             line_rejected (string), error_message (string).
- *                             When @ref
- *                             gpudb::insert_records_from_files_error_handling
- *                             "error_handling" is @ref
- *                             gpudb::insert_records_from_files_abort "abort",
- *                             bad records table is not populated.
+ *                             gpudb::insert_records_from_files_avro_schema
+ *                             "insert_records_from_files_avro_schema": String
+ *                             representing the Avro schema, for data that
+ *                             includes only records (i.e. does not embed its
+ *                             own schema).
+ *                         <li>@ref
+ *                             gpudb::insert_records_from_files_avro_schema_no_inference
+ *                             "insert_records_from_files_avro_schema_no_inference":
+ *                             Create table solely from the Avro schema
+ *                             definition, when @ref
+ *                             gpudb::insert_records_from_files_avro_schema
+ *                             "avro_schema" exists; do not infer from data.
+ *                             Supported values:
+ *                             <ul>
+ *                                 <li>@ref
+ *                                     gpudb::insert_records_from_files_true
+ *                                     "insert_records_from_files_true"
+ *                                 <li>@ref
+ *                                     gpudb::insert_records_from_files_false
+ *                                     "insert_records_from_files_false"
+ *                             </ul>
  *                         <li>@ref
  *                             gpudb::insert_records_from_files_bad_record_table_limit
  *                             "insert_records_from_files_bad_record_table_limit":
@@ -37737,6 +38555,18 @@ InsertRecordsFromFilesResponse& insertRecordsFromFiles( const InsertRecordsFromF
  *                             table per rank is limited to @ref
  *                             gpudb::insert_records_from_files_bad_record_table_limit
  *                             "bad_record_table_limit".
+ *                         <li>@ref
+ *                             gpudb::insert_records_from_files_bad_record_table_name
+ *                             "insert_records_from_files_bad_record_table_name":
+ *                             Name of a table to which records that were
+ *                             rejected are written. The bad-record-table has
+ *                             the following columns: line_number (long),
+ *                             line_rejected (string), error_message (string).
+ *                             When @ref
+ *                             gpudb::insert_records_from_files_error_handling
+ *                             "error_handling" is @ref
+ *                             gpudb::insert_records_from_files_abort "abort",
+ *                             bad records table is not populated.
  *                         <li>@ref gpudb::insert_records_from_files_batch_size
  *                             "insert_records_from_files_batch_size": Number
  *                             of records to insert per batch when inserting
@@ -37763,70 +38593,180 @@ InsertRecordsFromFilesResponse& insertRecordsFromFiles( const InsertRecordsFromF
  *                         <li>@ref
  *                             gpudb::insert_records_from_files_columns_to_load
  *                             "insert_records_from_files_columns_to_load":
- *                             Specifies a comma-delimited list of columns from
- *                             the source data to load.  If more than one file
- *                             is being loaded, this list applies to all files.
- *                             Column numbers can be specified discretely or as
- *                             a range.  For example, a value of '5,7,1..3'
- *                             will insert values from the fifth column in the
- *                             source data into the first column in the target
- *                             table, from the seventh column in the source
- *                             data into the second column in the target table,
- *                             and from the first through third columns in the
- *                             source data into the third through fifth columns
- *                             in the target table.  If the source data
- *                             contains a header, column names matching the
- *                             file header names may be provided instead of
- *                             column numbers.  If the target table doesn't
- *                             exist, the table will be created with the
- *                             columns in this order.  If the target table does
- *                             exist with columns in a different order than the
- *                             source data, this list can be used to match the
- *                             order of the target table.  For example, a value
- *                             of 'C, B, A' will create a three column table
- *                             with column C, followed by column B, followed by
- *                             column A; or will insert those fields in that
- *                             order into a table created with columns in that
- *                             order.  If the target table exists, the column
- *                             names must match the source data field names for
- *                             a name-mapping to be successful.  Mutually
- *                             exclusive with @ref
+ *                             Specifies a comma-delimited list of source-data
+ *                             columns that supply the target table's columns.
+ *                             If more than one file is being loaded, this list
+ *                             applies to all files.  Mutually exclusive with
+ *                             @ref
+ *                             gpudb::insert_records_from_files_columns_to_skip
+ *                             "columns_to_skip".  This list is a positional
+ *                             mapping onto the target table rather than a
+ *                             filter: the i-th entry identifies the source
+ *                             column that feeds the i-th column of the target
+ *                             table.  Entries may be column numbers, column
+ *                             names, or empty.  Column numbers are 1-based,
+ *                             specified discretely or as a range. For example,
+ *                             '5,7,,1..3' inserts the fifth source column into
+ *                             the first target column, the seventh into the
+ *                             second, null into the third, and the first
+ *                             through third into the fourth through sixth. A
+ *                             range may descend ('3..1') to reverse that
+ *                             group's order.  Zero is not a valid column
+ *                             number. Numbers are supported only for
+ *                             delimited-text and Avro sources.  Column names
+ *                             are strings, matching the source-data field
+ *                             names -- either the file's header names or the
+ *                             names supplied by @ref
+ *                             gpudb::insert_records_from_files_name_columns_from_file
+ *                             "name_columns_from_file". Requires that the
+ *                             source data have column names. Names are matched
+ *                             case-sensitively, and a name not present in the
+ *                             source will fail.  An empty entry, acting as a
+ *                             placeholder meaning that no source column feeds
+ *                             the corresponding target column.  Numbers and
+ *                             names cannot be mixed: a single non-numeric
+ *                             entry causes the entire list to be interpreted
+ *                             as names.  If the target table does not exist,
+ *                             it is created with these columns in this order,
+ *                             and the list may name any subset of the source
+ *                             columns.  If the target table already exists,
+ *                             the number of entries must equal the target
+ *                             table's column count. Use empty entries to pad
+ *                             the list to the target's width. Because the
+ *                             mapping is positional, this option can also
+ *                             reorder source columns into the target's column
+ *                             order -- for example 'C, B, A' for a target
+ *                             table whose columns are C, B, A.  Note:
+ *                             specifying @ref
+ *                             gpudb::insert_records_from_files_columns_to_load
+ *                             "columns_to_load" disables server-side
+ *                             population of target columns that no source
+ *                             column feeds. Such columns receive NULL instead
+ *                             of their default value, 'init_with_now', or
+ *                             'init_with_uuid' value; if the column is
+ *                             non-nullable, the record is rejected. To have
+ *                             unfed target columns take their defaults, omit
+ *                             @ref
+ *                             gpudb::insert_records_from_files_columns_to_load
+ *                             "columns_to_load" and rely on name-based
+ *                             matching, optionally with @ref
  *                             gpudb::insert_records_from_files_columns_to_skip
  *                             "columns_to_skip".
  *                         <li>@ref
  *                             gpudb::insert_records_from_files_columns_to_skip
  *                             "insert_records_from_files_columns_to_skip":
- *                             Specifies a comma-delimited list of columns from
- *                             the source data to skip.  Mutually exclusive
- *                             with @ref
+ *                             Specifies a comma-delimited list of source-data
+ *                             columns to exclude from the load. If more than
+ *                             one file is being loaded, this list applies to
+ *                             all files.  Mutually exclusive with @ref
  *                             gpudb::insert_records_from_files_columns_to_load
- *                             "columns_to_load".
+ *                             "columns_to_load".  Entries may be column names
+ *                             matching the source-data field names (the file's
+ *                             header names, or the names supplied by @ref
+ *                             gpudb::insert_records_from_files_name_columns_from_file
+ *                             "name_columns_from_file", matched
+ *                             case-sensitively), or 1-based column numbers.
+ *                             Numbers are supported only for delimited-text
+ *                             sources. Name-based entries require the source
+ *                             data to have column names.  Unlike @ref
+ *                             gpudb::insert_records_from_files_columns_to_load
+ *                             "columns_to_load", this option does not change
+ *                             how the remaining source columns are matched to
+ *                             the target table. Matching remains by name and
+ *                             is case-insensitive, so the order and number of
+ *                             source columns need not correspond to the target
+ *                             table's columns.  Excluding a source column that
+ *                             corresponds to a target table column causes that
+ *                             target column to be populated from its default
+ *                             value, 'init_with_*' property, or null.  This
+ *                             makes @ref
+ *                             gpudb::insert_records_from_files_columns_to_skip
+ *                             "columns_to_skip" the means of preferring a
+ *                             target column's default over a value present in
+ *                             the source data.  Source columns that don't
+ *                             correspond to any target table column need not
+ *                             be listed; they are ignored.  If the target
+ *                             table does not exist, the non-excluded source
+ *                             columns define the new table's columns, in
+ *                             source-data order.  If the source data has no
+ *                             column names (no header row and no @ref
+ *                             gpudb::insert_records_from_files_name_columns_from_file
+ *                             "name_columns_from_file") and this option is
+ *                             given as numbers, the remaining source columns
+ *                             are matched to target columns by position; the
+ *                             source column count must then equal the target
+ *                             table's column count plus the number of columns
+ *                             skipped.
  *                         <li>@ref
  *                             gpudb::insert_records_from_files_compression_type
  *                             "insert_records_from_files_compression_type":
- *                             Source data compression type.
+ *                             Source data compression type: which files are
+ *                             checked for compression. A checked file
+ *                             compressed as gzip, bzip2, zstd or lz4 is
+ *                             recognized by its format and decompressed; other
+ *                             files are read as is, so a load can mix
+ *                             compressed and uncompressed files. Compressed
+ *                             data that is corrupt or truncated fails the
+ *                             load. Only delimited_text and json files are
+ *                             decompressed; other file types accept only auto
+ *                             and none, and are read as is.
  *                             Supported values:
  *                             <ul>
  *                                 <li>@ref
  *                                     gpudb::insert_records_from_files_none
  *                                     "insert_records_from_files_none": No
- *                                     compression.
+ *                                     decompression: files are read as is.
  *                                 <li>@ref
  *                                     gpudb::insert_records_from_files_auto
- *                                     "insert_records_from_files_auto": Auto
- *                                     detect compression type.
+ *                                     "insert_records_from_files_auto":
+ *                                     Decompress files whose names end in .gz,
+ *                                     .bz2, .zst or .lz4.
  *                                 <li>@ref
  *                                     gpudb::insert_records_from_files_gzip
- *                                     "insert_records_from_files_gzip": gzip
- *                                     file compression.
+ *                                     "insert_records_from_files_gzip": Check
+ *                                     every file, whatever its name. Named for
+ *                                     gzip, but any supported format is
+ *                                     decompressed.
  *                                 <li>@ref
  *                                     gpudb::insert_records_from_files_bzip2
- *                                     "insert_records_from_files_bzip2": bzip2
- *                                     file compression.
+ *                                     "insert_records_from_files_bzip2": Check
+ *                                     every file, whatever its name. Named for
+ *                                     bzip2, but any supported format is
+ *                                     decompressed.
+ *                                 <li>@ref
+ *                                     gpudb::insert_records_from_files_zstd
+ *                                     "insert_records_from_files_zstd": Check
+ *                                     every file, whatever its name. Named for
+ *                                     zstd, but any supported format is
+ *                                     decompressed.
  *                             </ul>
  *                             The default value is @ref
  *                             gpudb::insert_records_from_files_auto
  *                             "insert_records_from_files_auto".
+ *                         <li>@ref
+ *                             gpudb::insert_records_from_files_create_table_if_not_exists
+ *                             "insert_records_from_files_create_table_if_not_exists":
+ *                             If set to @ref
+ *                             gpudb::insert_records_from_files_true "true",
+ *                             creates the table specified by @a tableName if
+ *                             it does not already exist.  If set to @ref
+ *                             gpudb::insert_records_from_files_false "false",
+ *                             returns an error if the table does not already
+ *                             exist.  Not supported with @ref
+ *                             gpudb::insert_records_from_files_table_per_file
+ *                             "table_per_file".
+ *                             Supported values:
+ *                             <ul>
+ *                                 <li>@ref
+ *                                     gpudb::insert_records_from_files_true
+ *                                     "insert_records_from_files_true"
+ *                                 <li>@ref
+ *                                     gpudb::insert_records_from_files_false
+ *                                     "insert_records_from_files_false"
+ *                             </ul>
+ *                             The default value is @ref
+ *                             gpudb::insert_records_from_files_true
+ *                             "insert_records_from_files_true".
  *                         <li>@ref
  *                             gpudb::insert_records_from_files_datasource_name
  *                             "insert_records_from_files_datasource_name":
@@ -37872,6 +38812,30 @@ InsertRecordsFromFilesResponse& insertRecordsFromFiles( const InsertRecordsFromF
  *                             "%m/%d/%Y %H:%M:%S" }' would be used to
  *                             interpret text as "05/04/2000 12:12:11"
  *                         <li>@ref
+ *                             gpudb::insert_records_from_files_enable_inplace_updates
+ *                             "insert_records_from_files_enable_inplace_updates":
+ *                             Applies only when upserting (when
+ *                             update_on_existing_pk is true). If set to true
+ *                             (the default), an existing record matched by
+ *                             primary key is modified in place. If set to
+ *                             false, the matched record is updated by deleting
+ *                             it and inserting a replacement (delete and
+ *                             insert), which prevents the change from being
+ *                             reflected in dependent materialized views until
+ *                             they are refreshed.
+ *                             Supported values:
+ *                             <ul>
+ *                                 <li>@ref
+ *                                     gpudb::insert_records_from_files_true
+ *                                     "insert_records_from_files_true"
+ *                                 <li>@ref
+ *                                     gpudb::insert_records_from_files_false
+ *                                     "insert_records_from_files_false"
+ *                             </ul>
+ *                             The default value is @ref
+ *                             gpudb::insert_records_from_files_true
+ *                             "insert_records_from_files_true".
+ *                         <li>@ref
  *                             gpudb::insert_records_from_files_error_handling
  *                             "insert_records_from_files_error_handling":
  *                             Specifies how errors should be handled upon
@@ -37892,7 +38856,9 @@ InsertRecordsFromFilesResponse& insertRecordsFromFiles( const InsertRecordsFromF
  *                                 <li>@ref
  *                                     gpudb::insert_records_from_files_ignore_bad_records
  *                                     "insert_records_from_files_ignore_bad_records":
- *                                     Alias for skip.
+ *                                     Deprecated. Alias for @ref
+ *                                     gpudb::insert_records_from_files_skip
+ *                                     "skip".
  *                                 <li>@ref
  *                                     gpudb::insert_records_from_files_abort
  *                                     "insert_records_from_files_abort": Stops
@@ -38165,6 +39131,11 @@ InsertRecordsFromFilesResponse& insertRecordsFromFiles( const InsertRecordsFromF
  *                             "insert_records_from_files_local_time_offset":
  *                             Apply an offset to Avro local timestamp columns.
  *                         <li>@ref
+ *                             gpudb::insert_records_from_files_max_consecutive_invalid_schema_failure
+ *                             "insert_records_from_files_max_consecutive_invalid_schema_failure":
+ *                             Max records to skip due to schema related
+ *                             errors, before failing.
+ *                         <li>@ref
  *                             gpudb::insert_records_from_files_max_records_to_load
  *                             "insert_records_from_files_max_records_to_load":
  *                             Limit the number of records to load in this
@@ -38178,28 +39149,54 @@ InsertRecordsFromFilesResponse& insertRecordsFromFiles( const InsertRecordsFromF
  *                             gpudb::insert_records_from_files_name_columns_from_file
  *                             "insert_records_from_files_name_columns_from_file":
  *                             Specifies a comma-delimited list of column names
- *                             to be used as the source-data column names.  If
- *                             the file has a header row (i.e., @ref
+ *                             to be used as the source-data column names.
+ *                             Supported for delimited-text sources only.  The
+ *                             i-th name in this list applies to the i-th
+ *                             column in the file. If the file has a header row
+ *                             (i.e., @ref
  *                             gpudb::insert_records_from_files_text_has_header
  *                             "text_has_header" is @ref
  *                             gpudb::insert_records_from_files_true "true"),
- *                             these names override the file's header names.
- *                             If the file has no header row, these names are
- *                             used as the source-data column names. Either
- *                             way, the i-th name in this list applies to the
- *                             i-th column in the file, enabling name-based
- *                             matching against the target table's columns (and
- *                             use with @ref
+ *                             these names override the file's header names. If
+ *                             the file has no header row, these names become
+ *                             the source-data column names.  Naming the source
+ *                             columns enables name-based matching against the
+ *                             target table's columns, and permits name-based
+ *                             @ref
  *                             gpudb::insert_records_from_files_columns_to_load
  *                             "columns_to_load" / @ref
  *                             gpudb::insert_records_from_files_columns_to_skip
- *                             "columns_to_skip").
+ *                             "columns_to_skip", which otherwise require a
+ *                             header row.  Note: for a source with no header
+ *                             row, supplying this option changes how source
+ *                             columns are matched to target columns -- from
+ *                             positional matching to matching by name. Target
+ *                             columns with no matching source column are then
+ *                             populated from their defaults or null rather
+ *                             than being filled positionally.  The list is not
+ *                             validated against the file's actual column
+ *                             count. If it is shorter, the trailing source
+ *                             columns are left unnamed.
  *                         <li>@ref
  *                             gpudb::insert_records_from_files_num_tasks_per_rank
  *                             "insert_records_from_files_num_tasks_per_rank":
  *                             Number of tasks for reading file per rank.
  *                             Default will be system configuration parameter,
- *                             external_file_reader_num_tasks.
+ *                             <a
+ *                             href="../../../config/#config-main-external-files"
+ *                             target="_top">external_file_reader_num_tasks</a>.
+ *                         <li>@ref
+ *                             gpudb::insert_records_from_files_pk_conflict_predicate_higher
+ *                             "insert_records_from_files_pk_conflict_predicate_higher":
+ *                             The record with higher value for the column
+ *                             resolves the primary-key insert conflict. The
+ *                             default value is ''.
+ *                         <li>@ref
+ *                             gpudb::insert_records_from_files_pk_conflict_predicate_lower
+ *                             "insert_records_from_files_pk_conflict_predicate_lower":
+ *                             The record with lower value for the column
+ *                             resolves the primary-key insert conflict. The
+ *                             default value is ''.
  *                         <li>@ref
  *                             gpudb::insert_records_from_files_poll_interval
  *                             "insert_records_from_files_poll_interval": If
@@ -38230,11 +39227,6 @@ InsertRecordsFromFilesResponse& insertRecordsFromFiles( const InsertRecordsFromF
  *                             "insert_records_from_files_schema_registry_max_consecutive_connection_failures":
  *                             Max records to skip due to SR connection
  *                             failures, before failing.
- *                         <li>@ref
- *                             gpudb::insert_records_from_files_max_consecutive_invalid_schema_failure
- *                             "insert_records_from_files_max_consecutive_invalid_schema_failure":
- *                             Max records to skip due to schema related
- *                             errors, before failing.
  *                         <li>@ref
  *                             gpudb::insert_records_from_files_schema_registry_schema_name
  *                             "insert_records_from_files_schema_registry_schema_name":
@@ -38412,6 +39404,18 @@ InsertRecordsFromFilesResponse& insertRecordsFromFiles( const InsertRecordsFromF
  *                             @ref
  *                             gpudb::insert_records_from_files_text_search_columns
  *                             "text_search_columns" has a value.
+ *                         <li>@ref
+ *                             gpudb::insert_records_from_files_transformations
+ *                             "insert_records_from_files_transformations":
+ *                             Comma-separated expressions, one per target
+ *                             table column.  Each expression is evaluated per
+ *                             record.  Empty entries (two consecutive commas)
+ *                             mean no transformation for that column -- the
+ *                             value is resolved from the input record, table
+ *                             default, NULL, or an error. Expressions may
+ *                             reference input columns by name or by position
+ *                             ($1 for the first input column, $2 for the
+ *                             second, etc.). The default value is ''.
  *                         <li>@ref gpudb::insert_records_from_files_trim_space
  *                             "insert_records_from_files_trim_space": If set
  *                             to @ref gpudb::insert_records_from_files_true
@@ -38493,30 +39497,6 @@ InsertRecordsFromFilesResponse& insertRecordsFromFiles( const InsertRecordsFromF
  *                             gpudb::insert_records_from_files_accuracy
  *                             "insert_records_from_files_accuracy".
  *                         <li>@ref
- *                             gpudb::insert_records_from_files_enable_inplace_updates
- *                             "insert_records_from_files_enable_inplace_updates":
- *                             Applies only when upserting (when
- *                             update_on_existing_pk is true). If set to true
- *                             (the default), an existing record matched by
- *                             primary key is modified in place. If set to
- *                             false, the matched record is updated by deleting
- *                             it and inserting a replacement (delete and
- *                             insert), which prevents the change from being
- *                             reflected in dependent materialized views until
- *                             they are refreshed.
- *                             Supported values:
- *                             <ul>
- *                                 <li>@ref
- *                                     gpudb::insert_records_from_files_true
- *                                     "insert_records_from_files_true"
- *                                 <li>@ref
- *                                     gpudb::insert_records_from_files_false
- *                                     "insert_records_from_files_false"
- *                             </ul>
- *                             The default value is @ref
- *                             gpudb::insert_records_from_files_true
- *                             "insert_records_from_files_true".
- *                         <li>@ref
  *                             gpudb::insert_records_from_files_update_on_existing_pk
  *                             "insert_records_from_files_update_on_existing_pk":
  *                             Specifies the record collision policy for
@@ -38556,18 +39536,6 @@ InsertRecordsFromFilesResponse& insertRecordsFromFiles( const InsertRecordsFromF
  *                             The default value is @ref
  *                             gpudb::insert_records_from_files_false
  *                             "insert_records_from_files_false".
- *                         <li>@ref
- *                             gpudb::insert_records_from_files_transformations
- *                             "insert_records_from_files_transformations":
- *                             Comma-separated expressions, one per target
- *                             table column.  Each expression is evaluated per
- *                             record.  Empty entries (two consecutive commas)
- *                             mean no transformation for that column -- the
- *                             value is resolved from the input record, table
- *                             default, NULL, or an error. Expressions may
- *                             reference input columns by name or by position
- *                             ($1 for the first input column, $2 for the
- *                             second, etc.). The default value is ''.
  *                     </ul>
  *                     The default value is an empty map.
  *
@@ -38660,21 +39628,57 @@ InsertRecordsFromFilesResponse insertRecordsFromFiles( const std::string& tableN
  *                                source, when creating the target table.
  *                                <ul>
  *                                    <li>@ref
- *                                        gpudb::insert_records_from_files_type_id
- *                                        "insert_records_from_files_type_id":
- *                                        ID of a currently registered <a
- *                                        href="../../../concepts/types/"
- *                                        target="_top">type</a>.
+ *                                        gpudb::insert_records_from_files_chunk_column_max_memory
+ *                                        "insert_records_from_files_chunk_column_max_memory":
+ *                                        Indicates the target maximum data
+ *                                        size for each column in a chunk to be
+ *                                        used for this table.
  *                                    <li>@ref
- *                                        gpudb::insert_records_from_files_no_error_if_exists
- *                                        "insert_records_from_files_no_error_if_exists":
+ *                                        gpudb::insert_records_from_files_chunk_max_memory
+ *                                        "insert_records_from_files_chunk_max_memory":
+ *                                        Indicates the target maximum data
+ *                                        size for all columns in a chunk to be
+ *                                        used for this table.
+ *                                    <li>@ref
+ *                                        gpudb::insert_records_from_files_chunk_size
+ *                                        "insert_records_from_files_chunk_size":
+ *                                        Indicates the number of records per
+ *                                        chunk to be used for this table.
+ *                                    <li>@ref
+ *                                        gpudb::insert_records_from_files_compression_codec
+ *                                        "insert_records_from_files_compression_codec":
+ *                                        The default <a
+ *                                        href="../../../concepts/column_compression/"
+ *                                        target="_top">compression codec</a>
+ *                                        for this table's columns.
+ *                                    <li>@ref
+ *                                        gpudb::insert_records_from_files_foreign_keys
+ *                                        "insert_records_from_files_foreign_keys":
+ *                                        Semicolon-separated list of <a
+ *                                        href="../../../concepts/tables/#foreign-keys"
+ *                                        target="_top">foreign keys</a>, of
+ *                                        the format '(source_column_name [,
+ *                                        ...]) references
+ *                                        target_table_name(primary_key_column_name
+ *                                        [, ...]) [as foreign_key_name]'.
+ *                                    <li>@ref
+ *                                        gpudb::insert_records_from_files_foreign_shard_key
+ *                                        "insert_records_from_files_foreign_shard_key":
+ *                                        Foreign shard key of the format
+ *                                        'source_column references
+ *                                        shard_by_column from
+ *                                        target_table(primary_key_column)'.
+ *                                    <li>@ref
+ *                                        gpudb::insert_records_from_files_is_automatic_partition
+ *                                        "insert_records_from_files_is_automatic_partition":
  *                                        If @ref
  *                                        gpudb::insert_records_from_files_true
- *                                        "true", prevents an error from
- *                                        occurring if the table already exists
- *                                        and is of the given type.  If a table
- *                                        with the same name but a different
- *                                        type exists, it is still an error.
+ *                                        "true", a new partition will be
+ *                                        created for values which don't fall
+ *                                        into an existing partition.
+ *                                        Currently, only supported for <a
+ *                                        href="../../../concepts/tables/#partitioning-by-list"
+ *                                        target="_top">list partitions</a>.
  *                                        Supported values:
  *                                        <ul>
  *                                            <li>@ref
@@ -38730,22 +39734,84 @@ InsertRecordsFromFilesResponse insertRecordsFromFiles( const std::string& tableN
  *                                        gpudb::insert_records_from_files_false
  *                                        "insert_records_from_files_false".
  *                                    <li>@ref
- *                                        gpudb::insert_records_from_files_foreign_keys
- *                                        "insert_records_from_files_foreign_keys":
- *                                        Semicolon-separated list of <a
- *                                        href="../../../concepts/tables/#foreign-keys"
- *                                        target="_top">foreign keys</a>, of
- *                                        the format '(source_column_name [,
- *                                        ...]) references
- *                                        target_table_name(primary_key_column_name
- *                                        [, ...]) [as foreign_key_name]'.
+ *                                        gpudb::insert_records_from_files_is_result_table
+ *                                        "insert_records_from_files_is_result_table":
+ *                                        Indicates whether the table is a <a
+ *                                        href="../../../concepts/tables_memory_only/"
+ *                                        target="_top">memory-only table</a>.
+ *                                        A result table cannot contain columns
+ *                                        with text_search <a
+ *                                        href="../../../concepts/types/#data-handling"
+ *                                        target="_top">data-handling</a>, and
+ *                                        it will not be retained if the server
+ *                                        is restarted.
+ *                                        Supported values:
+ *                                        <ul>
+ *                                            <li>@ref
+ *                                                gpudb::insert_records_from_files_true
+ *                                                "insert_records_from_files_true"
+ *                                            <li>@ref
+ *                                                gpudb::insert_records_from_files_false
+ *                                                "insert_records_from_files_false"
+ *                                        </ul>
+ *                                        The default value is @ref
+ *                                        gpudb::insert_records_from_files_false
+ *                                        "insert_records_from_files_false".
  *                                    <li>@ref
- *                                        gpudb::insert_records_from_files_foreign_shard_key
- *                                        "insert_records_from_files_foreign_shard_key":
- *                                        Foreign shard key of the format
- *                                        'source_column references
- *                                        shard_by_column from
- *                                        target_table(primary_key_column)'.
+ *                                        gpudb::insert_records_from_files_no_error_if_exists
+ *                                        "insert_records_from_files_no_error_if_exists":
+ *                                        If @ref
+ *                                        gpudb::insert_records_from_files_true
+ *                                        "true", prevents an error from
+ *                                        occurring if the table already exists
+ *                                        and is of the given type.  If a table
+ *                                        with the same name but a different
+ *                                        type exists, it is still an error.
+ *                                        Supported values:
+ *                                        <ul>
+ *                                            <li>@ref
+ *                                                gpudb::insert_records_from_files_true
+ *                                                "insert_records_from_files_true"
+ *                                            <li>@ref
+ *                                                gpudb::insert_records_from_files_false
+ *                                                "insert_records_from_files_false"
+ *                                        </ul>
+ *                                        The default value is @ref
+ *                                        gpudb::insert_records_from_files_false
+ *                                        "insert_records_from_files_false".
+ *                                    <li>@ref
+ *                                        gpudb::insert_records_from_files_partition_definitions
+ *                                        "insert_records_from_files_partition_definitions":
+ *                                        Comma-separated list of partition
+ *                                        definitions, whose format depends on
+ *                                        the choice of @ref
+ *                                        gpudb::insert_records_from_files_partition_type
+ *                                        "partition_type".  See <a
+ *                                        href="../../../concepts/tables/#partitioning-by-range"
+ *                                        target="_top">range partitioning</a>,
+ *                                        <a
+ *                                        href="../../../concepts/tables/#partitioning-by-interval"
+ *                                        target="_top">interval
+ *                                        partitioning</a>, <a
+ *                                        href="../../../concepts/tables/#partitioning-by-list"
+ *                                        target="_top">list partitioning</a>,
+ *                                        <a
+ *                                        href="../../../concepts/tables/#partitioning-by-hash"
+ *                                        target="_top">hash partitioning</a>,
+ *                                        or <a
+ *                                        href="../../../concepts/tables/#partitioning-by-series"
+ *                                        target="_top">series partitioning</a>
+ *                                        for example formats.
+ *                                    <li>@ref
+ *                                        gpudb::insert_records_from_files_partition_keys
+ *                                        "insert_records_from_files_partition_keys":
+ *                                        Comma-separated list of partition
+ *                                        keys, which are the columns or column
+ *                                        expressions by which records will be
+ *                                        assigned to partitions defined by
+ *                                        @ref
+ *                                        gpudb::insert_records_from_files_partition_definitions
+ *                                        "partition_definitions".
  *                                    <li>@ref
  *                                        gpudb::insert_records_from_files_partition_type
  *                                        "insert_records_from_files_partition_type":
@@ -38792,109 +39858,6 @@ InsertRecordsFromFilesResponse insertRecordsFromFiles( const std::string& tableN
  *                                                partitioning</a>.
  *                                        </ul>
  *                                    <li>@ref
- *                                        gpudb::insert_records_from_files_partition_keys
- *                                        "insert_records_from_files_partition_keys":
- *                                        Comma-separated list of partition
- *                                        keys, which are the columns or column
- *                                        expressions by which records will be
- *                                        assigned to partitions defined by
- *                                        @ref
- *                                        gpudb::insert_records_from_files_partition_definitions
- *                                        "partition_definitions".
- *                                    <li>@ref
- *                                        gpudb::insert_records_from_files_partition_definitions
- *                                        "insert_records_from_files_partition_definitions":
- *                                        Comma-separated list of partition
- *                                        definitions, whose format depends on
- *                                        the choice of @ref
- *                                        gpudb::insert_records_from_files_partition_type
- *                                        "partition_type".  See <a
- *                                        href="../../../concepts/tables/#partitioning-by-range"
- *                                        target="_top">range partitioning</a>,
- *                                        <a
- *                                        href="../../../concepts/tables/#partitioning-by-interval"
- *                                        target="_top">interval
- *                                        partitioning</a>, <a
- *                                        href="../../../concepts/tables/#partitioning-by-list"
- *                                        target="_top">list partitioning</a>,
- *                                        <a
- *                                        href="../../../concepts/tables/#partitioning-by-hash"
- *                                        target="_top">hash partitioning</a>,
- *                                        or <a
- *                                        href="../../../concepts/tables/#partitioning-by-series"
- *                                        target="_top">series partitioning</a>
- *                                        for example formats.
- *                                    <li>@ref
- *                                        gpudb::insert_records_from_files_is_automatic_partition
- *                                        "insert_records_from_files_is_automatic_partition":
- *                                        If @ref
- *                                        gpudb::insert_records_from_files_true
- *                                        "true", a new partition will be
- *                                        created for values which don't fall
- *                                        into an existing partition.
- *                                        Currently, only supported for <a
- *                                        href="../../../concepts/tables/#partitioning-by-list"
- *                                        target="_top">list partitions</a>.
- *                                        Supported values:
- *                                        <ul>
- *                                            <li>@ref
- *                                                gpudb::insert_records_from_files_true
- *                                                "insert_records_from_files_true"
- *                                            <li>@ref
- *                                                gpudb::insert_records_from_files_false
- *                                                "insert_records_from_files_false"
- *                                        </ul>
- *                                        The default value is @ref
- *                                        gpudb::insert_records_from_files_false
- *                                        "insert_records_from_files_false".
- *                                    <li>@ref
- *                                        gpudb::insert_records_from_files_ttl
- *                                        "insert_records_from_files_ttl": Sets
- *                                        the <a href="../../../concepts/ttl/"
- *                                        target="_top">TTL</a> of the table
- *                                        specified in @a tableName.
- *                                    <li>@ref
- *                                        gpudb::insert_records_from_files_chunk_size
- *                                        "insert_records_from_files_chunk_size":
- *                                        Indicates the number of records per
- *                                        chunk to be used for this table.
- *                                    <li>@ref
- *                                        gpudb::insert_records_from_files_chunk_column_max_memory
- *                                        "insert_records_from_files_chunk_column_max_memory":
- *                                        Indicates the target maximum data
- *                                        size for each column in a chunk to be
- *                                        used for this table.
- *                                    <li>@ref
- *                                        gpudb::insert_records_from_files_chunk_max_memory
- *                                        "insert_records_from_files_chunk_max_memory":
- *                                        Indicates the target maximum data
- *                                        size for all columns in a chunk to be
- *                                        used for this table.
- *                                    <li>@ref
- *                                        gpudb::insert_records_from_files_is_result_table
- *                                        "insert_records_from_files_is_result_table":
- *                                        Indicates whether the table is a <a
- *                                        href="../../../concepts/tables_memory_only/"
- *                                        target="_top">memory-only table</a>.
- *                                        A result table cannot contain columns
- *                                        with text_search <a
- *                                        href="../../../concepts/types/#data-handling"
- *                                        target="_top">data-handling</a>, and
- *                                        it will not be retained if the server
- *                                        is restarted.
- *                                        Supported values:
- *                                        <ul>
- *                                            <li>@ref
- *                                                gpudb::insert_records_from_files_true
- *                                                "insert_records_from_files_true"
- *                                            <li>@ref
- *                                                gpudb::insert_records_from_files_false
- *                                                "insert_records_from_files_false"
- *                                        </ul>
- *                                        The default value is @ref
- *                                        gpudb::insert_records_from_files_false
- *                                        "insert_records_from_files_false".
- *                                    <li>@ref
  *                                        gpudb::insert_records_from_files_strategy_definition
  *                                        "insert_records_from_files_strategy_definition":
  *                                        The <a
@@ -38902,28 +39865,43 @@ InsertRecordsFromFilesResponse insertRecordsFromFiles( const std::string& tableN
  *                                        target="_top">tier strategy</a> for
  *                                        the table and its columns.
  *                                    <li>@ref
- *                                        gpudb::insert_records_from_files_compression_codec
- *                                        "insert_records_from_files_compression_codec":
- *                                        The default <a
- *                                        href="../../../concepts/column_compression/"
- *                                        target="_top">compression codec</a>
- *                                        for this table's columns.
+ *                                        gpudb::insert_records_from_files_ttl
+ *                                        "insert_records_from_files_ttl": Sets
+ *                                        the <a href="../../../concepts/ttl/"
+ *                                        target="_top">TTL</a> of the table
+ *                                        specified in @a tableName.
+ *                                    <li>@ref
+ *                                        gpudb::insert_records_from_files_type_id
+ *                                        "insert_records_from_files_type_id":
+ *                                        ID of a currently registered <a
+ *                                        href="../../../concepts/types/"
+ *                                        target="_top">type</a>.
  *                                </ul>
  *                                The default value is an empty map.
  * @param[in] options  Optional parameters.
  *                     <ul>
  *                         <li>@ref
- *                             gpudb::insert_records_from_files_bad_record_table_name
- *                             "insert_records_from_files_bad_record_table_name":
- *                             Name of a table to which records that were
- *                             rejected are written. The bad-record-table has
- *                             the following columns: line_number (long),
- *                             line_rejected (string), error_message (string).
- *                             When @ref
- *                             gpudb::insert_records_from_files_error_handling
- *                             "error_handling" is @ref
- *                             gpudb::insert_records_from_files_abort "abort",
- *                             bad records table is not populated.
+ *                             gpudb::insert_records_from_files_avro_schema
+ *                             "insert_records_from_files_avro_schema": String
+ *                             representing the Avro schema, for data that
+ *                             includes only records (i.e. does not embed its
+ *                             own schema).
+ *                         <li>@ref
+ *                             gpudb::insert_records_from_files_avro_schema_no_inference
+ *                             "insert_records_from_files_avro_schema_no_inference":
+ *                             Create table solely from the Avro schema
+ *                             definition, when @ref
+ *                             gpudb::insert_records_from_files_avro_schema
+ *                             "avro_schema" exists; do not infer from data.
+ *                             Supported values:
+ *                             <ul>
+ *                                 <li>@ref
+ *                                     gpudb::insert_records_from_files_true
+ *                                     "insert_records_from_files_true"
+ *                                 <li>@ref
+ *                                     gpudb::insert_records_from_files_false
+ *                                     "insert_records_from_files_false"
+ *                             </ul>
  *                         <li>@ref
  *                             gpudb::insert_records_from_files_bad_record_table_limit
  *                             "insert_records_from_files_bad_record_table_limit":
@@ -38942,6 +39920,18 @@ InsertRecordsFromFilesResponse insertRecordsFromFiles( const std::string& tableN
  *                             table per rank is limited to @ref
  *                             gpudb::insert_records_from_files_bad_record_table_limit
  *                             "bad_record_table_limit".
+ *                         <li>@ref
+ *                             gpudb::insert_records_from_files_bad_record_table_name
+ *                             "insert_records_from_files_bad_record_table_name":
+ *                             Name of a table to which records that were
+ *                             rejected are written. The bad-record-table has
+ *                             the following columns: line_number (long),
+ *                             line_rejected (string), error_message (string).
+ *                             When @ref
+ *                             gpudb::insert_records_from_files_error_handling
+ *                             "error_handling" is @ref
+ *                             gpudb::insert_records_from_files_abort "abort",
+ *                             bad records table is not populated.
  *                         <li>@ref gpudb::insert_records_from_files_batch_size
  *                             "insert_records_from_files_batch_size": Number
  *                             of records to insert per batch when inserting
@@ -38968,70 +39958,180 @@ InsertRecordsFromFilesResponse insertRecordsFromFiles( const std::string& tableN
  *                         <li>@ref
  *                             gpudb::insert_records_from_files_columns_to_load
  *                             "insert_records_from_files_columns_to_load":
- *                             Specifies a comma-delimited list of columns from
- *                             the source data to load.  If more than one file
- *                             is being loaded, this list applies to all files.
- *                             Column numbers can be specified discretely or as
- *                             a range.  For example, a value of '5,7,1..3'
- *                             will insert values from the fifth column in the
- *                             source data into the first column in the target
- *                             table, from the seventh column in the source
- *                             data into the second column in the target table,
- *                             and from the first through third columns in the
- *                             source data into the third through fifth columns
- *                             in the target table.  If the source data
- *                             contains a header, column names matching the
- *                             file header names may be provided instead of
- *                             column numbers.  If the target table doesn't
- *                             exist, the table will be created with the
- *                             columns in this order.  If the target table does
- *                             exist with columns in a different order than the
- *                             source data, this list can be used to match the
- *                             order of the target table.  For example, a value
- *                             of 'C, B, A' will create a three column table
- *                             with column C, followed by column B, followed by
- *                             column A; or will insert those fields in that
- *                             order into a table created with columns in that
- *                             order.  If the target table exists, the column
- *                             names must match the source data field names for
- *                             a name-mapping to be successful.  Mutually
- *                             exclusive with @ref
+ *                             Specifies a comma-delimited list of source-data
+ *                             columns that supply the target table's columns.
+ *                             If more than one file is being loaded, this list
+ *                             applies to all files.  Mutually exclusive with
+ *                             @ref
+ *                             gpudb::insert_records_from_files_columns_to_skip
+ *                             "columns_to_skip".  This list is a positional
+ *                             mapping onto the target table rather than a
+ *                             filter: the i-th entry identifies the source
+ *                             column that feeds the i-th column of the target
+ *                             table.  Entries may be column numbers, column
+ *                             names, or empty.  Column numbers are 1-based,
+ *                             specified discretely or as a range. For example,
+ *                             '5,7,,1..3' inserts the fifth source column into
+ *                             the first target column, the seventh into the
+ *                             second, null into the third, and the first
+ *                             through third into the fourth through sixth. A
+ *                             range may descend ('3..1') to reverse that
+ *                             group's order.  Zero is not a valid column
+ *                             number. Numbers are supported only for
+ *                             delimited-text and Avro sources.  Column names
+ *                             are strings, matching the source-data field
+ *                             names -- either the file's header names or the
+ *                             names supplied by @ref
+ *                             gpudb::insert_records_from_files_name_columns_from_file
+ *                             "name_columns_from_file". Requires that the
+ *                             source data have column names. Names are matched
+ *                             case-sensitively, and a name not present in the
+ *                             source will fail.  An empty entry, acting as a
+ *                             placeholder meaning that no source column feeds
+ *                             the corresponding target column.  Numbers and
+ *                             names cannot be mixed: a single non-numeric
+ *                             entry causes the entire list to be interpreted
+ *                             as names.  If the target table does not exist,
+ *                             it is created with these columns in this order,
+ *                             and the list may name any subset of the source
+ *                             columns.  If the target table already exists,
+ *                             the number of entries must equal the target
+ *                             table's column count. Use empty entries to pad
+ *                             the list to the target's width. Because the
+ *                             mapping is positional, this option can also
+ *                             reorder source columns into the target's column
+ *                             order -- for example 'C, B, A' for a target
+ *                             table whose columns are C, B, A.  Note:
+ *                             specifying @ref
+ *                             gpudb::insert_records_from_files_columns_to_load
+ *                             "columns_to_load" disables server-side
+ *                             population of target columns that no source
+ *                             column feeds. Such columns receive NULL instead
+ *                             of their default value, 'init_with_now', or
+ *                             'init_with_uuid' value; if the column is
+ *                             non-nullable, the record is rejected. To have
+ *                             unfed target columns take their defaults, omit
+ *                             @ref
+ *                             gpudb::insert_records_from_files_columns_to_load
+ *                             "columns_to_load" and rely on name-based
+ *                             matching, optionally with @ref
  *                             gpudb::insert_records_from_files_columns_to_skip
  *                             "columns_to_skip".
  *                         <li>@ref
  *                             gpudb::insert_records_from_files_columns_to_skip
  *                             "insert_records_from_files_columns_to_skip":
- *                             Specifies a comma-delimited list of columns from
- *                             the source data to skip.  Mutually exclusive
- *                             with @ref
+ *                             Specifies a comma-delimited list of source-data
+ *                             columns to exclude from the load. If more than
+ *                             one file is being loaded, this list applies to
+ *                             all files.  Mutually exclusive with @ref
  *                             gpudb::insert_records_from_files_columns_to_load
- *                             "columns_to_load".
+ *                             "columns_to_load".  Entries may be column names
+ *                             matching the source-data field names (the file's
+ *                             header names, or the names supplied by @ref
+ *                             gpudb::insert_records_from_files_name_columns_from_file
+ *                             "name_columns_from_file", matched
+ *                             case-sensitively), or 1-based column numbers.
+ *                             Numbers are supported only for delimited-text
+ *                             sources. Name-based entries require the source
+ *                             data to have column names.  Unlike @ref
+ *                             gpudb::insert_records_from_files_columns_to_load
+ *                             "columns_to_load", this option does not change
+ *                             how the remaining source columns are matched to
+ *                             the target table. Matching remains by name and
+ *                             is case-insensitive, so the order and number of
+ *                             source columns need not correspond to the target
+ *                             table's columns.  Excluding a source column that
+ *                             corresponds to a target table column causes that
+ *                             target column to be populated from its default
+ *                             value, 'init_with_*' property, or null.  This
+ *                             makes @ref
+ *                             gpudb::insert_records_from_files_columns_to_skip
+ *                             "columns_to_skip" the means of preferring a
+ *                             target column's default over a value present in
+ *                             the source data.  Source columns that don't
+ *                             correspond to any target table column need not
+ *                             be listed; they are ignored.  If the target
+ *                             table does not exist, the non-excluded source
+ *                             columns define the new table's columns, in
+ *                             source-data order.  If the source data has no
+ *                             column names (no header row and no @ref
+ *                             gpudb::insert_records_from_files_name_columns_from_file
+ *                             "name_columns_from_file") and this option is
+ *                             given as numbers, the remaining source columns
+ *                             are matched to target columns by position; the
+ *                             source column count must then equal the target
+ *                             table's column count plus the number of columns
+ *                             skipped.
  *                         <li>@ref
  *                             gpudb::insert_records_from_files_compression_type
  *                             "insert_records_from_files_compression_type":
- *                             Source data compression type.
+ *                             Source data compression type: which files are
+ *                             checked for compression. A checked file
+ *                             compressed as gzip, bzip2, zstd or lz4 is
+ *                             recognized by its format and decompressed; other
+ *                             files are read as is, so a load can mix
+ *                             compressed and uncompressed files. Compressed
+ *                             data that is corrupt or truncated fails the
+ *                             load. Only delimited_text and json files are
+ *                             decompressed; other file types accept only auto
+ *                             and none, and are read as is.
  *                             Supported values:
  *                             <ul>
  *                                 <li>@ref
  *                                     gpudb::insert_records_from_files_none
  *                                     "insert_records_from_files_none": No
- *                                     compression.
+ *                                     decompression: files are read as is.
  *                                 <li>@ref
  *                                     gpudb::insert_records_from_files_auto
- *                                     "insert_records_from_files_auto": Auto
- *                                     detect compression type.
+ *                                     "insert_records_from_files_auto":
+ *                                     Decompress files whose names end in .gz,
+ *                                     .bz2, .zst or .lz4.
  *                                 <li>@ref
  *                                     gpudb::insert_records_from_files_gzip
- *                                     "insert_records_from_files_gzip": gzip
- *                                     file compression.
+ *                                     "insert_records_from_files_gzip": Check
+ *                                     every file, whatever its name. Named for
+ *                                     gzip, but any supported format is
+ *                                     decompressed.
  *                                 <li>@ref
  *                                     gpudb::insert_records_from_files_bzip2
- *                                     "insert_records_from_files_bzip2": bzip2
- *                                     file compression.
+ *                                     "insert_records_from_files_bzip2": Check
+ *                                     every file, whatever its name. Named for
+ *                                     bzip2, but any supported format is
+ *                                     decompressed.
+ *                                 <li>@ref
+ *                                     gpudb::insert_records_from_files_zstd
+ *                                     "insert_records_from_files_zstd": Check
+ *                                     every file, whatever its name. Named for
+ *                                     zstd, but any supported format is
+ *                                     decompressed.
  *                             </ul>
  *                             The default value is @ref
  *                             gpudb::insert_records_from_files_auto
  *                             "insert_records_from_files_auto".
+ *                         <li>@ref
+ *                             gpudb::insert_records_from_files_create_table_if_not_exists
+ *                             "insert_records_from_files_create_table_if_not_exists":
+ *                             If set to @ref
+ *                             gpudb::insert_records_from_files_true "true",
+ *                             creates the table specified by @a tableName if
+ *                             it does not already exist.  If set to @ref
+ *                             gpudb::insert_records_from_files_false "false",
+ *                             returns an error if the table does not already
+ *                             exist.  Not supported with @ref
+ *                             gpudb::insert_records_from_files_table_per_file
+ *                             "table_per_file".
+ *                             Supported values:
+ *                             <ul>
+ *                                 <li>@ref
+ *                                     gpudb::insert_records_from_files_true
+ *                                     "insert_records_from_files_true"
+ *                                 <li>@ref
+ *                                     gpudb::insert_records_from_files_false
+ *                                     "insert_records_from_files_false"
+ *                             </ul>
+ *                             The default value is @ref
+ *                             gpudb::insert_records_from_files_true
+ *                             "insert_records_from_files_true".
  *                         <li>@ref
  *                             gpudb::insert_records_from_files_datasource_name
  *                             "insert_records_from_files_datasource_name":
@@ -39077,6 +40177,30 @@ InsertRecordsFromFilesResponse insertRecordsFromFiles( const std::string& tableN
  *                             "%m/%d/%Y %H:%M:%S" }' would be used to
  *                             interpret text as "05/04/2000 12:12:11"
  *                         <li>@ref
+ *                             gpudb::insert_records_from_files_enable_inplace_updates
+ *                             "insert_records_from_files_enable_inplace_updates":
+ *                             Applies only when upserting (when
+ *                             update_on_existing_pk is true). If set to true
+ *                             (the default), an existing record matched by
+ *                             primary key is modified in place. If set to
+ *                             false, the matched record is updated by deleting
+ *                             it and inserting a replacement (delete and
+ *                             insert), which prevents the change from being
+ *                             reflected in dependent materialized views until
+ *                             they are refreshed.
+ *                             Supported values:
+ *                             <ul>
+ *                                 <li>@ref
+ *                                     gpudb::insert_records_from_files_true
+ *                                     "insert_records_from_files_true"
+ *                                 <li>@ref
+ *                                     gpudb::insert_records_from_files_false
+ *                                     "insert_records_from_files_false"
+ *                             </ul>
+ *                             The default value is @ref
+ *                             gpudb::insert_records_from_files_true
+ *                             "insert_records_from_files_true".
+ *                         <li>@ref
  *                             gpudb::insert_records_from_files_error_handling
  *                             "insert_records_from_files_error_handling":
  *                             Specifies how errors should be handled upon
@@ -39097,7 +40221,9 @@ InsertRecordsFromFilesResponse insertRecordsFromFiles( const std::string& tableN
  *                                 <li>@ref
  *                                     gpudb::insert_records_from_files_ignore_bad_records
  *                                     "insert_records_from_files_ignore_bad_records":
- *                                     Alias for skip.
+ *                                     Deprecated. Alias for @ref
+ *                                     gpudb::insert_records_from_files_skip
+ *                                     "skip".
  *                                 <li>@ref
  *                                     gpudb::insert_records_from_files_abort
  *                                     "insert_records_from_files_abort": Stops
@@ -39370,6 +40496,11 @@ InsertRecordsFromFilesResponse insertRecordsFromFiles( const std::string& tableN
  *                             "insert_records_from_files_local_time_offset":
  *                             Apply an offset to Avro local timestamp columns.
  *                         <li>@ref
+ *                             gpudb::insert_records_from_files_max_consecutive_invalid_schema_failure
+ *                             "insert_records_from_files_max_consecutive_invalid_schema_failure":
+ *                             Max records to skip due to schema related
+ *                             errors, before failing.
+ *                         <li>@ref
  *                             gpudb::insert_records_from_files_max_records_to_load
  *                             "insert_records_from_files_max_records_to_load":
  *                             Limit the number of records to load in this
@@ -39383,28 +40514,54 @@ InsertRecordsFromFilesResponse insertRecordsFromFiles( const std::string& tableN
  *                             gpudb::insert_records_from_files_name_columns_from_file
  *                             "insert_records_from_files_name_columns_from_file":
  *                             Specifies a comma-delimited list of column names
- *                             to be used as the source-data column names.  If
- *                             the file has a header row (i.e., @ref
+ *                             to be used as the source-data column names.
+ *                             Supported for delimited-text sources only.  The
+ *                             i-th name in this list applies to the i-th
+ *                             column in the file. If the file has a header row
+ *                             (i.e., @ref
  *                             gpudb::insert_records_from_files_text_has_header
  *                             "text_has_header" is @ref
  *                             gpudb::insert_records_from_files_true "true"),
- *                             these names override the file's header names.
- *                             If the file has no header row, these names are
- *                             used as the source-data column names. Either
- *                             way, the i-th name in this list applies to the
- *                             i-th column in the file, enabling name-based
- *                             matching against the target table's columns (and
- *                             use with @ref
+ *                             these names override the file's header names. If
+ *                             the file has no header row, these names become
+ *                             the source-data column names.  Naming the source
+ *                             columns enables name-based matching against the
+ *                             target table's columns, and permits name-based
+ *                             @ref
  *                             gpudb::insert_records_from_files_columns_to_load
  *                             "columns_to_load" / @ref
  *                             gpudb::insert_records_from_files_columns_to_skip
- *                             "columns_to_skip").
+ *                             "columns_to_skip", which otherwise require a
+ *                             header row.  Note: for a source with no header
+ *                             row, supplying this option changes how source
+ *                             columns are matched to target columns -- from
+ *                             positional matching to matching by name. Target
+ *                             columns with no matching source column are then
+ *                             populated from their defaults or null rather
+ *                             than being filled positionally.  The list is not
+ *                             validated against the file's actual column
+ *                             count. If it is shorter, the trailing source
+ *                             columns are left unnamed.
  *                         <li>@ref
  *                             gpudb::insert_records_from_files_num_tasks_per_rank
  *                             "insert_records_from_files_num_tasks_per_rank":
  *                             Number of tasks for reading file per rank.
  *                             Default will be system configuration parameter,
- *                             external_file_reader_num_tasks.
+ *                             <a
+ *                             href="../../../config/#config-main-external-files"
+ *                             target="_top">external_file_reader_num_tasks</a>.
+ *                         <li>@ref
+ *                             gpudb::insert_records_from_files_pk_conflict_predicate_higher
+ *                             "insert_records_from_files_pk_conflict_predicate_higher":
+ *                             The record with higher value for the column
+ *                             resolves the primary-key insert conflict. The
+ *                             default value is ''.
+ *                         <li>@ref
+ *                             gpudb::insert_records_from_files_pk_conflict_predicate_lower
+ *                             "insert_records_from_files_pk_conflict_predicate_lower":
+ *                             The record with lower value for the column
+ *                             resolves the primary-key insert conflict. The
+ *                             default value is ''.
  *                         <li>@ref
  *                             gpudb::insert_records_from_files_poll_interval
  *                             "insert_records_from_files_poll_interval": If
@@ -39435,11 +40592,6 @@ InsertRecordsFromFilesResponse insertRecordsFromFiles( const std::string& tableN
  *                             "insert_records_from_files_schema_registry_max_consecutive_connection_failures":
  *                             Max records to skip due to SR connection
  *                             failures, before failing.
- *                         <li>@ref
- *                             gpudb::insert_records_from_files_max_consecutive_invalid_schema_failure
- *                             "insert_records_from_files_max_consecutive_invalid_schema_failure":
- *                             Max records to skip due to schema related
- *                             errors, before failing.
  *                         <li>@ref
  *                             gpudb::insert_records_from_files_schema_registry_schema_name
  *                             "insert_records_from_files_schema_registry_schema_name":
@@ -39617,6 +40769,18 @@ InsertRecordsFromFilesResponse insertRecordsFromFiles( const std::string& tableN
  *                             @ref
  *                             gpudb::insert_records_from_files_text_search_columns
  *                             "text_search_columns" has a value.
+ *                         <li>@ref
+ *                             gpudb::insert_records_from_files_transformations
+ *                             "insert_records_from_files_transformations":
+ *                             Comma-separated expressions, one per target
+ *                             table column.  Each expression is evaluated per
+ *                             record.  Empty entries (two consecutive commas)
+ *                             mean no transformation for that column -- the
+ *                             value is resolved from the input record, table
+ *                             default, NULL, or an error. Expressions may
+ *                             reference input columns by name or by position
+ *                             ($1 for the first input column, $2 for the
+ *                             second, etc.). The default value is ''.
  *                         <li>@ref gpudb::insert_records_from_files_trim_space
  *                             "insert_records_from_files_trim_space": If set
  *                             to @ref gpudb::insert_records_from_files_true
@@ -39698,30 +40862,6 @@ InsertRecordsFromFilesResponse insertRecordsFromFiles( const std::string& tableN
  *                             gpudb::insert_records_from_files_accuracy
  *                             "insert_records_from_files_accuracy".
  *                         <li>@ref
- *                             gpudb::insert_records_from_files_enable_inplace_updates
- *                             "insert_records_from_files_enable_inplace_updates":
- *                             Applies only when upserting (when
- *                             update_on_existing_pk is true). If set to true
- *                             (the default), an existing record matched by
- *                             primary key is modified in place. If set to
- *                             false, the matched record is updated by deleting
- *                             it and inserting a replacement (delete and
- *                             insert), which prevents the change from being
- *                             reflected in dependent materialized views until
- *                             they are refreshed.
- *                             Supported values:
- *                             <ul>
- *                                 <li>@ref
- *                                     gpudb::insert_records_from_files_true
- *                                     "insert_records_from_files_true"
- *                                 <li>@ref
- *                                     gpudb::insert_records_from_files_false
- *                                     "insert_records_from_files_false"
- *                             </ul>
- *                             The default value is @ref
- *                             gpudb::insert_records_from_files_true
- *                             "insert_records_from_files_true".
- *                         <li>@ref
  *                             gpudb::insert_records_from_files_update_on_existing_pk
  *                             "insert_records_from_files_update_on_existing_pk":
  *                             Specifies the record collision policy for
@@ -39761,18 +40901,6 @@ InsertRecordsFromFilesResponse insertRecordsFromFiles( const std::string& tableN
  *                             The default value is @ref
  *                             gpudb::insert_records_from_files_false
  *                             "insert_records_from_files_false".
- *                         <li>@ref
- *                             gpudb::insert_records_from_files_transformations
- *                             "insert_records_from_files_transformations":
- *                             Comma-separated expressions, one per target
- *                             table column.  Each expression is evaluated per
- *                             record.  Empty entries (two consecutive commas)
- *                             mean no transformation for that column -- the
- *                             value is resolved from the input record, table
- *                             default, NULL, or an error. Expressions may
- *                             reference input columns by name or by position
- *                             ($1 for the first input column, $2 for the
- *                             second, etc.). The default value is ''.
  *                     </ul>
  *                     The default value is an empty map.
  * @param[out] response_  @ref gpudb::InsertRecordsFromFilesResponse "Response"
@@ -39854,22 +40982,57 @@ InsertRecordsFromPayloadResponse& insertRecordsFromPayload( const InsertRecordsF
  *                                "createTable".
  *                                <ul>
  *                                    <li>@ref
- *                                        gpudb::insert_records_from_payload_type_id
- *                                        "insert_records_from_payload_type_id":
- *                                        ID of a currently registered <a
- *                                        href="../../../concepts/types/"
- *                                        target="_top">type</a>. The default
- *                                        value is ''.
+ *                                        gpudb::insert_records_from_payload_chunk_column_max_memory
+ *                                        "insert_records_from_payload_chunk_column_max_memory":
+ *                                        Indicates the target maximum data
+ *                                        size for each column in a chunk to be
+ *                                        used for this table.
  *                                    <li>@ref
- *                                        gpudb::insert_records_from_payload_no_error_if_exists
- *                                        "insert_records_from_payload_no_error_if_exists":
+ *                                        gpudb::insert_records_from_payload_chunk_max_memory
+ *                                        "insert_records_from_payload_chunk_max_memory":
+ *                                        Indicates the target maximum data
+ *                                        size for all columns in a chunk to be
+ *                                        used for this table.
+ *                                    <li>@ref
+ *                                        gpudb::insert_records_from_payload_chunk_size
+ *                                        "insert_records_from_payload_chunk_size":
+ *                                        Indicates the number of records per
+ *                                        chunk to be used for this table.
+ *                                    <li>@ref
+ *                                        gpudb::insert_records_from_payload_compression_codec
+ *                                        "insert_records_from_payload_compression_codec":
+ *                                        The default <a
+ *                                        href="../../../concepts/column_compression/"
+ *                                        target="_top">compression codec</a>
+ *                                        for this table's columns.
+ *                                    <li>@ref
+ *                                        gpudb::insert_records_from_payload_foreign_keys
+ *                                        "insert_records_from_payload_foreign_keys":
+ *                                        Semicolon-separated list of <a
+ *                                        href="../../../concepts/tables/#foreign-keys"
+ *                                        target="_top">foreign keys</a>, of
+ *                                        the format '(source_column_name [,
+ *                                        ...]) references
+ *                                        target_table_name(primary_key_column_name
+ *                                        [, ...]) [as foreign_key_name]'.
+ *                                    <li>@ref
+ *                                        gpudb::insert_records_from_payload_foreign_shard_key
+ *                                        "insert_records_from_payload_foreign_shard_key":
+ *                                        Foreign shard key of the format
+ *                                        'source_column references
+ *                                        shard_by_column from
+ *                                        target_table(primary_key_column)'.
+ *                                    <li>@ref
+ *                                        gpudb::insert_records_from_payload_is_automatic_partition
+ *                                        "insert_records_from_payload_is_automatic_partition":
  *                                        If @ref
  *                                        gpudb::insert_records_from_payload_true
- *                                        "true", prevents an error from
- *                                        occurring if the table already exists
- *                                        and is of the given type.  If a table
- *                                        with the same ID but a different type
- *                                        exists, it is still an error.
+ *                                        "true", a new partition will be
+ *                                        created for values which don't fall
+ *                                        into an existing partition.
+ *                                        Currently only supported for <a
+ *                                        href="../../../concepts/tables/#partitioning-by-list"
+ *                                        target="_top">list partitions</a>.
  *                                        Supported values:
  *                                        <ul>
  *                                            <li>@ref
@@ -39925,22 +41088,84 @@ InsertRecordsFromPayloadResponse& insertRecordsFromPayload( const InsertRecordsF
  *                                        gpudb::insert_records_from_payload_false
  *                                        "insert_records_from_payload_false".
  *                                    <li>@ref
- *                                        gpudb::insert_records_from_payload_foreign_keys
- *                                        "insert_records_from_payload_foreign_keys":
- *                                        Semicolon-separated list of <a
- *                                        href="../../../concepts/tables/#foreign-keys"
- *                                        target="_top">foreign keys</a>, of
- *                                        the format '(source_column_name [,
- *                                        ...]) references
- *                                        target_table_name(primary_key_column_name
- *                                        [, ...]) [as foreign_key_name]'.
+ *                                        gpudb::insert_records_from_payload_is_result_table
+ *                                        "insert_records_from_payload_is_result_table":
+ *                                        Indicates whether the table is a <a
+ *                                        href="../../../concepts/tables_memory_only/"
+ *                                        target="_top">memory-only table</a>.
+ *                                        A result table cannot contain columns
+ *                                        with text_search <a
+ *                                        href="../../../concepts/types/#data-handling"
+ *                                        target="_top">data-handling</a>, and
+ *                                        it will not be retained if the server
+ *                                        is restarted.
+ *                                        Supported values:
+ *                                        <ul>
+ *                                            <li>@ref
+ *                                                gpudb::insert_records_from_payload_true
+ *                                                "insert_records_from_payload_true"
+ *                                            <li>@ref
+ *                                                gpudb::insert_records_from_payload_false
+ *                                                "insert_records_from_payload_false"
+ *                                        </ul>
+ *                                        The default value is @ref
+ *                                        gpudb::insert_records_from_payload_false
+ *                                        "insert_records_from_payload_false".
  *                                    <li>@ref
- *                                        gpudb::insert_records_from_payload_foreign_shard_key
- *                                        "insert_records_from_payload_foreign_shard_key":
- *                                        Foreign shard key of the format
- *                                        'source_column references
- *                                        shard_by_column from
- *                                        target_table(primary_key_column)'.
+ *                                        gpudb::insert_records_from_payload_no_error_if_exists
+ *                                        "insert_records_from_payload_no_error_if_exists":
+ *                                        If @ref
+ *                                        gpudb::insert_records_from_payload_true
+ *                                        "true", prevents an error from
+ *                                        occurring if the table already exists
+ *                                        and is of the given type.  If a table
+ *                                        with the same ID but a different type
+ *                                        exists, it is still an error.
+ *                                        Supported values:
+ *                                        <ul>
+ *                                            <li>@ref
+ *                                                gpudb::insert_records_from_payload_true
+ *                                                "insert_records_from_payload_true"
+ *                                            <li>@ref
+ *                                                gpudb::insert_records_from_payload_false
+ *                                                "insert_records_from_payload_false"
+ *                                        </ul>
+ *                                        The default value is @ref
+ *                                        gpudb::insert_records_from_payload_false
+ *                                        "insert_records_from_payload_false".
+ *                                    <li>@ref
+ *                                        gpudb::insert_records_from_payload_partition_definitions
+ *                                        "insert_records_from_payload_partition_definitions":
+ *                                        Comma-separated list of partition
+ *                                        definitions, whose format depends on
+ *                                        the choice of @ref
+ *                                        gpudb::insert_records_from_payload_partition_type
+ *                                        "partition_type".  See <a
+ *                                        href="../../../concepts/tables/#partitioning-by-range"
+ *                                        target="_top">range partitioning</a>,
+ *                                        <a
+ *                                        href="../../../concepts/tables/#partitioning-by-interval"
+ *                                        target="_top">interval
+ *                                        partitioning</a>, <a
+ *                                        href="../../../concepts/tables/#partitioning-by-list"
+ *                                        target="_top">list partitioning</a>,
+ *                                        <a
+ *                                        href="../../../concepts/tables/#partitioning-by-hash"
+ *                                        target="_top">hash partitioning</a>,
+ *                                        or <a
+ *                                        href="../../../concepts/tables/#partitioning-by-series"
+ *                                        target="_top">series partitioning</a>
+ *                                        for example formats.
+ *                                    <li>@ref
+ *                                        gpudb::insert_records_from_payload_partition_keys
+ *                                        "insert_records_from_payload_partition_keys":
+ *                                        Comma-separated list of partition
+ *                                        keys, which are the columns or column
+ *                                        expressions by which records will be
+ *                                        assigned to partitions defined by
+ *                                        @ref
+ *                                        gpudb::insert_records_from_payload_partition_definitions
+ *                                        "partition_definitions".
  *                                    <li>@ref
  *                                        gpudb::insert_records_from_payload_partition_type
  *                                        "insert_records_from_payload_partition_type":
@@ -39987,61 +41212,12 @@ InsertRecordsFromPayloadResponse& insertRecordsFromPayload( const InsertRecordsF
  *                                                partitioning</a>.
  *                                        </ul>
  *                                    <li>@ref
- *                                        gpudb::insert_records_from_payload_partition_keys
- *                                        "insert_records_from_payload_partition_keys":
- *                                        Comma-separated list of partition
- *                                        keys, which are the columns or column
- *                                        expressions by which records will be
- *                                        assigned to partitions defined by
- *                                        @ref
- *                                        gpudb::insert_records_from_payload_partition_definitions
- *                                        "partition_definitions".
- *                                    <li>@ref
- *                                        gpudb::insert_records_from_payload_partition_definitions
- *                                        "insert_records_from_payload_partition_definitions":
- *                                        Comma-separated list of partition
- *                                        definitions, whose format depends on
- *                                        the choice of @ref
- *                                        gpudb::insert_records_from_payload_partition_type
- *                                        "partition_type".  See <a
- *                                        href="../../../concepts/tables/#partitioning-by-range"
- *                                        target="_top">range partitioning</a>,
- *                                        <a
- *                                        href="../../../concepts/tables/#partitioning-by-interval"
- *                                        target="_top">interval
- *                                        partitioning</a>, <a
- *                                        href="../../../concepts/tables/#partitioning-by-list"
- *                                        target="_top">list partitioning</a>,
- *                                        <a
- *                                        href="../../../concepts/tables/#partitioning-by-hash"
- *                                        target="_top">hash partitioning</a>,
- *                                        or <a
- *                                        href="../../../concepts/tables/#partitioning-by-series"
- *                                        target="_top">series partitioning</a>
- *                                        for example formats.
- *                                    <li>@ref
- *                                        gpudb::insert_records_from_payload_is_automatic_partition
- *                                        "insert_records_from_payload_is_automatic_partition":
- *                                        If @ref
- *                                        gpudb::insert_records_from_payload_true
- *                                        "true", a new partition will be
- *                                        created for values which don't fall
- *                                        into an existing partition.
- *                                        Currently only supported for <a
- *                                        href="../../../concepts/tables/#partitioning-by-list"
- *                                        target="_top">list partitions</a>.
- *                                        Supported values:
- *                                        <ul>
- *                                            <li>@ref
- *                                                gpudb::insert_records_from_payload_true
- *                                                "insert_records_from_payload_true"
- *                                            <li>@ref
- *                                                gpudb::insert_records_from_payload_false
- *                                                "insert_records_from_payload_false"
- *                                        </ul>
- *                                        The default value is @ref
- *                                        gpudb::insert_records_from_payload_false
- *                                        "insert_records_from_payload_false".
+ *                                        gpudb::insert_records_from_payload_strategy_definition
+ *                                        "insert_records_from_payload_strategy_definition":
+ *                                        The <a
+ *                                        href="../../../rm/concepts/#tier-strategies"
+ *                                        target="_top">tier strategy</a> for
+ *                                        the table and its columns.
  *                                    <li>@ref
  *                                        gpudb::insert_records_from_payload_ttl
  *                                        "insert_records_from_payload_ttl":
@@ -40050,71 +41226,38 @@ InsertRecordsFromPayloadResponse& insertRecordsFromPayload( const InsertRecordsF
  *                                        target="_top">TTL</a> of the table
  *                                        specified in @a tableName.
  *                                    <li>@ref
- *                                        gpudb::insert_records_from_payload_chunk_size
- *                                        "insert_records_from_payload_chunk_size":
- *                                        Indicates the number of records per
- *                                        chunk to be used for this table.
- *                                    <li>@ref
- *                                        gpudb::insert_records_from_payload_chunk_column_max_memory
- *                                        "insert_records_from_payload_chunk_column_max_memory":
- *                                        Indicates the target maximum data
- *                                        size for each column in a chunk to be
- *                                        used for this table.
- *                                    <li>@ref
- *                                        gpudb::insert_records_from_payload_chunk_max_memory
- *                                        "insert_records_from_payload_chunk_max_memory":
- *                                        Indicates the target maximum data
- *                                        size for all columns in a chunk to be
- *                                        used for this table.
- *                                    <li>@ref
- *                                        gpudb::insert_records_from_payload_is_result_table
- *                                        "insert_records_from_payload_is_result_table":
- *                                        Indicates whether the table is a <a
- *                                        href="../../../concepts/tables_memory_only/"
- *                                        target="_top">memory-only table</a>.
- *                                        A result table cannot contain columns
- *                                        with text_search <a
- *                                        href="../../../concepts/types/#data-handling"
- *                                        target="_top">data-handling</a>, and
- *                                        it will not be retained if the server
- *                                        is restarted.
- *                                        Supported values:
- *                                        <ul>
- *                                            <li>@ref
- *                                                gpudb::insert_records_from_payload_true
- *                                                "insert_records_from_payload_true"
- *                                            <li>@ref
- *                                                gpudb::insert_records_from_payload_false
- *                                                "insert_records_from_payload_false"
- *                                        </ul>
- *                                        The default value is @ref
- *                                        gpudb::insert_records_from_payload_false
- *                                        "insert_records_from_payload_false".
- *                                    <li>@ref
- *                                        gpudb::insert_records_from_payload_strategy_definition
- *                                        "insert_records_from_payload_strategy_definition":
- *                                        The <a
- *                                        href="../../../rm/concepts/#tier-strategies"
- *                                        target="_top">tier strategy</a> for
- *                                        the table and its columns.
- *                                    <li>@ref
- *                                        gpudb::insert_records_from_payload_compression_codec
- *                                        "insert_records_from_payload_compression_codec":
- *                                        The default <a
- *                                        href="../../../concepts/column_compression/"
- *                                        target="_top">compression codec</a>
- *                                        for this table's columns.
+ *                                        gpudb::insert_records_from_payload_type_id
+ *                                        "insert_records_from_payload_type_id":
+ *                                        ID of a currently registered <a
+ *                                        href="../../../concepts/types/"
+ *                                        target="_top">type</a>. The default
+ *                                        value is ''.
  *                                </ul>
  *                                The default value is an empty map.
  * @param[in] options  Optional parameters.
  *                     <ul>
  *                         <li>@ref
- *                             gpudb::insert_records_from_payload_bad_record_table_name
- *                             "insert_records_from_payload_bad_record_table_name":
- *                             Name of a table to which records that were
- *                             rejected are written.  The bad-record-table has
- *                             the following columns: line_number (long),
- *                             line_rejected (string), error_message (string).
+ *                             gpudb::insert_records_from_payload_avro_schema
+ *                             "insert_records_from_payload_avro_schema":
+ *                             String representing the Avro schema, for data
+ *                             that includes only records (i.e. does not embed
+ *                             its own schema).
+ *                         <li>@ref
+ *                             gpudb::insert_records_from_payload_avro_schema_no_inference
+ *                             "insert_records_from_payload_avro_schema_no_inference":
+ *                             Create table solely from the Avro schema
+ *                             definition, when @ref
+ *                             gpudb::insert_records_from_payload_avro_schema
+ *                             "avro_schema" exists; do not infer from data.
+ *                             Supported values:
+ *                             <ul>
+ *                                 <li>@ref
+ *                                     gpudb::insert_records_from_payload_true
+ *                                     "insert_records_from_payload_true"
+ *                                 <li>@ref
+ *                                     gpudb::insert_records_from_payload_false
+ *                                     "insert_records_from_payload_false"
+ *                             </ul>
  *                         <li>@ref
  *                             gpudb::insert_records_from_payload_bad_record_table_limit
  *                             "insert_records_from_payload_bad_record_table_limit":
@@ -40131,6 +41274,13 @@ InsertRecordsFromPayloadResponse& insertRecordsFromPayload( const InsertRecordsF
  *                             'bad_record_table_limit' and total size of the
  *                             table per rank is limited to
  *                             'bad_record_table_limit'.
+ *                         <li>@ref
+ *                             gpudb::insert_records_from_payload_bad_record_table_name
+ *                             "insert_records_from_payload_bad_record_table_name":
+ *                             Name of a table to which records that were
+ *                             rejected are written.  The bad-record-table has
+ *                             the following columns: line_number (long),
+ *                             line_rejected (string), error_message (string).
  *                         <li>@ref
  *                             gpudb::insert_records_from_payload_batch_size
  *                             "insert_records_from_payload_batch_size":
@@ -40158,70 +41308,175 @@ InsertRecordsFromPayloadResponse& insertRecordsFromPayload( const InsertRecordsF
  *                         <li>@ref
  *                             gpudb::insert_records_from_payload_columns_to_load
  *                             "insert_records_from_payload_columns_to_load":
- *                             Specifies a comma-delimited list of columns from
- *                             the source data to load.  If more than one file
- *                             is being loaded, this list applies to all files.
- *                             Column numbers can be specified discretely or as
- *                             a range.  For example, a value of '5,7,1..3'
- *                             will insert values from the fifth column in the
- *                             source data into the first column in the target
- *                             table, from the seventh column in the source
- *                             data into the second column in the target table,
- *                             and from the first through third columns in the
- *                             source data into the third through fifth columns
- *                             in the target table.  If the source data
- *                             contains a header, column names matching the
- *                             file header names may be provided instead of
- *                             column numbers.  If the target table doesn't
- *                             exist, the table will be created with the
- *                             columns in this order.  If the target table does
- *                             exist with columns in a different order than the
- *                             source data, this list can be used to match the
- *                             order of the target table.  For example, a value
- *                             of 'C, B, A' will create a three column table
- *                             with column C, followed by column B, followed by
- *                             column A; or will insert those fields in that
- *                             order into a table created with columns in that
- *                             order.  If the target table exists, the column
- *                             names must match the source data field names for
- *                             a name-mapping to be successful.  Mutually
- *                             exclusive with @ref
+ *                             Specifies a comma-delimited list of source-data
+ *                             columns that supply the target table's columns.
+ *                             If more than one file is being loaded, this list
+ *                             applies to all files.  Mutually exclusive with
+ *                             @ref
+ *                             gpudb::insert_records_from_payload_columns_to_skip
+ *                             "columns_to_skip".  This list is a positional
+ *                             mapping onto the target table rather than a
+ *                             filter: the i-th entry identifies the source
+ *                             column that feeds the i-th column of the target
+ *                             table.  Entries may be column numbers, column
+ *                             names, or empty.  Column numbers are 1-based,
+ *                             specified discretely or as a range. For example,
+ *                             '5,7,,1..3' inserts the fifth source column into
+ *                             the first target column, the seventh into the
+ *                             second, null into the third, and the first
+ *                             through third into the fourth through sixth. A
+ *                             range may descend ('3..1') to reverse that
+ *                             group's order.  Zero is not a valid column
+ *                             number. Numbers are supported only for
+ *                             delimited-text and Avro sources.  Column names
+ *                             are strings, matching the source-data field
+ *                             names -- either the file's header names or the
+ *                             names supplied by @ref
+ *                             gpudb::insert_records_from_payload_name_columns_from_file
+ *                             "name_columns_from_file". Requires that the
+ *                             source data have column names. Names are matched
+ *                             case-sensitively, and a name not present in the
+ *                             source will fail.  An empty entry, acting as a
+ *                             placeholder meaning that no source column feeds
+ *                             the corresponding target column.  Numbers and
+ *                             names cannot be mixed: a single non-numeric
+ *                             entry causes the entire list to be interpreted
+ *                             as names.  If the target table does not exist,
+ *                             it is created with these columns in this order,
+ *                             and the list may name any subset of the source
+ *                             columns.  If the target table already exists,
+ *                             the number of entries must equal the target
+ *                             table's column count. Use empty entries to pad
+ *                             the list to the target's width. Because the
+ *                             mapping is positional, this option can also
+ *                             reorder source columns into the target's column
+ *                             order -- for example 'C, B, A' for a target
+ *                             table whose columns are C, B, A.  Note:
+ *                             specifying @ref
+ *                             gpudb::insert_records_from_payload_columns_to_load
+ *                             "columns_to_load" disables server-side
+ *                             population of target columns that no source
+ *                             column feeds. Such columns receive NULL instead
+ *                             of their default value, 'init_with_now', or
+ *                             'init_with_uuid' value; if the column is
+ *                             non-nullable, the record is rejected. To have
+ *                             unfed target columns take their defaults, omit
+ *                             @ref
+ *                             gpudb::insert_records_from_payload_columns_to_load
+ *                             "columns_to_load" and rely on name-based
+ *                             matching, optionally with @ref
  *                             gpudb::insert_records_from_payload_columns_to_skip
  *                             "columns_to_skip".
  *                         <li>@ref
  *                             gpudb::insert_records_from_payload_columns_to_skip
  *                             "insert_records_from_payload_columns_to_skip":
- *                             Specifies a comma-delimited list of columns from
- *                             the source data to skip.  Mutually exclusive
- *                             with @ref
+ *                             Specifies a comma-delimited list of source-data
+ *                             columns to exclude from the load. If more than
+ *                             one file is being loaded, this list applies to
+ *                             all files.  Mutually exclusive with @ref
  *                             gpudb::insert_records_from_payload_columns_to_load
- *                             "columns_to_load".
+ *                             "columns_to_load".  Entries may be column names
+ *                             matching the source-data field names (the file's
+ *                             header names, or the names supplied by @ref
+ *                             gpudb::insert_records_from_payload_name_columns_from_file
+ *                             "name_columns_from_file", matched
+ *                             case-sensitively), or 1-based column numbers.
+ *                             Numbers are supported only for delimited-text
+ *                             sources. Name-based entries require the source
+ *                             data to have column names.  Unlike @ref
+ *                             gpudb::insert_records_from_payload_columns_to_load
+ *                             "columns_to_load", this option does not change
+ *                             how the remaining source columns are matched to
+ *                             the target table. Matching remains by name and
+ *                             is case-insensitive, so the order and number of
+ *                             source columns need not correspond to the target
+ *                             table's columns.  Excluding a source column that
+ *                             corresponds to a target table column causes that
+ *                             target column to be populated from its default
+ *                             value, 'init_with_*' property, or null.  This
+ *                             makes @ref
+ *                             gpudb::insert_records_from_payload_columns_to_skip
+ *                             "columns_to_skip" the means of preferring a
+ *                             target column's default over a value present in
+ *                             the source data.  Source columns that don't
+ *                             correspond to any target table column need not
+ *                             be listed; they are ignored.  If the target
+ *                             table does not exist, the non-excluded source
+ *                             columns define the new table's columns, in
+ *                             source-data order.  If the source data has no
+ *                             column names (no header row and no @ref
+ *                             gpudb::insert_records_from_payload_name_columns_from_file
+ *                             "name_columns_from_file") and this option is
+ *                             given as numbers, the remaining source columns
+ *                             are matched to target columns by position; the
+ *                             source column count must then equal the target
+ *                             table's column count plus the number of columns
+ *                             skipped.
  *                         <li>@ref
  *                             gpudb::insert_records_from_payload_compression_type
  *                             "insert_records_from_payload_compression_type":
- *                             Payload compression type.
+ *                             Payload compression type. Unless it is none, a
+ *                             payload compressed as gzip, bzip2, zstd or lz4
+ *                             is recognized by its format and decompressed;
+ *                             other payloads are read as is. A compressed
+ *                             payload that is corrupt or truncated fails the
+ *                             load. Only delimited_text and json payloads are
+ *                             decompressed; other file types accept only auto
+ *                             and none, and are read as is.
  *                             Supported values:
  *                             <ul>
  *                                 <li>@ref
  *                                     gpudb::insert_records_from_payload_none
  *                                     "insert_records_from_payload_none":
- *                                     Uncompressed.
+ *                                     Uncompressed: the payload is read as is.
  *                                 <li>@ref
  *                                     gpudb::insert_records_from_payload_auto
  *                                     "insert_records_from_payload_auto":
- *                                     Default. Auto detect compression type.
+ *                                     Default. Decompress the payload if it is
+ *                                     compressed.
  *                                 <li>@ref
  *                                     gpudb::insert_records_from_payload_gzip
- *                                     "insert_records_from_payload_gzip": gzip
- *                                     file compression.
+ *                                     "insert_records_from_payload_gzip": Same
+ *                                     as auto. Named for gzip, but any
+ *                                     supported format is decompressed.
  *                                 <li>@ref
  *                                     gpudb::insert_records_from_payload_bzip2
  *                                     "insert_records_from_payload_bzip2":
- *                                     bzip2 file compression.
+ *                                     Same as auto. Named for bzip2, but any
+ *                                     supported format is decompressed.
+ *                                 <li>@ref
+ *                                     gpudb::insert_records_from_payload_zstd
+ *                                     "insert_records_from_payload_zstd": Same
+ *                                     as auto. Named for zstd, but any
+ *                                     supported format is decompressed.
  *                             </ul>
  *                             The default value is @ref
  *                             gpudb::insert_records_from_payload_auto
  *                             "insert_records_from_payload_auto".
+ *                         <li>@ref
+ *                             gpudb::insert_records_from_payload_create_table_if_not_exists
+ *                             "insert_records_from_payload_create_table_if_not_exists":
+ *                             If set to @ref
+ *                             gpudb::insert_records_from_payload_true "true",
+ *                             creates the table specified by @a tableName if
+ *                             it does not already exist.  If set to @ref
+ *                             gpudb::insert_records_from_payload_false
+ *                             "false", returns an error if the table does not
+ *                             already exist.  Not supported with @ref
+ *                             gpudb::insert_records_from_payload_table_per_file
+ *                             "table_per_file".
+ *                             Supported values:
+ *                             <ul>
+ *                                 <li>@ref
+ *                                     gpudb::insert_records_from_payload_true
+ *                                     "insert_records_from_payload_true"
+ *                                 <li>@ref
+ *                                     gpudb::insert_records_from_payload_false
+ *                                     "insert_records_from_payload_false"
+ *                             </ul>
+ *                             The default value is @ref
+ *                             gpudb::insert_records_from_payload_true
+ *                             "insert_records_from_payload_true".
  *                         <li>@ref
  *                             gpudb::insert_records_from_payload_default_column_formats
  *                             "insert_records_from_payload_default_column_formats":
@@ -40261,6 +41516,30 @@ InsertRecordsFromPayloadResponse& insertRecordsFromPayload( const InsertRecordsF
  *                             "%m/%d/%Y %H:%M:%S" }' would be used to
  *                             interpret text as "05/04/2000 12:12:11"
  *                         <li>@ref
+ *                             gpudb::insert_records_from_payload_enable_inplace_updates
+ *                             "insert_records_from_payload_enable_inplace_updates":
+ *                             Applies only when upserting (when
+ *                             update_on_existing_pk is true). If set to true
+ *                             (the default), an existing record matched by
+ *                             primary key is modified in place. If set to
+ *                             false, the matched record is updated by deleting
+ *                             it and inserting a replacement (delete and
+ *                             insert), which prevents the change from being
+ *                             reflected in dependent materialized views until
+ *                             they are refreshed.
+ *                             Supported values:
+ *                             <ul>
+ *                                 <li>@ref
+ *                                     gpudb::insert_records_from_payload_true
+ *                                     "insert_records_from_payload_true"
+ *                                 <li>@ref
+ *                                     gpudb::insert_records_from_payload_false
+ *                                     "insert_records_from_payload_false"
+ *                             </ul>
+ *                             The default value is @ref
+ *                             gpudb::insert_records_from_payload_true
+ *                             "insert_records_from_payload_true".
+ *                         <li>@ref
  *                             gpudb::insert_records_from_payload_error_handling
  *                             "insert_records_from_payload_error_handling":
  *                             Specifies how errors should be handled upon
@@ -40281,7 +41560,9 @@ InsertRecordsFromPayloadResponse& insertRecordsFromPayload( const InsertRecordsF
  *                                 <li>@ref
  *                                     gpudb::insert_records_from_payload_ignore_bad_records
  *                                     "insert_records_from_payload_ignore_bad_records":
- *                                     Alias for skip.
+ *                                     Deprecated. Alias for @ref
+ *                                     gpudb::insert_records_from_payload_skip
+ *                                     "skip".
  *                                 <li>@ref
  *                                     gpudb::insert_records_from_payload_abort
  *                                     "insert_records_from_payload_abort":
@@ -40502,6 +41783,11 @@ InsertRecordsFromPayloadResponse& insertRecordsFromPayload( const InsertRecordsF
  *                             "insert_records_from_payload_local_time_offset":
  *                             For Avro local timestamp columns.
  *                         <li>@ref
+ *                             gpudb::insert_records_from_payload_max_consecutive_invalid_schema_failure
+ *                             "insert_records_from_payload_max_consecutive_invalid_schema_failure":
+ *                             Max records to skip due to schema related
+ *                             errors, before failing.
+ *                         <li>@ref
  *                             gpudb::insert_records_from_payload_max_records_to_load
  *                             "insert_records_from_payload_max_records_to_load":
  *                             Limit the number of records to load in this
@@ -40514,27 +41800,53 @@ InsertRecordsFromPayloadResponse& insertRecordsFromPayload( const InsertRecordsF
  *                             gpudb::insert_records_from_payload_name_columns_from_file
  *                             "insert_records_from_payload_name_columns_from_file":
  *                             Specifies a comma-delimited list of column names
- *                             to be used as the source-data column names.  If
- *                             the payload has a header row (i.e., @ref
+ *                             to be used as the source-data column names.
+ *                             Supported for delimited-text sources only.  The
+ *                             i-th name in this list applies to the i-th
+ *                             column in the file. If the file has a header row
+ *                             (i.e., @ref
  *                             gpudb::insert_records_from_payload_text_has_header
  *                             "text_has_header" is @ref
  *                             gpudb::insert_records_from_payload_true "true"),
- *                             these names override the payload's header names.
- *                             If the payload has no header row, these names
- *                             are used as the source-data column names. Either
- *                             way, the i-th name in this list applies to the
- *                             i-th column in the payload, enabling name-based
- *                             matching against the target table's columns (and
- *                             use with @ref
+ *                             these names override the file's header names. If
+ *                             the file has no header row, these names become
+ *                             the source-data column names.  Naming the source
+ *                             columns enables name-based matching against the
+ *                             target table's columns, and permits name-based
+ *                             @ref
  *                             gpudb::insert_records_from_payload_columns_to_load
  *                             "columns_to_load" / @ref
  *                             gpudb::insert_records_from_payload_columns_to_skip
- *                             "columns_to_skip").
+ *                             "columns_to_skip", which otherwise require a
+ *                             header row.  Note: for a source with no header
+ *                             row, supplying this option changes how source
+ *                             columns are matched to target columns -- from
+ *                             positional matching to matching by name. Target
+ *                             columns with no matching source column are then
+ *                             populated from their defaults or null rather
+ *                             than being filled positionally.  The list is not
+ *                             validated against the file's actual column
+ *                             count. If it is shorter, the trailing source
+ *                             columns are left unnamed.
  *                         <li>@ref
  *                             gpudb::insert_records_from_payload_num_tasks_per_rank
  *                             "insert_records_from_payload_num_tasks_per_rank":
  *                             Number of tasks for reading file per rank.
- *                             Default will be external_file_reader_num_tasks.
+ *                             Default will be <a
+ *                             href="../../../config/#config-main-external-files"
+ *                             target="_top">external_file_reader_num_tasks</a>.
+ *                         <li>@ref
+ *                             gpudb::insert_records_from_payload_pk_conflict_predicate_higher
+ *                             "insert_records_from_payload_pk_conflict_predicate_higher":
+ *                             The record with higher value for the column
+ *                             resolves the primary-key insert conflict. The
+ *                             default value is ''.
+ *                         <li>@ref
+ *                             gpudb::insert_records_from_payload_pk_conflict_predicate_lower
+ *                             "insert_records_from_payload_pk_conflict_predicate_lower":
+ *                             The record with lower value for the column
+ *                             resolves the primary-key insert conflict. The
+ *                             default value is ''.
  *                         <li>@ref
  *                             gpudb::insert_records_from_payload_poll_interval
  *                             "insert_records_from_payload_poll_interval": If
@@ -40565,11 +41877,6 @@ InsertRecordsFromPayloadResponse& insertRecordsFromPayload( const InsertRecordsF
  *                             "insert_records_from_payload_schema_registry_max_consecutive_connection_failures":
  *                             Max records to skip due to SR connection
  *                             failures, before failing.
- *                         <li>@ref
- *                             gpudb::insert_records_from_payload_max_consecutive_invalid_schema_failure
- *                             "insert_records_from_payload_max_consecutive_invalid_schema_failure":
- *                             Max records to skip due to schema related
- *                             errors, before failing.
  *                         <li>@ref
  *                             gpudb::insert_records_from_payload_schema_registry_schema_name
  *                             "insert_records_from_payload_schema_registry_schema_name":
@@ -40742,6 +42049,18 @@ InsertRecordsFromPayloadResponse& insertRecordsFromPayload( const InsertRecordsF
  *                             Set minimum column size. Used only when
  *                             'text_search_columns' has a value.
  *                         <li>@ref
+ *                             gpudb::insert_records_from_payload_transformations
+ *                             "insert_records_from_payload_transformations":
+ *                             Comma-separated expressions, one per target
+ *                             table column.  Each expression is evaluated per
+ *                             record.  Empty entries (two consecutive commas)
+ *                             mean no transformation for that column -- the
+ *                             value is resolved from the input record, table
+ *                             default, NULL, or an error. Expressions may
+ *                             reference input columns by name or by position
+ *                             ($1 for the first input column, $2 for the
+ *                             second, etc.). The default value is ''.
+ *                         <li>@ref
  *                             gpudb::insert_records_from_payload_trim_space
  *                             "insert_records_from_payload_trim_space": If set
  *                             to @ref gpudb::insert_records_from_payload_true
@@ -40823,30 +42142,6 @@ InsertRecordsFromPayloadResponse& insertRecordsFromPayload( const InsertRecordsF
  *                             gpudb::insert_records_from_payload_accuracy
  *                             "insert_records_from_payload_accuracy".
  *                         <li>@ref
- *                             gpudb::insert_records_from_payload_enable_inplace_updates
- *                             "insert_records_from_payload_enable_inplace_updates":
- *                             Applies only when upserting (when
- *                             update_on_existing_pk is true). If set to true
- *                             (the default), an existing record matched by
- *                             primary key is modified in place. If set to
- *                             false, the matched record is updated by deleting
- *                             it and inserting a replacement (delete and
- *                             insert), which prevents the change from being
- *                             reflected in dependent materialized views until
- *                             they are refreshed.
- *                             Supported values:
- *                             <ul>
- *                                 <li>@ref
- *                                     gpudb::insert_records_from_payload_true
- *                                     "insert_records_from_payload_true"
- *                                 <li>@ref
- *                                     gpudb::insert_records_from_payload_false
- *                                     "insert_records_from_payload_false"
- *                             </ul>
- *                             The default value is @ref
- *                             gpudb::insert_records_from_payload_true
- *                             "insert_records_from_payload_true".
- *                         <li>@ref
  *                             gpudb::insert_records_from_payload_update_on_existing_pk
  *                             "insert_records_from_payload_update_on_existing_pk":
  *                             Specifies the record collision policy for
@@ -40886,18 +42181,6 @@ InsertRecordsFromPayloadResponse& insertRecordsFromPayload( const InsertRecordsF
  *                             The default value is @ref
  *                             gpudb::insert_records_from_payload_false
  *                             "insert_records_from_payload_false".
- *                         <li>@ref
- *                             gpudb::insert_records_from_payload_transformations
- *                             "insert_records_from_payload_transformations":
- *                             Comma-separated expressions, one per target
- *                             table column.  Each expression is evaluated per
- *                             record.  Empty entries (two consecutive commas)
- *                             mean no transformation for that column -- the
- *                             value is resolved from the input record, table
- *                             default, NULL, or an error. Expressions may
- *                             reference input columns by name or by position
- *                             ($1 for the first input column, $2 for the
- *                             second, etc.). The default value is ''.
  *                     </ul>
  *                     The default value is an empty map.
  *
@@ -40941,22 +42224,57 @@ InsertRecordsFromPayloadResponse insertRecordsFromPayload( const std::string& ta
  *                                "createTable".
  *                                <ul>
  *                                    <li>@ref
- *                                        gpudb::insert_records_from_payload_type_id
- *                                        "insert_records_from_payload_type_id":
- *                                        ID of a currently registered <a
- *                                        href="../../../concepts/types/"
- *                                        target="_top">type</a>. The default
- *                                        value is ''.
+ *                                        gpudb::insert_records_from_payload_chunk_column_max_memory
+ *                                        "insert_records_from_payload_chunk_column_max_memory":
+ *                                        Indicates the target maximum data
+ *                                        size for each column in a chunk to be
+ *                                        used for this table.
  *                                    <li>@ref
- *                                        gpudb::insert_records_from_payload_no_error_if_exists
- *                                        "insert_records_from_payload_no_error_if_exists":
+ *                                        gpudb::insert_records_from_payload_chunk_max_memory
+ *                                        "insert_records_from_payload_chunk_max_memory":
+ *                                        Indicates the target maximum data
+ *                                        size for all columns in a chunk to be
+ *                                        used for this table.
+ *                                    <li>@ref
+ *                                        gpudb::insert_records_from_payload_chunk_size
+ *                                        "insert_records_from_payload_chunk_size":
+ *                                        Indicates the number of records per
+ *                                        chunk to be used for this table.
+ *                                    <li>@ref
+ *                                        gpudb::insert_records_from_payload_compression_codec
+ *                                        "insert_records_from_payload_compression_codec":
+ *                                        The default <a
+ *                                        href="../../../concepts/column_compression/"
+ *                                        target="_top">compression codec</a>
+ *                                        for this table's columns.
+ *                                    <li>@ref
+ *                                        gpudb::insert_records_from_payload_foreign_keys
+ *                                        "insert_records_from_payload_foreign_keys":
+ *                                        Semicolon-separated list of <a
+ *                                        href="../../../concepts/tables/#foreign-keys"
+ *                                        target="_top">foreign keys</a>, of
+ *                                        the format '(source_column_name [,
+ *                                        ...]) references
+ *                                        target_table_name(primary_key_column_name
+ *                                        [, ...]) [as foreign_key_name]'.
+ *                                    <li>@ref
+ *                                        gpudb::insert_records_from_payload_foreign_shard_key
+ *                                        "insert_records_from_payload_foreign_shard_key":
+ *                                        Foreign shard key of the format
+ *                                        'source_column references
+ *                                        shard_by_column from
+ *                                        target_table(primary_key_column)'.
+ *                                    <li>@ref
+ *                                        gpudb::insert_records_from_payload_is_automatic_partition
+ *                                        "insert_records_from_payload_is_automatic_partition":
  *                                        If @ref
  *                                        gpudb::insert_records_from_payload_true
- *                                        "true", prevents an error from
- *                                        occurring if the table already exists
- *                                        and is of the given type.  If a table
- *                                        with the same ID but a different type
- *                                        exists, it is still an error.
+ *                                        "true", a new partition will be
+ *                                        created for values which don't fall
+ *                                        into an existing partition.
+ *                                        Currently only supported for <a
+ *                                        href="../../../concepts/tables/#partitioning-by-list"
+ *                                        target="_top">list partitions</a>.
  *                                        Supported values:
  *                                        <ul>
  *                                            <li>@ref
@@ -41012,22 +42330,84 @@ InsertRecordsFromPayloadResponse insertRecordsFromPayload( const std::string& ta
  *                                        gpudb::insert_records_from_payload_false
  *                                        "insert_records_from_payload_false".
  *                                    <li>@ref
- *                                        gpudb::insert_records_from_payload_foreign_keys
- *                                        "insert_records_from_payload_foreign_keys":
- *                                        Semicolon-separated list of <a
- *                                        href="../../../concepts/tables/#foreign-keys"
- *                                        target="_top">foreign keys</a>, of
- *                                        the format '(source_column_name [,
- *                                        ...]) references
- *                                        target_table_name(primary_key_column_name
- *                                        [, ...]) [as foreign_key_name]'.
+ *                                        gpudb::insert_records_from_payload_is_result_table
+ *                                        "insert_records_from_payload_is_result_table":
+ *                                        Indicates whether the table is a <a
+ *                                        href="../../../concepts/tables_memory_only/"
+ *                                        target="_top">memory-only table</a>.
+ *                                        A result table cannot contain columns
+ *                                        with text_search <a
+ *                                        href="../../../concepts/types/#data-handling"
+ *                                        target="_top">data-handling</a>, and
+ *                                        it will not be retained if the server
+ *                                        is restarted.
+ *                                        Supported values:
+ *                                        <ul>
+ *                                            <li>@ref
+ *                                                gpudb::insert_records_from_payload_true
+ *                                                "insert_records_from_payload_true"
+ *                                            <li>@ref
+ *                                                gpudb::insert_records_from_payload_false
+ *                                                "insert_records_from_payload_false"
+ *                                        </ul>
+ *                                        The default value is @ref
+ *                                        gpudb::insert_records_from_payload_false
+ *                                        "insert_records_from_payload_false".
  *                                    <li>@ref
- *                                        gpudb::insert_records_from_payload_foreign_shard_key
- *                                        "insert_records_from_payload_foreign_shard_key":
- *                                        Foreign shard key of the format
- *                                        'source_column references
- *                                        shard_by_column from
- *                                        target_table(primary_key_column)'.
+ *                                        gpudb::insert_records_from_payload_no_error_if_exists
+ *                                        "insert_records_from_payload_no_error_if_exists":
+ *                                        If @ref
+ *                                        gpudb::insert_records_from_payload_true
+ *                                        "true", prevents an error from
+ *                                        occurring if the table already exists
+ *                                        and is of the given type.  If a table
+ *                                        with the same ID but a different type
+ *                                        exists, it is still an error.
+ *                                        Supported values:
+ *                                        <ul>
+ *                                            <li>@ref
+ *                                                gpudb::insert_records_from_payload_true
+ *                                                "insert_records_from_payload_true"
+ *                                            <li>@ref
+ *                                                gpudb::insert_records_from_payload_false
+ *                                                "insert_records_from_payload_false"
+ *                                        </ul>
+ *                                        The default value is @ref
+ *                                        gpudb::insert_records_from_payload_false
+ *                                        "insert_records_from_payload_false".
+ *                                    <li>@ref
+ *                                        gpudb::insert_records_from_payload_partition_definitions
+ *                                        "insert_records_from_payload_partition_definitions":
+ *                                        Comma-separated list of partition
+ *                                        definitions, whose format depends on
+ *                                        the choice of @ref
+ *                                        gpudb::insert_records_from_payload_partition_type
+ *                                        "partition_type".  See <a
+ *                                        href="../../../concepts/tables/#partitioning-by-range"
+ *                                        target="_top">range partitioning</a>,
+ *                                        <a
+ *                                        href="../../../concepts/tables/#partitioning-by-interval"
+ *                                        target="_top">interval
+ *                                        partitioning</a>, <a
+ *                                        href="../../../concepts/tables/#partitioning-by-list"
+ *                                        target="_top">list partitioning</a>,
+ *                                        <a
+ *                                        href="../../../concepts/tables/#partitioning-by-hash"
+ *                                        target="_top">hash partitioning</a>,
+ *                                        or <a
+ *                                        href="../../../concepts/tables/#partitioning-by-series"
+ *                                        target="_top">series partitioning</a>
+ *                                        for example formats.
+ *                                    <li>@ref
+ *                                        gpudb::insert_records_from_payload_partition_keys
+ *                                        "insert_records_from_payload_partition_keys":
+ *                                        Comma-separated list of partition
+ *                                        keys, which are the columns or column
+ *                                        expressions by which records will be
+ *                                        assigned to partitions defined by
+ *                                        @ref
+ *                                        gpudb::insert_records_from_payload_partition_definitions
+ *                                        "partition_definitions".
  *                                    <li>@ref
  *                                        gpudb::insert_records_from_payload_partition_type
  *                                        "insert_records_from_payload_partition_type":
@@ -41074,61 +42454,12 @@ InsertRecordsFromPayloadResponse insertRecordsFromPayload( const std::string& ta
  *                                                partitioning</a>.
  *                                        </ul>
  *                                    <li>@ref
- *                                        gpudb::insert_records_from_payload_partition_keys
- *                                        "insert_records_from_payload_partition_keys":
- *                                        Comma-separated list of partition
- *                                        keys, which are the columns or column
- *                                        expressions by which records will be
- *                                        assigned to partitions defined by
- *                                        @ref
- *                                        gpudb::insert_records_from_payload_partition_definitions
- *                                        "partition_definitions".
- *                                    <li>@ref
- *                                        gpudb::insert_records_from_payload_partition_definitions
- *                                        "insert_records_from_payload_partition_definitions":
- *                                        Comma-separated list of partition
- *                                        definitions, whose format depends on
- *                                        the choice of @ref
- *                                        gpudb::insert_records_from_payload_partition_type
- *                                        "partition_type".  See <a
- *                                        href="../../../concepts/tables/#partitioning-by-range"
- *                                        target="_top">range partitioning</a>,
- *                                        <a
- *                                        href="../../../concepts/tables/#partitioning-by-interval"
- *                                        target="_top">interval
- *                                        partitioning</a>, <a
- *                                        href="../../../concepts/tables/#partitioning-by-list"
- *                                        target="_top">list partitioning</a>,
- *                                        <a
- *                                        href="../../../concepts/tables/#partitioning-by-hash"
- *                                        target="_top">hash partitioning</a>,
- *                                        or <a
- *                                        href="../../../concepts/tables/#partitioning-by-series"
- *                                        target="_top">series partitioning</a>
- *                                        for example formats.
- *                                    <li>@ref
- *                                        gpudb::insert_records_from_payload_is_automatic_partition
- *                                        "insert_records_from_payload_is_automatic_partition":
- *                                        If @ref
- *                                        gpudb::insert_records_from_payload_true
- *                                        "true", a new partition will be
- *                                        created for values which don't fall
- *                                        into an existing partition.
- *                                        Currently only supported for <a
- *                                        href="../../../concepts/tables/#partitioning-by-list"
- *                                        target="_top">list partitions</a>.
- *                                        Supported values:
- *                                        <ul>
- *                                            <li>@ref
- *                                                gpudb::insert_records_from_payload_true
- *                                                "insert_records_from_payload_true"
- *                                            <li>@ref
- *                                                gpudb::insert_records_from_payload_false
- *                                                "insert_records_from_payload_false"
- *                                        </ul>
- *                                        The default value is @ref
- *                                        gpudb::insert_records_from_payload_false
- *                                        "insert_records_from_payload_false".
+ *                                        gpudb::insert_records_from_payload_strategy_definition
+ *                                        "insert_records_from_payload_strategy_definition":
+ *                                        The <a
+ *                                        href="../../../rm/concepts/#tier-strategies"
+ *                                        target="_top">tier strategy</a> for
+ *                                        the table and its columns.
  *                                    <li>@ref
  *                                        gpudb::insert_records_from_payload_ttl
  *                                        "insert_records_from_payload_ttl":
@@ -41137,71 +42468,38 @@ InsertRecordsFromPayloadResponse insertRecordsFromPayload( const std::string& ta
  *                                        target="_top">TTL</a> of the table
  *                                        specified in @a tableName.
  *                                    <li>@ref
- *                                        gpudb::insert_records_from_payload_chunk_size
- *                                        "insert_records_from_payload_chunk_size":
- *                                        Indicates the number of records per
- *                                        chunk to be used for this table.
- *                                    <li>@ref
- *                                        gpudb::insert_records_from_payload_chunk_column_max_memory
- *                                        "insert_records_from_payload_chunk_column_max_memory":
- *                                        Indicates the target maximum data
- *                                        size for each column in a chunk to be
- *                                        used for this table.
- *                                    <li>@ref
- *                                        gpudb::insert_records_from_payload_chunk_max_memory
- *                                        "insert_records_from_payload_chunk_max_memory":
- *                                        Indicates the target maximum data
- *                                        size for all columns in a chunk to be
- *                                        used for this table.
- *                                    <li>@ref
- *                                        gpudb::insert_records_from_payload_is_result_table
- *                                        "insert_records_from_payload_is_result_table":
- *                                        Indicates whether the table is a <a
- *                                        href="../../../concepts/tables_memory_only/"
- *                                        target="_top">memory-only table</a>.
- *                                        A result table cannot contain columns
- *                                        with text_search <a
- *                                        href="../../../concepts/types/#data-handling"
- *                                        target="_top">data-handling</a>, and
- *                                        it will not be retained if the server
- *                                        is restarted.
- *                                        Supported values:
- *                                        <ul>
- *                                            <li>@ref
- *                                                gpudb::insert_records_from_payload_true
- *                                                "insert_records_from_payload_true"
- *                                            <li>@ref
- *                                                gpudb::insert_records_from_payload_false
- *                                                "insert_records_from_payload_false"
- *                                        </ul>
- *                                        The default value is @ref
- *                                        gpudb::insert_records_from_payload_false
- *                                        "insert_records_from_payload_false".
- *                                    <li>@ref
- *                                        gpudb::insert_records_from_payload_strategy_definition
- *                                        "insert_records_from_payload_strategy_definition":
- *                                        The <a
- *                                        href="../../../rm/concepts/#tier-strategies"
- *                                        target="_top">tier strategy</a> for
- *                                        the table and its columns.
- *                                    <li>@ref
- *                                        gpudb::insert_records_from_payload_compression_codec
- *                                        "insert_records_from_payload_compression_codec":
- *                                        The default <a
- *                                        href="../../../concepts/column_compression/"
- *                                        target="_top">compression codec</a>
- *                                        for this table's columns.
+ *                                        gpudb::insert_records_from_payload_type_id
+ *                                        "insert_records_from_payload_type_id":
+ *                                        ID of a currently registered <a
+ *                                        href="../../../concepts/types/"
+ *                                        target="_top">type</a>. The default
+ *                                        value is ''.
  *                                </ul>
  *                                The default value is an empty map.
  * @param[in] options  Optional parameters.
  *                     <ul>
  *                         <li>@ref
- *                             gpudb::insert_records_from_payload_bad_record_table_name
- *                             "insert_records_from_payload_bad_record_table_name":
- *                             Name of a table to which records that were
- *                             rejected are written.  The bad-record-table has
- *                             the following columns: line_number (long),
- *                             line_rejected (string), error_message (string).
+ *                             gpudb::insert_records_from_payload_avro_schema
+ *                             "insert_records_from_payload_avro_schema":
+ *                             String representing the Avro schema, for data
+ *                             that includes only records (i.e. does not embed
+ *                             its own schema).
+ *                         <li>@ref
+ *                             gpudb::insert_records_from_payload_avro_schema_no_inference
+ *                             "insert_records_from_payload_avro_schema_no_inference":
+ *                             Create table solely from the Avro schema
+ *                             definition, when @ref
+ *                             gpudb::insert_records_from_payload_avro_schema
+ *                             "avro_schema" exists; do not infer from data.
+ *                             Supported values:
+ *                             <ul>
+ *                                 <li>@ref
+ *                                     gpudb::insert_records_from_payload_true
+ *                                     "insert_records_from_payload_true"
+ *                                 <li>@ref
+ *                                     gpudb::insert_records_from_payload_false
+ *                                     "insert_records_from_payload_false"
+ *                             </ul>
  *                         <li>@ref
  *                             gpudb::insert_records_from_payload_bad_record_table_limit
  *                             "insert_records_from_payload_bad_record_table_limit":
@@ -41218,6 +42516,13 @@ InsertRecordsFromPayloadResponse insertRecordsFromPayload( const std::string& ta
  *                             'bad_record_table_limit' and total size of the
  *                             table per rank is limited to
  *                             'bad_record_table_limit'.
+ *                         <li>@ref
+ *                             gpudb::insert_records_from_payload_bad_record_table_name
+ *                             "insert_records_from_payload_bad_record_table_name":
+ *                             Name of a table to which records that were
+ *                             rejected are written.  The bad-record-table has
+ *                             the following columns: line_number (long),
+ *                             line_rejected (string), error_message (string).
  *                         <li>@ref
  *                             gpudb::insert_records_from_payload_batch_size
  *                             "insert_records_from_payload_batch_size":
@@ -41245,70 +42550,175 @@ InsertRecordsFromPayloadResponse insertRecordsFromPayload( const std::string& ta
  *                         <li>@ref
  *                             gpudb::insert_records_from_payload_columns_to_load
  *                             "insert_records_from_payload_columns_to_load":
- *                             Specifies a comma-delimited list of columns from
- *                             the source data to load.  If more than one file
- *                             is being loaded, this list applies to all files.
- *                             Column numbers can be specified discretely or as
- *                             a range.  For example, a value of '5,7,1..3'
- *                             will insert values from the fifth column in the
- *                             source data into the first column in the target
- *                             table, from the seventh column in the source
- *                             data into the second column in the target table,
- *                             and from the first through third columns in the
- *                             source data into the third through fifth columns
- *                             in the target table.  If the source data
- *                             contains a header, column names matching the
- *                             file header names may be provided instead of
- *                             column numbers.  If the target table doesn't
- *                             exist, the table will be created with the
- *                             columns in this order.  If the target table does
- *                             exist with columns in a different order than the
- *                             source data, this list can be used to match the
- *                             order of the target table.  For example, a value
- *                             of 'C, B, A' will create a three column table
- *                             with column C, followed by column B, followed by
- *                             column A; or will insert those fields in that
- *                             order into a table created with columns in that
- *                             order.  If the target table exists, the column
- *                             names must match the source data field names for
- *                             a name-mapping to be successful.  Mutually
- *                             exclusive with @ref
+ *                             Specifies a comma-delimited list of source-data
+ *                             columns that supply the target table's columns.
+ *                             If more than one file is being loaded, this list
+ *                             applies to all files.  Mutually exclusive with
+ *                             @ref
+ *                             gpudb::insert_records_from_payload_columns_to_skip
+ *                             "columns_to_skip".  This list is a positional
+ *                             mapping onto the target table rather than a
+ *                             filter: the i-th entry identifies the source
+ *                             column that feeds the i-th column of the target
+ *                             table.  Entries may be column numbers, column
+ *                             names, or empty.  Column numbers are 1-based,
+ *                             specified discretely or as a range. For example,
+ *                             '5,7,,1..3' inserts the fifth source column into
+ *                             the first target column, the seventh into the
+ *                             second, null into the third, and the first
+ *                             through third into the fourth through sixth. A
+ *                             range may descend ('3..1') to reverse that
+ *                             group's order.  Zero is not a valid column
+ *                             number. Numbers are supported only for
+ *                             delimited-text and Avro sources.  Column names
+ *                             are strings, matching the source-data field
+ *                             names -- either the file's header names or the
+ *                             names supplied by @ref
+ *                             gpudb::insert_records_from_payload_name_columns_from_file
+ *                             "name_columns_from_file". Requires that the
+ *                             source data have column names. Names are matched
+ *                             case-sensitively, and a name not present in the
+ *                             source will fail.  An empty entry, acting as a
+ *                             placeholder meaning that no source column feeds
+ *                             the corresponding target column.  Numbers and
+ *                             names cannot be mixed: a single non-numeric
+ *                             entry causes the entire list to be interpreted
+ *                             as names.  If the target table does not exist,
+ *                             it is created with these columns in this order,
+ *                             and the list may name any subset of the source
+ *                             columns.  If the target table already exists,
+ *                             the number of entries must equal the target
+ *                             table's column count. Use empty entries to pad
+ *                             the list to the target's width. Because the
+ *                             mapping is positional, this option can also
+ *                             reorder source columns into the target's column
+ *                             order -- for example 'C, B, A' for a target
+ *                             table whose columns are C, B, A.  Note:
+ *                             specifying @ref
+ *                             gpudb::insert_records_from_payload_columns_to_load
+ *                             "columns_to_load" disables server-side
+ *                             population of target columns that no source
+ *                             column feeds. Such columns receive NULL instead
+ *                             of their default value, 'init_with_now', or
+ *                             'init_with_uuid' value; if the column is
+ *                             non-nullable, the record is rejected. To have
+ *                             unfed target columns take their defaults, omit
+ *                             @ref
+ *                             gpudb::insert_records_from_payload_columns_to_load
+ *                             "columns_to_load" and rely on name-based
+ *                             matching, optionally with @ref
  *                             gpudb::insert_records_from_payload_columns_to_skip
  *                             "columns_to_skip".
  *                         <li>@ref
  *                             gpudb::insert_records_from_payload_columns_to_skip
  *                             "insert_records_from_payload_columns_to_skip":
- *                             Specifies a comma-delimited list of columns from
- *                             the source data to skip.  Mutually exclusive
- *                             with @ref
+ *                             Specifies a comma-delimited list of source-data
+ *                             columns to exclude from the load. If more than
+ *                             one file is being loaded, this list applies to
+ *                             all files.  Mutually exclusive with @ref
  *                             gpudb::insert_records_from_payload_columns_to_load
- *                             "columns_to_load".
+ *                             "columns_to_load".  Entries may be column names
+ *                             matching the source-data field names (the file's
+ *                             header names, or the names supplied by @ref
+ *                             gpudb::insert_records_from_payload_name_columns_from_file
+ *                             "name_columns_from_file", matched
+ *                             case-sensitively), or 1-based column numbers.
+ *                             Numbers are supported only for delimited-text
+ *                             sources. Name-based entries require the source
+ *                             data to have column names.  Unlike @ref
+ *                             gpudb::insert_records_from_payload_columns_to_load
+ *                             "columns_to_load", this option does not change
+ *                             how the remaining source columns are matched to
+ *                             the target table. Matching remains by name and
+ *                             is case-insensitive, so the order and number of
+ *                             source columns need not correspond to the target
+ *                             table's columns.  Excluding a source column that
+ *                             corresponds to a target table column causes that
+ *                             target column to be populated from its default
+ *                             value, 'init_with_*' property, or null.  This
+ *                             makes @ref
+ *                             gpudb::insert_records_from_payload_columns_to_skip
+ *                             "columns_to_skip" the means of preferring a
+ *                             target column's default over a value present in
+ *                             the source data.  Source columns that don't
+ *                             correspond to any target table column need not
+ *                             be listed; they are ignored.  If the target
+ *                             table does not exist, the non-excluded source
+ *                             columns define the new table's columns, in
+ *                             source-data order.  If the source data has no
+ *                             column names (no header row and no @ref
+ *                             gpudb::insert_records_from_payload_name_columns_from_file
+ *                             "name_columns_from_file") and this option is
+ *                             given as numbers, the remaining source columns
+ *                             are matched to target columns by position; the
+ *                             source column count must then equal the target
+ *                             table's column count plus the number of columns
+ *                             skipped.
  *                         <li>@ref
  *                             gpudb::insert_records_from_payload_compression_type
  *                             "insert_records_from_payload_compression_type":
- *                             Payload compression type.
+ *                             Payload compression type. Unless it is none, a
+ *                             payload compressed as gzip, bzip2, zstd or lz4
+ *                             is recognized by its format and decompressed;
+ *                             other payloads are read as is. A compressed
+ *                             payload that is corrupt or truncated fails the
+ *                             load. Only delimited_text and json payloads are
+ *                             decompressed; other file types accept only auto
+ *                             and none, and are read as is.
  *                             Supported values:
  *                             <ul>
  *                                 <li>@ref
  *                                     gpudb::insert_records_from_payload_none
  *                                     "insert_records_from_payload_none":
- *                                     Uncompressed.
+ *                                     Uncompressed: the payload is read as is.
  *                                 <li>@ref
  *                                     gpudb::insert_records_from_payload_auto
  *                                     "insert_records_from_payload_auto":
- *                                     Default. Auto detect compression type.
+ *                                     Default. Decompress the payload if it is
+ *                                     compressed.
  *                                 <li>@ref
  *                                     gpudb::insert_records_from_payload_gzip
- *                                     "insert_records_from_payload_gzip": gzip
- *                                     file compression.
+ *                                     "insert_records_from_payload_gzip": Same
+ *                                     as auto. Named for gzip, but any
+ *                                     supported format is decompressed.
  *                                 <li>@ref
  *                                     gpudb::insert_records_from_payload_bzip2
  *                                     "insert_records_from_payload_bzip2":
- *                                     bzip2 file compression.
+ *                                     Same as auto. Named for bzip2, but any
+ *                                     supported format is decompressed.
+ *                                 <li>@ref
+ *                                     gpudb::insert_records_from_payload_zstd
+ *                                     "insert_records_from_payload_zstd": Same
+ *                                     as auto. Named for zstd, but any
+ *                                     supported format is decompressed.
  *                             </ul>
  *                             The default value is @ref
  *                             gpudb::insert_records_from_payload_auto
  *                             "insert_records_from_payload_auto".
+ *                         <li>@ref
+ *                             gpudb::insert_records_from_payload_create_table_if_not_exists
+ *                             "insert_records_from_payload_create_table_if_not_exists":
+ *                             If set to @ref
+ *                             gpudb::insert_records_from_payload_true "true",
+ *                             creates the table specified by @a tableName if
+ *                             it does not already exist.  If set to @ref
+ *                             gpudb::insert_records_from_payload_false
+ *                             "false", returns an error if the table does not
+ *                             already exist.  Not supported with @ref
+ *                             gpudb::insert_records_from_payload_table_per_file
+ *                             "table_per_file".
+ *                             Supported values:
+ *                             <ul>
+ *                                 <li>@ref
+ *                                     gpudb::insert_records_from_payload_true
+ *                                     "insert_records_from_payload_true"
+ *                                 <li>@ref
+ *                                     gpudb::insert_records_from_payload_false
+ *                                     "insert_records_from_payload_false"
+ *                             </ul>
+ *                             The default value is @ref
+ *                             gpudb::insert_records_from_payload_true
+ *                             "insert_records_from_payload_true".
  *                         <li>@ref
  *                             gpudb::insert_records_from_payload_default_column_formats
  *                             "insert_records_from_payload_default_column_formats":
@@ -41348,6 +42758,30 @@ InsertRecordsFromPayloadResponse insertRecordsFromPayload( const std::string& ta
  *                             "%m/%d/%Y %H:%M:%S" }' would be used to
  *                             interpret text as "05/04/2000 12:12:11"
  *                         <li>@ref
+ *                             gpudb::insert_records_from_payload_enable_inplace_updates
+ *                             "insert_records_from_payload_enable_inplace_updates":
+ *                             Applies only when upserting (when
+ *                             update_on_existing_pk is true). If set to true
+ *                             (the default), an existing record matched by
+ *                             primary key is modified in place. If set to
+ *                             false, the matched record is updated by deleting
+ *                             it and inserting a replacement (delete and
+ *                             insert), which prevents the change from being
+ *                             reflected in dependent materialized views until
+ *                             they are refreshed.
+ *                             Supported values:
+ *                             <ul>
+ *                                 <li>@ref
+ *                                     gpudb::insert_records_from_payload_true
+ *                                     "insert_records_from_payload_true"
+ *                                 <li>@ref
+ *                                     gpudb::insert_records_from_payload_false
+ *                                     "insert_records_from_payload_false"
+ *                             </ul>
+ *                             The default value is @ref
+ *                             gpudb::insert_records_from_payload_true
+ *                             "insert_records_from_payload_true".
+ *                         <li>@ref
  *                             gpudb::insert_records_from_payload_error_handling
  *                             "insert_records_from_payload_error_handling":
  *                             Specifies how errors should be handled upon
@@ -41368,7 +42802,9 @@ InsertRecordsFromPayloadResponse insertRecordsFromPayload( const std::string& ta
  *                                 <li>@ref
  *                                     gpudb::insert_records_from_payload_ignore_bad_records
  *                                     "insert_records_from_payload_ignore_bad_records":
- *                                     Alias for skip.
+ *                                     Deprecated. Alias for @ref
+ *                                     gpudb::insert_records_from_payload_skip
+ *                                     "skip".
  *                                 <li>@ref
  *                                     gpudb::insert_records_from_payload_abort
  *                                     "insert_records_from_payload_abort":
@@ -41589,6 +43025,11 @@ InsertRecordsFromPayloadResponse insertRecordsFromPayload( const std::string& ta
  *                             "insert_records_from_payload_local_time_offset":
  *                             For Avro local timestamp columns.
  *                         <li>@ref
+ *                             gpudb::insert_records_from_payload_max_consecutive_invalid_schema_failure
+ *                             "insert_records_from_payload_max_consecutive_invalid_schema_failure":
+ *                             Max records to skip due to schema related
+ *                             errors, before failing.
+ *                         <li>@ref
  *                             gpudb::insert_records_from_payload_max_records_to_load
  *                             "insert_records_from_payload_max_records_to_load":
  *                             Limit the number of records to load in this
@@ -41601,27 +43042,53 @@ InsertRecordsFromPayloadResponse insertRecordsFromPayload( const std::string& ta
  *                             gpudb::insert_records_from_payload_name_columns_from_file
  *                             "insert_records_from_payload_name_columns_from_file":
  *                             Specifies a comma-delimited list of column names
- *                             to be used as the source-data column names.  If
- *                             the payload has a header row (i.e., @ref
+ *                             to be used as the source-data column names.
+ *                             Supported for delimited-text sources only.  The
+ *                             i-th name in this list applies to the i-th
+ *                             column in the file. If the file has a header row
+ *                             (i.e., @ref
  *                             gpudb::insert_records_from_payload_text_has_header
  *                             "text_has_header" is @ref
  *                             gpudb::insert_records_from_payload_true "true"),
- *                             these names override the payload's header names.
- *                             If the payload has no header row, these names
- *                             are used as the source-data column names. Either
- *                             way, the i-th name in this list applies to the
- *                             i-th column in the payload, enabling name-based
- *                             matching against the target table's columns (and
- *                             use with @ref
+ *                             these names override the file's header names. If
+ *                             the file has no header row, these names become
+ *                             the source-data column names.  Naming the source
+ *                             columns enables name-based matching against the
+ *                             target table's columns, and permits name-based
+ *                             @ref
  *                             gpudb::insert_records_from_payload_columns_to_load
  *                             "columns_to_load" / @ref
  *                             gpudb::insert_records_from_payload_columns_to_skip
- *                             "columns_to_skip").
+ *                             "columns_to_skip", which otherwise require a
+ *                             header row.  Note: for a source with no header
+ *                             row, supplying this option changes how source
+ *                             columns are matched to target columns -- from
+ *                             positional matching to matching by name. Target
+ *                             columns with no matching source column are then
+ *                             populated from their defaults or null rather
+ *                             than being filled positionally.  The list is not
+ *                             validated against the file's actual column
+ *                             count. If it is shorter, the trailing source
+ *                             columns are left unnamed.
  *                         <li>@ref
  *                             gpudb::insert_records_from_payload_num_tasks_per_rank
  *                             "insert_records_from_payload_num_tasks_per_rank":
  *                             Number of tasks for reading file per rank.
- *                             Default will be external_file_reader_num_tasks.
+ *                             Default will be <a
+ *                             href="../../../config/#config-main-external-files"
+ *                             target="_top">external_file_reader_num_tasks</a>.
+ *                         <li>@ref
+ *                             gpudb::insert_records_from_payload_pk_conflict_predicate_higher
+ *                             "insert_records_from_payload_pk_conflict_predicate_higher":
+ *                             The record with higher value for the column
+ *                             resolves the primary-key insert conflict. The
+ *                             default value is ''.
+ *                         <li>@ref
+ *                             gpudb::insert_records_from_payload_pk_conflict_predicate_lower
+ *                             "insert_records_from_payload_pk_conflict_predicate_lower":
+ *                             The record with lower value for the column
+ *                             resolves the primary-key insert conflict. The
+ *                             default value is ''.
  *                         <li>@ref
  *                             gpudb::insert_records_from_payload_poll_interval
  *                             "insert_records_from_payload_poll_interval": If
@@ -41652,11 +43119,6 @@ InsertRecordsFromPayloadResponse insertRecordsFromPayload( const std::string& ta
  *                             "insert_records_from_payload_schema_registry_max_consecutive_connection_failures":
  *                             Max records to skip due to SR connection
  *                             failures, before failing.
- *                         <li>@ref
- *                             gpudb::insert_records_from_payload_max_consecutive_invalid_schema_failure
- *                             "insert_records_from_payload_max_consecutive_invalid_schema_failure":
- *                             Max records to skip due to schema related
- *                             errors, before failing.
  *                         <li>@ref
  *                             gpudb::insert_records_from_payload_schema_registry_schema_name
  *                             "insert_records_from_payload_schema_registry_schema_name":
@@ -41829,6 +43291,18 @@ InsertRecordsFromPayloadResponse insertRecordsFromPayload( const std::string& ta
  *                             Set minimum column size. Used only when
  *                             'text_search_columns' has a value.
  *                         <li>@ref
+ *                             gpudb::insert_records_from_payload_transformations
+ *                             "insert_records_from_payload_transformations":
+ *                             Comma-separated expressions, one per target
+ *                             table column.  Each expression is evaluated per
+ *                             record.  Empty entries (two consecutive commas)
+ *                             mean no transformation for that column -- the
+ *                             value is resolved from the input record, table
+ *                             default, NULL, or an error. Expressions may
+ *                             reference input columns by name or by position
+ *                             ($1 for the first input column, $2 for the
+ *                             second, etc.). The default value is ''.
+ *                         <li>@ref
  *                             gpudb::insert_records_from_payload_trim_space
  *                             "insert_records_from_payload_trim_space": If set
  *                             to @ref gpudb::insert_records_from_payload_true
@@ -41910,30 +43384,6 @@ InsertRecordsFromPayloadResponse insertRecordsFromPayload( const std::string& ta
  *                             gpudb::insert_records_from_payload_accuracy
  *                             "insert_records_from_payload_accuracy".
  *                         <li>@ref
- *                             gpudb::insert_records_from_payload_enable_inplace_updates
- *                             "insert_records_from_payload_enable_inplace_updates":
- *                             Applies only when upserting (when
- *                             update_on_existing_pk is true). If set to true
- *                             (the default), an existing record matched by
- *                             primary key is modified in place. If set to
- *                             false, the matched record is updated by deleting
- *                             it and inserting a replacement (delete and
- *                             insert), which prevents the change from being
- *                             reflected in dependent materialized views until
- *                             they are refreshed.
- *                             Supported values:
- *                             <ul>
- *                                 <li>@ref
- *                                     gpudb::insert_records_from_payload_true
- *                                     "insert_records_from_payload_true"
- *                                 <li>@ref
- *                                     gpudb::insert_records_from_payload_false
- *                                     "insert_records_from_payload_false"
- *                             </ul>
- *                             The default value is @ref
- *                             gpudb::insert_records_from_payload_true
- *                             "insert_records_from_payload_true".
- *                         <li>@ref
  *                             gpudb::insert_records_from_payload_update_on_existing_pk
  *                             "insert_records_from_payload_update_on_existing_pk":
  *                             Specifies the record collision policy for
@@ -41973,18 +43423,6 @@ InsertRecordsFromPayloadResponse insertRecordsFromPayload( const std::string& ta
  *                             The default value is @ref
  *                             gpudb::insert_records_from_payload_false
  *                             "insert_records_from_payload_false".
- *                         <li>@ref
- *                             gpudb::insert_records_from_payload_transformations
- *                             "insert_records_from_payload_transformations":
- *                             Comma-separated expressions, one per target
- *                             table column.  Each expression is evaluated per
- *                             record.  Empty entries (two consecutive commas)
- *                             mean no transformation for that column -- the
- *                             value is resolved from the input record, table
- *                             default, NULL, or an error. Expressions may
- *                             reference input columns by name or by position
- *                             ($1 for the first input column, $2 for the
- *                             second, etc.). The default value is ''.
  *                     </ul>
  *                     The default value is an empty map.
  * @param[out] response_  @ref gpudb::InsertRecordsFromPayloadResponse
@@ -42338,7 +43776,9 @@ InsertRecordsFromQueryResponse& insertRecordsFromQuery( const InsertRecordsFromQ
  *                                 <li>@ref
  *                                     gpudb::insert_records_from_query_ignore_bad_records
  *                                     "insert_records_from_query_ignore_bad_records":
- *                                     Alias for skip.
+ *                                     Deprecated. Alias for @ref
+ *                                     gpudb::insert_records_from_query_skip
+ *                                     "skip".
  *                                 <li>@ref
  *                                     gpudb::insert_records_from_query_abort
  *                                     "insert_records_from_query_abort": Stops
@@ -42350,6 +43790,18 @@ InsertRecordsFromQueryResponse& insertRecordsFromQuery( const InsertRecordsFromQ
  *                             The default value is @ref
  *                             gpudb::insert_records_from_query_abort
  *                             "insert_records_from_query_abort".
+ *                         <li>@ref
+ *                             gpudb::insert_records_from_query_pk_conflict_predicate_higher
+ *                             "insert_records_from_query_pk_conflict_predicate_higher":
+ *                             The record with higher value for the column
+ *                             resolves the primary-key insert conflict. The
+ *                             default value is ''.
+ *                         <li>@ref
+ *                             gpudb::insert_records_from_query_pk_conflict_predicate_lower
+ *                             "insert_records_from_query_pk_conflict_predicate_lower":
+ *                             The record with lower value for the column
+ *                             resolves the primary-key insert conflict. The
+ *                             default value is ''.
  *                         <li>@ref
  *                             gpudb::insert_records_from_query_ignore_existing_pk
  *                             "insert_records_from_query_ignore_existing_pk":
@@ -42445,13 +43897,17 @@ InsertRecordsFromQueryResponse& insertRecordsFromQuery( const InsertRecordsFromQ
  *                             gpudb::insert_records_from_query_num_splits_per_rank
  *                             "insert_records_from_query_num_splits_per_rank":
  *                             Number of splits for reading data per rank.
- *                             Default will be external_file_reader_num_tasks.
+ *                             Default will be <a
+ *                             href="../../../config/#config-main-external-files"
+ *                             target="_top">external_file_reader_num_tasks</a>.
  *                             The default value is ''.
  *                         <li>@ref
  *                             gpudb::insert_records_from_query_num_tasks_per_rank
  *                             "insert_records_from_query_num_tasks_per_rank":
  *                             Number of tasks for reading data per rank.
- *                             Default will be external_file_reader_num_tasks.
+ *                             Default will be <a
+ *                             href="../../../config/#config-main-external-files"
+ *                             target="_top">external_file_reader_num_tasks</a>.
  *                         <li>@ref
  *                             gpudb::insert_records_from_query_primary_keys
  *                             "insert_records_from_query_primary_keys": Comma
@@ -42930,7 +44386,9 @@ InsertRecordsFromQueryResponse insertRecordsFromQuery( const std::string& tableN
  *                                 <li>@ref
  *                                     gpudb::insert_records_from_query_ignore_bad_records
  *                                     "insert_records_from_query_ignore_bad_records":
- *                                     Alias for skip.
+ *                                     Deprecated. Alias for @ref
+ *                                     gpudb::insert_records_from_query_skip
+ *                                     "skip".
  *                                 <li>@ref
  *                                     gpudb::insert_records_from_query_abort
  *                                     "insert_records_from_query_abort": Stops
@@ -42942,6 +44400,18 @@ InsertRecordsFromQueryResponse insertRecordsFromQuery( const std::string& tableN
  *                             The default value is @ref
  *                             gpudb::insert_records_from_query_abort
  *                             "insert_records_from_query_abort".
+ *                         <li>@ref
+ *                             gpudb::insert_records_from_query_pk_conflict_predicate_higher
+ *                             "insert_records_from_query_pk_conflict_predicate_higher":
+ *                             The record with higher value for the column
+ *                             resolves the primary-key insert conflict. The
+ *                             default value is ''.
+ *                         <li>@ref
+ *                             gpudb::insert_records_from_query_pk_conflict_predicate_lower
+ *                             "insert_records_from_query_pk_conflict_predicate_lower":
+ *                             The record with lower value for the column
+ *                             resolves the primary-key insert conflict. The
+ *                             default value is ''.
  *                         <li>@ref
  *                             gpudb::insert_records_from_query_ignore_existing_pk
  *                             "insert_records_from_query_ignore_existing_pk":
@@ -43037,13 +44507,17 @@ InsertRecordsFromQueryResponse insertRecordsFromQuery( const std::string& tableN
  *                             gpudb::insert_records_from_query_num_splits_per_rank
  *                             "insert_records_from_query_num_splits_per_rank":
  *                             Number of splits for reading data per rank.
- *                             Default will be external_file_reader_num_tasks.
+ *                             Default will be <a
+ *                             href="../../../config/#config-main-external-files"
+ *                             target="_top">external_file_reader_num_tasks</a>.
  *                             The default value is ''.
  *                         <li>@ref
  *                             gpudb::insert_records_from_query_num_tasks_per_rank
  *                             "insert_records_from_query_num_tasks_per_rank":
  *                             Number of tasks for reading data per rank.
- *                             Default will be external_file_reader_num_tasks.
+ *                             Default will be <a
+ *                             href="../../../config/#config-main-external-files"
+ *                             target="_top">external_file_reader_num_tasks</a>.
  *                         <li>@ref
  *                             gpudb::insert_records_from_query_primary_keys
  *                             "insert_records_from_query_primary_keys": Comma
@@ -47141,6 +48615,33 @@ RestoreBackupResponse& restoreBackup( const RestoreBackupRequest& request_,
  *                             The default value is @ref
  *                             gpudb::restore_backup_false
  *                             "restore_backup_false".
+ *                         <li>@ref gpudb::restore_backup_cascade_foreign_keys
+ *                             "restore_backup_cascade_foreign_keys": Whether
+ *                             to drop live foreign-key-referencing tables that
+ *                             are not themselves part of the backup, when the
+ *                             table they reference is being replaced. Only
+ *                             applies when @ref
+ *                             gpudb::restore_backup_restore_policy
+ *                             "restore_policy" is @ref
+ *                             gpudb::restore_backup_replace "replace".
+ *                             Supported values:
+ *                             <ul>
+ *                                 <li>@ref gpudb::restore_backup_true
+ *                                     "restore_backup_true": Drop any live
+ *                                     table whose foreign key references a
+ *                                     table being replaced, even when that
+ *                                     table is not in the backup and therefore
+ *                                     will not be restored.
+ *                                 <li>@ref gpudb::restore_backup_false
+ *                                     "restore_backup_false": Fail the restore
+ *                                     of a table that is referenced by a live
+ *                                     foreign-key table which is not part of
+ *                                     the backup, rather than destroying data
+ *                                     the backup cannot restore.
+ *                             </ul>
+ *                             The default value is @ref
+ *                             gpudb::restore_backup_false
+ *                             "restore_backup_false".
  *                         <li>@ref
  *                             gpudb::restore_backup_create_schema_if_not_exist
  *                             "restore_backup_create_schema_if_not_exist":
@@ -47179,6 +48680,17 @@ RestoreBackupResponse& restoreBackup( const RestoreBackupRequest& request_,
  *                         <li>@ref gpudb::restore_backup_dry_run
  *                             "restore_backup_dry_run": Whether or not to
  *                             perform a dry run of the restoration operation.
+ *                             With a @ref gpudb::restore_backup_restore_policy
+ *                             "restore_policy" of @ref
+ *                             gpudb::restore_backup_clean "clean" or @ref
+ *                             gpudb::restore_backup_clean_all "clean_all", a
+ *                             dry run lists the objects the clean would drop
+ *                             in the @ref
+ *                             gpudb::restore_backup_clean_dropped_objects
+ *                             "clean_dropped_objects" entry of the response
+ *                             @ref gpudb::RestoreBackupResponse::info "info"
+ *                             map and drops nothing, and fails as the restore
+ *                             would if the clean is refused.
  *                             Supported values:
  *                             <ul>
  *                                 <li>@ref gpudb::restore_backup_true
@@ -47242,7 +48754,15 @@ RestoreBackupResponse& restoreBackup( const RestoreBackupRequest& request_,
  *                             "restore_backup_restore_all_permissions":
  *                             Whether or not all permissions of restored
  *                             principals should be restored or scoped to the
- *                             restored objects.
+ *                             restored objects. When @ref
+ *                             gpudb::restore_backup_restore_policy
+ *                             "restore_policy" is @ref
+ *                             gpudb::restore_backup_clean "clean" or @ref
+ *                             gpudb::restore_backup_clean_all "clean_all", the
+ *                             default is @ref gpudb::restore_backup_true
+ *                             "true": the clean drops each principal in scope
+ *                             along with all of its permissions, including
+ *                             those on objects it does not drop.
  *                             Supported values:
  *                             <ul>
  *                                 <li>@ref gpudb::restore_backup_true
@@ -47269,7 +48789,12 @@ RestoreBackupResponse& restoreBackup( const RestoreBackupRequest& request_,
  *                                     "restore_backup_replace": If an object
  *                                     to be restored already exists with the
  *                                     same name, replace it with the backup
- *                                     version.
+ *                                     version. Only objects in the backup are
+ *                                     dropped; existing objects that are not
+ *                                     in the backup are kept, so the result is
+ *                                     a merge of the backup into the database.
+ *                                     To drop those as well, use @ref
+ *                                     gpudb::restore_backup_clean "clean".
  *                                 <li>@ref gpudb::restore_backup_rename
  *                                     "restore_backup_rename": If an object to
  *                                     be restored already exists with the same
@@ -47278,6 +48803,76 @@ RestoreBackupResponse& restoreBackup( const RestoreBackupRequest& request_,
  *                                     gpudb::restore_backup_renamed_objects_schema
  *                                     "renamed_objects_schema". This policy
  *                                     does not apply to non-schema objects.
+ *                                 <li>@ref gpudb::restore_backup_clean
+ *                                     "restore_backup_clean": Before
+ *                                     restoring, drop every existing object of
+ *                                     each object type being restored, whether
+ *                                     or not that object is in the backup,
+ *                                     including objects that are not
+ *                                     persisted; object types not being
+ *                                     restored are left untouched, and schemas
+ *                                     are not dropped. Unlike @ref
+ *                                     gpudb::restore_backup_replace "replace",
+ *                                     the clean is scoped by object type, not
+ *                                     by name: restoring a single table drops
+ *                                     every table in the database first, and
+ *                                     the response warns when the objects to
+ *                                     restore name specific objects of a type
+ *                                     rather than all of them. Use @ref
+ *                                     gpudb::restore_backup_dry_run "dry_run"
+ *                                     to list the objects that would be
+ *                                     dropped. The restore is refused, before
+ *                                     anything is dropped, if an object that
+ *                                     would be dropped is still used by an
+ *                                     object of a type that is not being
+ *                                     restored, or cannot be dropped, such as
+ *                                     a table locked by a backup in progress.
+ *                                     As graphs, contexts, table monitors and
+ *                                     stored procedures all depend on tables,
+ *                                     restoring tables requires restoring each
+ *                                     of those types of which any objects
+ *                                     exist. A data sink generated for a
+ *                                     monitor is dropped along with the
+ *                                     monitor, and a home directory only along
+ *                                     with its user. Objects created by other
+ *                                     sessions while the restore runs are not
+ *                                     dropped. If the restore fails after the
+ *                                     clean, the dropped objects are not put
+ *                                     back. System objects, the data source
+ *                                     being restored from and its credential,
+ *                                     the calling user and admin, with their
+ *                                     default schemas, home directories and
+ *                                     resource groups, and the calling user's
+ *                                     roles are never dropped, nor are the
+ *                                     schemas holding any of these. Requires
+ *                                     system administrator permission.
+ *                                 <li>@ref gpudb::restore_backup_clean_all
+ *                                     "restore_backup_clean_all": Before
+ *                                     restoring, drop every existing object in
+ *                                     the database, regardless of which
+ *                                     objects are being restored, including
+ *                                     users, roles, non-system schemas and
+ *                                     objects that are not persisted. The
+ *                                     restore is refused, before anything is
+ *                                     dropped, if an object cannot be dropped,
+ *                                     such as a table locked by a backup in
+ *                                     progress, or is still used by an object
+ *                                     the clean keeps, such as a resource
+ *                                     group a system user is in; it also
+ *                                     requires @ref
+ *                                     gpudb::restore_backup_create_schema_if_not_exist
+ *                                     "create_schema_if_not_exist" to be @ref
+ *                                     gpudb::restore_backup_true "true". If
+ *                                     the restore fails after the clean, the
+ *                                     dropped objects are not put back. System
+ *                                     objects, the data source being restored
+ *                                     from and its credential, the calling
+ *                                     user and admin, with their default
+ *                                     schemas, home directories and resource
+ *                                     groups, and the calling user's roles are
+ *                                     never dropped, nor are the schemas
+ *                                     holding any of these. Requires system
+ *                                     administrator permission.
  *                             </ul>
  *                             The default value is @ref
  *                             gpudb::restore_backup_none
@@ -47288,11 +48883,10 @@ RestoreBackupResponse& restoreBackup( const RestoreBackupRequest& request_,
  *                             is a comma delimitted list of key:value pairs
  *                             mapping the original (source) schema name as it
  *                             exists in the backup to a target (destination)
- *                             schema namespace:
- *                             '&lt;src&gt;:&lt;dst&gt;,&lt;src&gt;:&lt;dst&gt;,...'.
- *                             Note that schema names are case sensitive and
- *                             must adhere to the database  schema <a
- *                             href="../../../concepts/schemas/"
+ *                             schema namespace:  "src: dst [, src: dst [,
+ *                             ...]]". Note that schema names are case
+ *                             sensitive and must adhere to the database
+ *                             schema <a href="../../../concepts/schemas/"
  *                             target="_top">naming criteria</a>. The default
  *                             value is ''.
  *                     </ul>
@@ -47431,6 +49025,33 @@ RestoreBackupResponse restoreBackup( const std::string& backupName,
  *                             The default value is @ref
  *                             gpudb::restore_backup_false
  *                             "restore_backup_false".
+ *                         <li>@ref gpudb::restore_backup_cascade_foreign_keys
+ *                             "restore_backup_cascade_foreign_keys": Whether
+ *                             to drop live foreign-key-referencing tables that
+ *                             are not themselves part of the backup, when the
+ *                             table they reference is being replaced. Only
+ *                             applies when @ref
+ *                             gpudb::restore_backup_restore_policy
+ *                             "restore_policy" is @ref
+ *                             gpudb::restore_backup_replace "replace".
+ *                             Supported values:
+ *                             <ul>
+ *                                 <li>@ref gpudb::restore_backup_true
+ *                                     "restore_backup_true": Drop any live
+ *                                     table whose foreign key references a
+ *                                     table being replaced, even when that
+ *                                     table is not in the backup and therefore
+ *                                     will not be restored.
+ *                                 <li>@ref gpudb::restore_backup_false
+ *                                     "restore_backup_false": Fail the restore
+ *                                     of a table that is referenced by a live
+ *                                     foreign-key table which is not part of
+ *                                     the backup, rather than destroying data
+ *                                     the backup cannot restore.
+ *                             </ul>
+ *                             The default value is @ref
+ *                             gpudb::restore_backup_false
+ *                             "restore_backup_false".
  *                         <li>@ref
  *                             gpudb::restore_backup_create_schema_if_not_exist
  *                             "restore_backup_create_schema_if_not_exist":
@@ -47469,6 +49090,17 @@ RestoreBackupResponse restoreBackup( const std::string& backupName,
  *                         <li>@ref gpudb::restore_backup_dry_run
  *                             "restore_backup_dry_run": Whether or not to
  *                             perform a dry run of the restoration operation.
+ *                             With a @ref gpudb::restore_backup_restore_policy
+ *                             "restore_policy" of @ref
+ *                             gpudb::restore_backup_clean "clean" or @ref
+ *                             gpudb::restore_backup_clean_all "clean_all", a
+ *                             dry run lists the objects the clean would drop
+ *                             in the @ref
+ *                             gpudb::restore_backup_clean_dropped_objects
+ *                             "clean_dropped_objects" entry of the response
+ *                             @ref gpudb::RestoreBackupResponse::info "info"
+ *                             map and drops nothing, and fails as the restore
+ *                             would if the clean is refused.
  *                             Supported values:
  *                             <ul>
  *                                 <li>@ref gpudb::restore_backup_true
@@ -47532,7 +49164,15 @@ RestoreBackupResponse restoreBackup( const std::string& backupName,
  *                             "restore_backup_restore_all_permissions":
  *                             Whether or not all permissions of restored
  *                             principals should be restored or scoped to the
- *                             restored objects.
+ *                             restored objects. When @ref
+ *                             gpudb::restore_backup_restore_policy
+ *                             "restore_policy" is @ref
+ *                             gpudb::restore_backup_clean "clean" or @ref
+ *                             gpudb::restore_backup_clean_all "clean_all", the
+ *                             default is @ref gpudb::restore_backup_true
+ *                             "true": the clean drops each principal in scope
+ *                             along with all of its permissions, including
+ *                             those on objects it does not drop.
  *                             Supported values:
  *                             <ul>
  *                                 <li>@ref gpudb::restore_backup_true
@@ -47559,7 +49199,12 @@ RestoreBackupResponse restoreBackup( const std::string& backupName,
  *                                     "restore_backup_replace": If an object
  *                                     to be restored already exists with the
  *                                     same name, replace it with the backup
- *                                     version.
+ *                                     version. Only objects in the backup are
+ *                                     dropped; existing objects that are not
+ *                                     in the backup are kept, so the result is
+ *                                     a merge of the backup into the database.
+ *                                     To drop those as well, use @ref
+ *                                     gpudb::restore_backup_clean "clean".
  *                                 <li>@ref gpudb::restore_backup_rename
  *                                     "restore_backup_rename": If an object to
  *                                     be restored already exists with the same
@@ -47568,6 +49213,76 @@ RestoreBackupResponse restoreBackup( const std::string& backupName,
  *                                     gpudb::restore_backup_renamed_objects_schema
  *                                     "renamed_objects_schema". This policy
  *                                     does not apply to non-schema objects.
+ *                                 <li>@ref gpudb::restore_backup_clean
+ *                                     "restore_backup_clean": Before
+ *                                     restoring, drop every existing object of
+ *                                     each object type being restored, whether
+ *                                     or not that object is in the backup,
+ *                                     including objects that are not
+ *                                     persisted; object types not being
+ *                                     restored are left untouched, and schemas
+ *                                     are not dropped. Unlike @ref
+ *                                     gpudb::restore_backup_replace "replace",
+ *                                     the clean is scoped by object type, not
+ *                                     by name: restoring a single table drops
+ *                                     every table in the database first, and
+ *                                     the response warns when the objects to
+ *                                     restore name specific objects of a type
+ *                                     rather than all of them. Use @ref
+ *                                     gpudb::restore_backup_dry_run "dry_run"
+ *                                     to list the objects that would be
+ *                                     dropped. The restore is refused, before
+ *                                     anything is dropped, if an object that
+ *                                     would be dropped is still used by an
+ *                                     object of a type that is not being
+ *                                     restored, or cannot be dropped, such as
+ *                                     a table locked by a backup in progress.
+ *                                     As graphs, contexts, table monitors and
+ *                                     stored procedures all depend on tables,
+ *                                     restoring tables requires restoring each
+ *                                     of those types of which any objects
+ *                                     exist. A data sink generated for a
+ *                                     monitor is dropped along with the
+ *                                     monitor, and a home directory only along
+ *                                     with its user. Objects created by other
+ *                                     sessions while the restore runs are not
+ *                                     dropped. If the restore fails after the
+ *                                     clean, the dropped objects are not put
+ *                                     back. System objects, the data source
+ *                                     being restored from and its credential,
+ *                                     the calling user and admin, with their
+ *                                     default schemas, home directories and
+ *                                     resource groups, and the calling user's
+ *                                     roles are never dropped, nor are the
+ *                                     schemas holding any of these. Requires
+ *                                     system administrator permission.
+ *                                 <li>@ref gpudb::restore_backup_clean_all
+ *                                     "restore_backup_clean_all": Before
+ *                                     restoring, drop every existing object in
+ *                                     the database, regardless of which
+ *                                     objects are being restored, including
+ *                                     users, roles, non-system schemas and
+ *                                     objects that are not persisted. The
+ *                                     restore is refused, before anything is
+ *                                     dropped, if an object cannot be dropped,
+ *                                     such as a table locked by a backup in
+ *                                     progress, or is still used by an object
+ *                                     the clean keeps, such as a resource
+ *                                     group a system user is in; it also
+ *                                     requires @ref
+ *                                     gpudb::restore_backup_create_schema_if_not_exist
+ *                                     "create_schema_if_not_exist" to be @ref
+ *                                     gpudb::restore_backup_true "true". If
+ *                                     the restore fails after the clean, the
+ *                                     dropped objects are not put back. System
+ *                                     objects, the data source being restored
+ *                                     from and its credential, the calling
+ *                                     user and admin, with their default
+ *                                     schemas, home directories and resource
+ *                                     groups, and the calling user's roles are
+ *                                     never dropped, nor are the schemas
+ *                                     holding any of these. Requires system
+ *                                     administrator permission.
  *                             </ul>
  *                             The default value is @ref
  *                             gpudb::restore_backup_none
@@ -47578,11 +49293,10 @@ RestoreBackupResponse restoreBackup( const std::string& backupName,
  *                             is a comma delimitted list of key:value pairs
  *                             mapping the original (source) schema name as it
  *                             exists in the backup to a target (destination)
- *                             schema namespace:
- *                             '&lt;src&gt;:&lt;dst&gt;,&lt;src&gt;:&lt;dst&gt;,...'.
- *                             Note that schema names are case sensitive and
- *                             must adhere to the database  schema <a
- *                             href="../../../concepts/schemas/"
+ *                             schema namespace:  "src: dst [, src: dst [,
+ *                             ...]]". Note that schema names are case
+ *                             sensitive and must adhere to the database
+ *                             schema <a href="../../../concepts/schemas/"
  *                             target="_top">naming criteria</a>. The default
  *                             value is ''.
  *                     </ul>
@@ -47828,7 +49542,9 @@ RevokePermissionResponse& revokePermission( const std::string& principal,
                                             RevokePermissionResponse& response_ ) const;
 
 /**
- * Revokes a <a
+ * [DEPRECATED--please use @ref
+ * revokePermission(const RevokePermissionRequest&) const "revokePermission"
+ * instead]  Revokes a <a
  * href="../../../security/sec_concepts/#security-concepts-permissions-credential"
  * target="_top">credential-level permission</a> from a user or role.
  *
@@ -47841,7 +49557,9 @@ RevokePermissionResponse& revokePermission( const std::string& principal,
 RevokePermissionCredentialResponse revokePermissionCredential( const RevokePermissionCredentialRequest& request_ ) const;
 
 /**
- * Revokes a <a
+ * [DEPRECATED--please use @ref
+ * revokePermission(const RevokePermissionRequest&) const "revokePermission"
+ * instead]  Revokes a <a
  * href="../../../security/sec_concepts/#security-concepts-permissions-credential"
  * target="_top">credential-level permission</a> from a user or role.
  *
@@ -47859,7 +49577,9 @@ RevokePermissionCredentialResponse& revokePermissionCredential( const RevokePerm
                                                                 RevokePermissionCredentialResponse& response_ ) const;
 
 /**
- * Revokes a <a
+ * [DEPRECATED--please use @ref
+ * revokePermission(const std::string&, const std::string&, const std::string&, const std::string&, const std::map<std::string, std::string>&) const
+ * "revokePermission" instead]  Revokes a <a
  * href="../../../security/sec_concepts/#security-concepts-permissions-credential"
  * target="_top">credential-level permission</a> from a user or role.
  *
@@ -47893,7 +49613,9 @@ RevokePermissionCredentialResponse revokePermissionCredential( const std::string
                                                                const std::map<std::string, std::string>& options ) const;
 
 /**
- * Revokes a <a
+ * [DEPRECATED--please use @ref
+ * revokePermission(const std::string&, const std::string&, const std::string&, const std::string&, const std::map<std::string, std::string>&) const
+ * "revokePermission" instead]  Revokes a <a
  * href="../../../security/sec_concepts/#security-concepts-permissions-credential"
  * target="_top">credential-level permission</a> from a user or role.
  *
@@ -47932,8 +49654,10 @@ RevokePermissionCredentialResponse& revokePermissionCredential( const std::strin
                                                                 RevokePermissionCredentialResponse& response_ ) const;
 
 /**
- * Revokes a <a href="../../../concepts/data_sources/" target="_top">data
- * source</a> permission from a user or role.
+ * [DEPRECATED--please use @ref
+ * revokePermission(const RevokePermissionRequest&) const "revokePermission"
+ * instead]  Revokes a <a href="../../../concepts/data_sources/"
+ * target="_top">data source</a> permission from a user or role.
  *
  * @param[in] request_  @ref gpudb::RevokePermissionDatasourceRequest "Request"
  *                      object containing the parameters for the operation.
@@ -47944,8 +49668,10 @@ RevokePermissionCredentialResponse& revokePermissionCredential( const std::strin
 RevokePermissionDatasourceResponse revokePermissionDatasource( const RevokePermissionDatasourceRequest& request_ ) const;
 
 /**
- * Revokes a <a href="../../../concepts/data_sources/" target="_top">data
- * source</a> permission from a user or role.
+ * [DEPRECATED--please use @ref
+ * revokePermission(const RevokePermissionRequest&) const "revokePermission"
+ * instead]  Revokes a <a href="../../../concepts/data_sources/"
+ * target="_top">data source</a> permission from a user or role.
  *
  * @param[in] request_  @ref gpudb::RevokePermissionDatasourceRequest "Request"
  *                      object containing the parameters for the operation.
@@ -47961,8 +49687,11 @@ RevokePermissionDatasourceResponse& revokePermissionDatasource( const RevokePerm
                                                                 RevokePermissionDatasourceResponse& response_ ) const;
 
 /**
- * Revokes a <a href="../../../concepts/data_sources/" target="_top">data
- * source</a> permission from a user or role.
+ * [DEPRECATED--please use @ref
+ * revokePermission(const std::string&, const std::string&, const std::string&, const std::string&, const std::map<std::string, std::string>&) const
+ * "revokePermission" instead]  Revokes a <a
+ * href="../../../concepts/data_sources/" target="_top">data source</a>
+ * permission from a user or role.
  *
  * @param[in] name  Name of the user or role from which the permission will be
  *                  revoked. Must be an existing user or role.
@@ -47993,8 +49722,11 @@ RevokePermissionDatasourceResponse revokePermissionDatasource( const std::string
                                                                const std::map<std::string, std::string>& options ) const;
 
 /**
- * Revokes a <a href="../../../concepts/data_sources/" target="_top">data
- * source</a> permission from a user or role.
+ * [DEPRECATED--please use @ref
+ * revokePermission(const std::string&, const std::string&, const std::string&, const std::string&, const std::map<std::string, std::string>&) const
+ * "revokePermission" instead]  Revokes a <a
+ * href="../../../concepts/data_sources/" target="_top">data source</a>
+ * permission from a user or role.
  *
  * @param[in] name  Name of the user or role from which the permission will be
  *                  revoked. Must be an existing user or role.
@@ -48030,7 +49762,9 @@ RevokePermissionDatasourceResponse& revokePermissionDatasource( const std::strin
                                                                 RevokePermissionDatasourceResponse& response_ ) const;
 
 /**
- * Revokes a <a href="../../../tools/kifs/" target="_top">KiFS</a>
+ * [DEPRECATED--please use @ref
+ * revokePermission(const RevokePermissionRequest&) const "revokePermission"
+ * instead]  Revokes a <a href="../../../tools/kifs/" target="_top">KiFS</a>
  * directory-level permission from a user or role.
  *
  * @param[in] request_  @ref gpudb::RevokePermissionDirectoryRequest "Request"
@@ -48042,7 +49776,9 @@ RevokePermissionDatasourceResponse& revokePermissionDatasource( const std::strin
 RevokePermissionDirectoryResponse revokePermissionDirectory( const RevokePermissionDirectoryRequest& request_ ) const;
 
 /**
- * Revokes a <a href="../../../tools/kifs/" target="_top">KiFS</a>
+ * [DEPRECATED--please use @ref
+ * revokePermission(const RevokePermissionRequest&) const "revokePermission"
+ * instead]  Revokes a <a href="../../../tools/kifs/" target="_top">KiFS</a>
  * directory-level permission from a user or role.
  *
  * @param[in] request_  @ref gpudb::RevokePermissionDirectoryRequest "Request"
@@ -48059,8 +49795,10 @@ RevokePermissionDirectoryResponse& revokePermissionDirectory( const RevokePermis
                                                               RevokePermissionDirectoryResponse& response_ ) const;
 
 /**
- * Revokes a <a href="../../../tools/kifs/" target="_top">KiFS</a>
- * directory-level permission from a user or role.
+ * [DEPRECATED--please use @ref
+ * revokePermission(const std::string&, const std::string&, const std::string&, const std::string&, const std::map<std::string, std::string>&) const
+ * "revokePermission" instead]  Revokes a <a href="../../../tools/kifs/"
+ * target="_top">KiFS</a> directory-level permission from a user or role.
  *
  * @param[in] name  Name of the user or role from which the permission will be
  *                  revoked. Must be an existing user or role.
@@ -48093,8 +49831,10 @@ RevokePermissionDirectoryResponse revokePermissionDirectory( const std::string& 
                                                              const std::map<std::string, std::string>& options ) const;
 
 /**
- * Revokes a <a href="../../../tools/kifs/" target="_top">KiFS</a>
- * directory-level permission from a user or role.
+ * [DEPRECATED--please use @ref
+ * revokePermission(const std::string&, const std::string&, const std::string&, const std::string&, const std::map<std::string, std::string>&) const
+ * "revokePermission" instead]  Revokes a <a href="../../../tools/kifs/"
+ * target="_top">KiFS</a> directory-level permission from a user or role.
  *
  * @param[in] name  Name of the user or role from which the permission will be
  *                  revoked. Must be an existing user or role.
@@ -48132,7 +49872,9 @@ RevokePermissionDirectoryResponse& revokePermissionDirectory( const std::string&
                                                               RevokePermissionDirectoryResponse& response_ ) const;
 
 /**
- * Revokes a proc-level permission from a user or role.
+ * [DEPRECATED--please use @ref
+ * revokePermission(const RevokePermissionRequest&) const "revokePermission"
+ * instead]  Revokes a proc-level permission from a user or role.
  *
  * @param[in] request_  @ref gpudb::RevokePermissionProcRequest "Request"
  *                      object containing the parameters for the operation.
@@ -48143,7 +49885,9 @@ RevokePermissionDirectoryResponse& revokePermissionDirectory( const std::string&
 RevokePermissionProcResponse revokePermissionProc( const RevokePermissionProcRequest& request_ ) const;
 
 /**
- * Revokes a proc-level permission from a user or role.
+ * [DEPRECATED--please use @ref
+ * revokePermission(const RevokePermissionRequest&) const "revokePermission"
+ * instead]  Revokes a proc-level permission from a user or role.
  *
  * @param[in] request_  @ref gpudb::RevokePermissionProcRequest "Request"
  *                      object containing the parameters for the operation.
@@ -48158,7 +49902,10 @@ RevokePermissionProcResponse& revokePermissionProc( const RevokePermissionProcRe
                                                     RevokePermissionProcResponse& response_ ) const;
 
 /**
- * Revokes a proc-level permission from a user or role.
+ * [DEPRECATED--please use @ref
+ * revokePermission(const std::string&, const std::string&, const std::string&, const std::string&, const std::map<std::string, std::string>&) const
+ * "revokePermission" instead]  Revokes a proc-level permission from a user or
+ * role.
  *
  * @param[in] name  Name of the user or role from which the permission will be
  *                  revoked. Must be an existing user or role.
@@ -48187,7 +49934,10 @@ RevokePermissionProcResponse revokePermissionProc( const std::string& name,
                                                    const std::map<std::string, std::string>& options ) const;
 
 /**
- * Revokes a proc-level permission from a user or role.
+ * [DEPRECATED--please use @ref
+ * revokePermission(const std::string&, const std::string&, const std::string&, const std::string&, const std::map<std::string, std::string>&) const
+ * "revokePermission" instead]  Revokes a proc-level permission from a user or
+ * role.
  *
  * @param[in] name  Name of the user or role from which the permission will be
  *                  revoked. Must be an existing user or role.
@@ -48220,7 +49970,9 @@ RevokePermissionProcResponse& revokePermissionProc( const std::string& name,
                                                     RevokePermissionProcResponse& response_ ) const;
 
 /**
- * Revokes a system-level permission from a user or role.
+ * [DEPRECATED--please use @ref
+ * revokePermission(const RevokePermissionRequest&) const "revokePermission"
+ * instead]  Revokes a system-level permission from a user or role.
  *
  * @param[in] request_  @ref gpudb::RevokePermissionSystemRequest "Request"
  *                      object containing the parameters for the operation.
@@ -48231,7 +49983,9 @@ RevokePermissionProcResponse& revokePermissionProc( const std::string& name,
 RevokePermissionSystemResponse revokePermissionSystem( const RevokePermissionSystemRequest& request_ ) const;
 
 /**
- * Revokes a system-level permission from a user or role.
+ * [DEPRECATED--please use @ref
+ * revokePermission(const RevokePermissionRequest&) const "revokePermission"
+ * instead]  Revokes a system-level permission from a user or role.
  *
  * @param[in] request_  @ref gpudb::RevokePermissionSystemRequest "Request"
  *                      object containing the parameters for the operation.
@@ -48246,7 +50000,10 @@ RevokePermissionSystemResponse& revokePermissionSystem( const RevokePermissionSy
                                                         RevokePermissionSystemResponse& response_ ) const;
 
 /**
- * Revokes a system-level permission from a user or role.
+ * [DEPRECATED--please use @ref
+ * revokePermission(const std::string&, const std::string&, const std::string&, const std::string&, const std::map<std::string, std::string>&) const
+ * "revokePermission" instead]  Revokes a system-level permission from a user
+ * or role.
  *
  * @param[in] name  Name of the user or role from which the permission will be
  *                  revoked. Must be an existing user or role.
@@ -48285,7 +50042,10 @@ RevokePermissionSystemResponse revokePermissionSystem( const std::string& name,
                                                        const std::map<std::string, std::string>& options ) const;
 
 /**
- * Revokes a system-level permission from a user or role.
+ * [DEPRECATED--please use @ref
+ * revokePermission(const std::string&, const std::string&, const std::string&, const std::string&, const std::map<std::string, std::string>&) const
+ * "revokePermission" instead]  Revokes a system-level permission from a user
+ * or role.
  *
  * @param[in] name  Name of the user or role from which the permission will be
  *                  revoked. Must be an existing user or role.
@@ -48328,7 +50088,9 @@ RevokePermissionSystemResponse& revokePermissionSystem( const std::string& name,
                                                         RevokePermissionSystemResponse& response_ ) const;
 
 /**
- * Revokes a table-level permission from a user or role.
+ * [DEPRECATED--please use @ref
+ * revokePermission(const RevokePermissionRequest&) const "revokePermission"
+ * instead]  Revokes a table-level permission from a user or role.
  *
  * @param[in] request_  @ref gpudb::RevokePermissionTableRequest "Request"
  *                      object containing the parameters for the operation.
@@ -48339,7 +50101,9 @@ RevokePermissionSystemResponse& revokePermissionSystem( const std::string& name,
 RevokePermissionTableResponse revokePermissionTable( const RevokePermissionTableRequest& request_ ) const;
 
 /**
- * Revokes a table-level permission from a user or role.
+ * [DEPRECATED--please use @ref
+ * revokePermission(const RevokePermissionRequest&) const "revokePermission"
+ * instead]  Revokes a table-level permission from a user or role.
  *
  * @param[in] request_  @ref gpudb::RevokePermissionTableRequest "Request"
  *                      object containing the parameters for the operation.
@@ -48354,7 +50118,10 @@ RevokePermissionTableResponse& revokePermissionTable( const RevokePermissionTabl
                                                       RevokePermissionTableResponse& response_ ) const;
 
 /**
- * Revokes a table-level permission from a user or role.
+ * [DEPRECATED--please use @ref
+ * revokePermission(const std::string&, const std::string&, const std::string&, const std::string&, const std::map<std::string, std::string>&) const
+ * "revokePermission" instead]  Revokes a table-level permission from a user or
+ * role.
  *
  * @param[in] name  Name of the user or role from which the permission will be
  *                  revoked. Must be an existing user or role.
@@ -48407,7 +50174,10 @@ RevokePermissionTableResponse revokePermissionTable( const std::string& name,
                                                      const std::map<std::string, std::string>& options ) const;
 
 /**
- * Revokes a table-level permission from a user or role.
+ * [DEPRECATED--please use @ref
+ * revokePermission(const std::string&, const std::string&, const std::string&, const std::string&, const std::map<std::string, std::string>&) const
+ * "revokePermission" instead]  Revokes a table-level permission from a user or
+ * role.
  *
  * @param[in] name  Name of the user or role from which the permission will be
  *                  revoked. Must be an existing user or role.
@@ -52648,6 +54418,39 @@ UpdateRecordsResponse& updateRecords( const UpdateRecordsRequest<TRequest>& requ
  *                             The default value is @ref
  *                             gpudb::update_records_false
  *                             "update_records_false".
+ *                         <li>@ref gpudb::update_records_error_handling
+ *                             "update_records_error_handling": Specifies how
+ *                             record errors are handled during the update's
+ *                             reinsert (including any alternate insert records
+ *                             supplied via @a data).  When set, this option is
+ *                             authoritative for the reinsert.  Primary-key
+ *                             collision behavior is governed by @ref
+ *                             gpudb::update_records_update_on_existing_pk
+ *                             "update_on_existing_pk" and @ref
+ *                             gpudb::update_records_ignore_existing_pk
+ *                             "ignore_existing_pk".
+ *                             Supported values:
+ *                             <ul>
+ *                                 <li>@ref gpudb::update_records_permissive
+ *                                     "update_records_permissive": Records
+ *                                     with bad column values are kept when
+ *                                     possible: the offending column is filled
+ *                                     with its default value if one exists,
+ *                                     otherwise with null if the column is
+ *                                     nullable; if neither is possible the
+ *                                     record is skipped and reported.
+ *                                 <li>@ref gpudb::update_records_skip
+ *                                     "update_records_skip": Records with bad
+ *                                     values are skipped and reported; the
+ *                                     rest of the batch is applied.
+ *                                 <li>@ref gpudb::update_records_abort
+ *                                     "update_records_abort": Stops the update
+ *                                     and rejects the remaining batch when any
+ *                                     record is incorrect.
+ *                             </ul>
+ *                             The default value is @ref
+ *                             gpudb::update_records_abort
+ *                             "update_records_abort".
  *                         <li>@ref gpudb::update_records_update_on_existing_pk
  *                             "update_records_update_on_existing_pk":
  *                             Specifies the record collision policy for
@@ -52704,6 +54507,18 @@ UpdateRecordsResponse& updateRecords( const UpdateRecordsRequest<TRequest>& requ
  *                             The default value is @ref
  *                             gpudb::update_records_false
  *                             "update_records_false".
+ *                         <li>@ref
+ *                             gpudb::update_records_pk_conflict_predicate_higher
+ *                             "update_records_pk_conflict_predicate_higher":
+ *                             The record with higher value for the column
+ *                             resolves the primary-key insert conflict. The
+ *                             default value is ''.
+ *                         <li>@ref
+ *                             gpudb::update_records_pk_conflict_predicate_lower
+ *                             "update_records_pk_conflict_predicate_lower":
+ *                             The record with lower value for the column
+ *                             resolves the primary-key insert conflict. The
+ *                             default value is ''.
  *                         <li>@ref gpudb::update_records_ignore_existing_pk
  *                             "update_records_ignore_existing_pk": Specifies
  *                             the record collision error-suppression policy
@@ -52777,29 +54592,6 @@ UpdateRecordsResponse& updateRecords( const UpdateRecordsRequest<TRequest>& requ
  *                             The default value is @ref
  *                             gpudb::update_records_true
  *                             "update_records_true".
- *                         <li>@ref
- *                             gpudb::update_records_enable_worker_oop_update
- *                             "update_records_enable_worker_oop_update": For
- *                             an out-of-place update (delete and insert),
- *                             controls where the replacement records are
- *                             reinserted. If set to @ref
- *                             gpudb::update_records_true "true", the workers
- *                             that own the data reinsert them directly,
- *                             avoiding a round trip through the head node; a
- *                             shard-key change reshards the replacements to
- *                             their new owning workers. If set to @ref
- *                             gpudb::update_records_false "false", the
- *                             replacement records are reinserted from the head
- *                             node. Overrides the
- *                             {feature.enable_worker_oop_update}@
- *                             configuration default.
- *                             Supported values:
- *                             <ul>
- *                                 <li>@ref gpudb::update_records_true
- *                                     "update_records_true"
- *                                 <li>@ref gpudb::update_records_false
- *                                     "update_records_false"
- *                             </ul>
  *                         <li>@ref gpudb::update_records_truncate_strings
  *                             "update_records_truncate_strings": If set to
  *                             @ref gpudb::update_records_true "true", any
@@ -52949,6 +54741,39 @@ UpdateRecordsResponse updateRecords( const std::string& tableName,
  *                             The default value is @ref
  *                             gpudb::update_records_false
  *                             "update_records_false".
+ *                         <li>@ref gpudb::update_records_error_handling
+ *                             "update_records_error_handling": Specifies how
+ *                             record errors are handled during the update's
+ *                             reinsert (including any alternate insert records
+ *                             supplied via @a data).  When set, this option is
+ *                             authoritative for the reinsert.  Primary-key
+ *                             collision behavior is governed by @ref
+ *                             gpudb::update_records_update_on_existing_pk
+ *                             "update_on_existing_pk" and @ref
+ *                             gpudb::update_records_ignore_existing_pk
+ *                             "ignore_existing_pk".
+ *                             Supported values:
+ *                             <ul>
+ *                                 <li>@ref gpudb::update_records_permissive
+ *                                     "update_records_permissive": Records
+ *                                     with bad column values are kept when
+ *                                     possible: the offending column is filled
+ *                                     with its default value if one exists,
+ *                                     otherwise with null if the column is
+ *                                     nullable; if neither is possible the
+ *                                     record is skipped and reported.
+ *                                 <li>@ref gpudb::update_records_skip
+ *                                     "update_records_skip": Records with bad
+ *                                     values are skipped and reported; the
+ *                                     rest of the batch is applied.
+ *                                 <li>@ref gpudb::update_records_abort
+ *                                     "update_records_abort": Stops the update
+ *                                     and rejects the remaining batch when any
+ *                                     record is incorrect.
+ *                             </ul>
+ *                             The default value is @ref
+ *                             gpudb::update_records_abort
+ *                             "update_records_abort".
  *                         <li>@ref gpudb::update_records_update_on_existing_pk
  *                             "update_records_update_on_existing_pk":
  *                             Specifies the record collision policy for
@@ -53005,6 +54830,18 @@ UpdateRecordsResponse updateRecords( const std::string& tableName,
  *                             The default value is @ref
  *                             gpudb::update_records_false
  *                             "update_records_false".
+ *                         <li>@ref
+ *                             gpudb::update_records_pk_conflict_predicate_higher
+ *                             "update_records_pk_conflict_predicate_higher":
+ *                             The record with higher value for the column
+ *                             resolves the primary-key insert conflict. The
+ *                             default value is ''.
+ *                         <li>@ref
+ *                             gpudb::update_records_pk_conflict_predicate_lower
+ *                             "update_records_pk_conflict_predicate_lower":
+ *                             The record with lower value for the column
+ *                             resolves the primary-key insert conflict. The
+ *                             default value is ''.
  *                         <li>@ref gpudb::update_records_ignore_existing_pk
  *                             "update_records_ignore_existing_pk": Specifies
  *                             the record collision error-suppression policy
@@ -53078,29 +54915,6 @@ UpdateRecordsResponse updateRecords( const std::string& tableName,
  *                             The default value is @ref
  *                             gpudb::update_records_true
  *                             "update_records_true".
- *                         <li>@ref
- *                             gpudb::update_records_enable_worker_oop_update
- *                             "update_records_enable_worker_oop_update": For
- *                             an out-of-place update (delete and insert),
- *                             controls where the replacement records are
- *                             reinserted. If set to @ref
- *                             gpudb::update_records_true "true", the workers
- *                             that own the data reinsert them directly,
- *                             avoiding a round trip through the head node; a
- *                             shard-key change reshards the replacements to
- *                             their new owning workers. If set to @ref
- *                             gpudb::update_records_false "false", the
- *                             replacement records are reinserted from the head
- *                             node. Overrides the
- *                             {feature.enable_worker_oop_update}@
- *                             configuration default.
- *                             Supported values:
- *                             <ul>
- *                                 <li>@ref gpudb::update_records_true
- *                                     "update_records_true"
- *                                 <li>@ref gpudb::update_records_false
- *                                     "update_records_false"
- *                             </ul>
  *                         <li>@ref gpudb::update_records_truncate_strings
  *                             "update_records_truncate_strings": If set to
  *                             @ref gpudb::update_records_true "true", any

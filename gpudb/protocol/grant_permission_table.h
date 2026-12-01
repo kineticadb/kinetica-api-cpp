@@ -13,7 +13,10 @@ namespace gpudb
      * GPUdb::grantPermissionTable(const GrantPermissionTableRequest&) const
      * "GPUdb::grantPermissionTable".
      *
-     * Grants a table-level permission to a user or role.
+     * [DEPRECATED--please use @ref
+     * GPUdb::grantPermission(const GrantPermissionRequest&) const
+     * "GPUdb::grantPermission" instead]  Grants a table-level permission to a
+     * user or role.
      */
     struct GrantPermissionTableRequest
     {

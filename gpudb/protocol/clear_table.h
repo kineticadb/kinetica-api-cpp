@@ -38,9 +38,12 @@ namespace gpudb
          *                        href="../../../concepts/tables/#table-name-resolution"
          *                        target="_top">name resolution rules</a>. Must
          *                        be an existing table. Empty string clears all
-         *                        available tables, though this behavior is be
-         *                        prevented by default via gpudb.conf parameter
-         *                        'disable_clear_all'. The default value is ''.
+         *                        available tables, though this behavior is
+         *                        prevented by default via system configuration
+         *                        parameter <a
+         *                        href="../../../config/#config-main-general"
+         *                        target="_top">disable_clear_all</a>. The
+         *                        default value is ''.
          * @param[in] authorization_  No longer used. User can pass an empty
          *                            string. The default value is ''.
          * @param[in] options_  Optional parameters.
@@ -81,9 +84,10 @@ namespace gpudb
          * format, using standard <a
          * href="../../../concepts/tables/#table-name-resolution"
          * target="_top">name resolution rules</a>. Must be an existing table.
-         * Empty string clears all available tables, though this behavior is be
-         * prevented by default via gpudb.conf parameter 'disable_clear_all'.
-         * The default value is ''.
+         * Empty string clears all available tables, though this behavior is
+         * prevented by default via system configuration parameter <a
+         * href="../../../config/#config-main-general"
+         * target="_top">disable_clear_all</a>. The default value is ''.
          */
         std::string tableName;
 

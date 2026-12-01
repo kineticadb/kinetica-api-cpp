@@ -13,8 +13,11 @@ namespace gpudb
      * GPUdb::grantPermissionDatasource(const GrantPermissionDatasourceRequest&) const
      * "GPUdb::grantPermissionDatasource".
      *
-     * Grants a <a href="../../../concepts/data_sources/" target="_top">data
-     * source</a> permission to a user or role.
+     * [DEPRECATED--please use @ref
+     * GPUdb::grantPermission(const GrantPermissionRequest&) const
+     * "GPUdb::grantPermission" instead]  Grants a <a
+     * href="../../../concepts/data_sources/" target="_top">data source</a>
+     * permission to a user or role.
      */
     struct GrantPermissionDatasourceRequest
     {

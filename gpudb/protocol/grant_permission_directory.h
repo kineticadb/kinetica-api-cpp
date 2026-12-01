@@ -13,8 +13,11 @@ namespace gpudb
      * GPUdb::grantPermissionDirectory(const GrantPermissionDirectoryRequest&) const
      * "GPUdb::grantPermissionDirectory".
      *
-     * Grants a <a href="../../../tools/kifs/" target="_top">KiFS</a>
-     * directory-level permission to a user or role.
+     * [DEPRECATED--please use @ref
+     * GPUdb::grantPermission(const GrantPermissionRequest&) const
+     * "GPUdb::grantPermission" instead]  Grants a <a
+     * href="../../../tools/kifs/" target="_top">KiFS</a> directory-level
+     * permission to a user or role.
      */
     struct GrantPermissionDirectoryRequest
     {

@@ -66,14 +66,18 @@ namespace gpudb
     const std::string admin_remove_ranks_true                    ( "true"                     );
 
     // Keywords for /admin/repair/table request
-    const std::string admin_repair_table_alter_table   ( "alter_table"    );
-    const std::string admin_repair_table_delete_chunks ( "delete_chunks"  );
-    const std::string admin_repair_table_false         ( "false"          );
-    const std::string admin_repair_table_repair_policy ( "repair_policy"  );
-    const std::string admin_repair_table_replay_wal    ( "replay_wal"     );
-    const std::string admin_repair_table_shrink_columns( "shrink_columns" );
-    const std::string admin_repair_table_true          ( "true"           );
-    const std::string admin_repair_table_verify_all    ( "verify_all"     );
+    const std::string admin_repair_table_alter_table    ( "alter_table"     );
+    const std::string admin_repair_table_delete_chunks  ( "delete_chunks"   );
+    const std::string admin_repair_table_false          ( "false"           );
+    const std::string admin_repair_table_repair_policy  ( "repair_policy"   );
+    const std::string admin_repair_table_replay_wal     ( "replay_wal"      );
+    const std::string admin_repair_table_resync_replicas( "resync_replicas" );
+    const std::string admin_repair_table_shrink_columns ( "shrink_columns"  );
+    const std::string admin_repair_table_true           ( "true"            );
+    const std::string admin_repair_table_verify_all     ( "verify_all"      );
+
+    // Keywords for /admin/repair/table response
+    const std::string admin_repair_table_repaired_replicated_tables( "repaired_replicated_tables" );
 
     // Keywords for /admin/send/alert request
     const std::string admin_send_alert_debug( "debug" );
@@ -126,6 +130,7 @@ namespace gpudb
     const std::string aggregate_group_by_LIST                           ( "LIST"                            );
     const std::string aggregate_group_by_RANGE                          ( "RANGE"                           );
     const std::string aggregate_group_by_SERIES                         ( "SERIES"                          );
+    const std::string aggregate_group_by_arrow                          ( "arrow"                           );
     const std::string aggregate_group_by_ascending                      ( "ascending"                       );
     const std::string aggregate_group_by_binary                         ( "binary"                          );
     const std::string aggregate_group_by_chunk_column_max_memory        ( "chunk_column_max_memory"         );
@@ -167,6 +172,7 @@ namespace gpudb
     const std::string aggregate_group_by_view_id                        ( "view_id"                         );
 
     // Keywords for /aggregate/groupby response
+    const std::string aggregate_group_by_count                      ( "count"                       );
     const std::string aggregate_group_by_qualified_result_table_name( "qualified_result_table_name" );
 
     // Keywords for /aggregate/histogram request
@@ -218,6 +224,7 @@ namespace gpudb
     const std::string aggregate_statistics_by_range_weight_column_name     ( "weight_column_name"      );
 
     // Keywords for /aggregate/unique request
+    const std::string aggregate_unique_arrow                        ( "arrow"                         );
     const std::string aggregate_unique_ascending                    ( "ascending"                     );
     const std::string aggregate_unique_binary                       ( "binary"                        );
     const std::string aggregate_unique_chunk_column_max_memory      ( "chunk_column_max_memory"       );
@@ -244,6 +251,7 @@ namespace gpudb
     const std::string aggregate_unique_qualified_result_table_name( "qualified_result_table_name" );
 
     // Keywords for /aggregate/unpivot request
+    const std::string aggregate_unpivot_arrow                        ( "arrow"                         );
     const std::string aggregate_unpivot_binary                       ( "binary"                        );
     const std::string aggregate_unpivot_chunk_column_max_memory      ( "chunk_column_max_memory"       );
     const std::string aggregate_unpivot_chunk_max_memory             ( "chunk_max_memory"              );
@@ -441,65 +449,71 @@ namespace gpudb
     const std::string alter_schema_rename_schema( "rename_schema" );
 
     // Keywords for /alter/system/properties request
-    const std::string alter_system_properties_admin_access_only                          ( "admin_access_only"                           );
-    const std::string alter_system_properties_ai_api_connection_timeout                  ( "ai_api_connection_timeout"                   );
-    const std::string alter_system_properties_ai_api_embeddings_model                    ( "ai_api_embeddings_model"                     );
-    const std::string alter_system_properties_ai_api_key                                 ( "ai_api_key"                                  );
-    const std::string alter_system_properties_ai_api_provider                            ( "ai_api_provider"                             );
-    const std::string alter_system_properties_ai_api_url                                 ( "ai_api_url"                                  );
-    const std::string alter_system_properties_ai_enable_rag                              ( "ai_enable_rag"                               );
-    const std::string alter_system_properties_audit_body                                 ( "audit_body"                                  );
-    const std::string alter_system_properties_audit_data                                 ( "audit_data"                                  );
-    const std::string alter_system_properties_audit_headers                              ( "audit_headers"                               );
-    const std::string alter_system_properties_audit_response                             ( "audit_response"                              );
-    const std::string alter_system_properties_background_worker_threads                  ( "background_worker_threads"                   );
-    const std::string alter_system_properties_chunk_column_max_memory                    ( "chunk_column_max_memory"                     );
-    const std::string alter_system_properties_chunk_max_memory                           ( "chunk_max_memory"                            );
-    const std::string alter_system_properties_chunk_size                                 ( "chunk_size"                                  );
-    const std::string alter_system_properties_compression_codec                          ( "compression_codec"                           );
-    const std::string alter_system_properties_concurrent_kernel_execution                ( "concurrent_kernel_execution"                 );
-    const std::string alter_system_properties_disk_auto_optimize_timeout                 ( "disk_auto_optimize_timeout"                  );
-    const std::string alter_system_properties_egress_parquet_compression                 ( "egress_parquet_compression"                  );
-    const std::string alter_system_properties_egress_single_file_max_size                ( "egress_single_file_max_size"                 );
-    const std::string alter_system_properties_enable_audit                               ( "enable_audit"                                );
-    const std::string alter_system_properties_enable_one_step_compound_equi_join         ( "enable_one_step_compound_equi_join"          );
-    const std::string alter_system_properties_enable_overlapped_equi_join                ( "enable_overlapped_equi_join"                 );
-    const std::string alter_system_properties_enable_thread_hang_logging                 ( "enable_thread_hang_logging"                  );
-    const std::string alter_system_properties_evict_to_cold                              ( "evict_to_cold"                               );
-    const std::string alter_system_properties_execution_mode                             ( "execution_mode"                              );
-    const std::string alter_system_properties_external_files_directory                   ( "external_files_directory"                    );
-    const std::string alter_system_properties_false                                      ( "false"                                       );
-    const std::string alter_system_properties_gzip                                       ( "gzip"                                        );
-    const std::string alter_system_properties_ha_consumer_replay_offset                  ( "ha_consumer_replay_offset"                   );
-    const std::string alter_system_properties_iceberg_catalog_connection_cache_size      ( "iceberg_catalog_connection_cache_size"       );
-    const std::string alter_system_properties_iceberg_manifest_cache_enabled             ( "iceberg_manifest_cache_enabled"              );
-    const std::string alter_system_properties_iceberg_table_metadata_cache_enabled       ( "iceberg_table_metadata_cache_enabled"        );
-    const std::string alter_system_properties_iceberg_table_metadata_cache_size          ( "iceberg_table_metadata_cache_size"           );
-    const std::string alter_system_properties_iceberg_table_metadata_cache_snapshot_check( "iceberg_table_metadata_cache_snapshot_check" );
-    const std::string alter_system_properties_iceberg_table_metadata_cache_ttl           ( "iceberg_table_metadata_cache_ttl"            );
-    const std::string alter_system_properties_kafka_batch_size                           ( "kafka_batch_size"                            );
-    const std::string alter_system_properties_kafka_poll_timeout                         ( "kafka_poll_timeout"                          );
-    const std::string alter_system_properties_kafka_wait_time                            ( "kafka_wait_time"                             );
-    const std::string alter_system_properties_kifs_directory_data_limit                  ( "kifs_directory_data_limit"                   );
-    const std::string alter_system_properties_log_debug_job_info                         ( "log_debug_job_info"                          );
-    const std::string alter_system_properties_max_concurrent_kernels                     ( "max_concurrent_kernels"                      );
-    const std::string alter_system_properties_max_get_records_size                       ( "max_get_records_size"                        );
-    const std::string alter_system_properties_persist                                    ( "persist"                                     );
-    const std::string alter_system_properties_postgres_proxy_idle_connection_timeout     ( "postgres_proxy_idle_connection_timeout"      );
-    const std::string alter_system_properties_postgres_proxy_keep_alive                  ( "postgres_proxy_keep_alive"                   );
-    const std::string alter_system_properties_remote_io_threads                          ( "remote_io_threads"                           );
-    const std::string alter_system_properties_request_timeout                            ( "request_timeout"                             );
-    const std::string alter_system_properties_shadow_agg_size                            ( "shadow_agg_size"                             );
-    const std::string alter_system_properties_shadow_filter_size                         ( "shadow_filter_size"                          );
-    const std::string alter_system_properties_snappy                                     ( "snappy"                                      );
-    const std::string alter_system_properties_subtask_concurrency_limit                  ( "subtask_concurrency_limit"                   );
-    const std::string alter_system_properties_system_metadata_retention_period           ( "system_metadata_retention_period"            );
-    const std::string alter_system_properties_tcs_per_tom                                ( "tcs_per_tom"                                 );
-    const std::string alter_system_properties_telm_force_metrics_duration                ( "telm_force_metrics_duration"                 );
-    const std::string alter_system_properties_telm_persist_query_metrics                 ( "telm_persist_query_metrics"                  );
-    const std::string alter_system_properties_tps_per_tom                                ( "tps_per_tom"                                 );
-    const std::string alter_system_properties_true                                       ( "true"                                        );
-    const std::string alter_system_properties_uncompressed                               ( "uncompressed"                                );
+    const std::string alter_system_properties_admin_access_only                           ( "admin_access_only"                            );
+    const std::string alter_system_properties_ai_api_connection_timeout                   ( "ai_api_connection_timeout"                    );
+    const std::string alter_system_properties_ai_api_embeddings_model                     ( "ai_api_embeddings_model"                      );
+    const std::string alter_system_properties_ai_api_key                                  ( "ai_api_key"                                   );
+    const std::string alter_system_properties_ai_api_provider                             ( "ai_api_provider"                              );
+    const std::string alter_system_properties_ai_api_url                                  ( "ai_api_url"                                   );
+    const std::string alter_system_properties_ai_enable_rag                               ( "ai_enable_rag"                                );
+    const std::string alter_system_properties_allow_alternate_date_formats                ( "allow_alternate_date_formats"                 );
+    const std::string alter_system_properties_audit_body                                  ( "audit_body"                                   );
+    const std::string alter_system_properties_audit_data                                  ( "audit_data"                                   );
+    const std::string alter_system_properties_audit_headers                               ( "audit_headers"                                );
+    const std::string alter_system_properties_audit_response                              ( "audit_response"                               );
+    const std::string alter_system_properties_background_worker_threads                   ( "background_worker_threads"                    );
+    const std::string alter_system_properties_chunk_column_max_memory                     ( "chunk_column_max_memory"                      );
+    const std::string alter_system_properties_chunk_max_memory                            ( "chunk_max_memory"                             );
+    const std::string alter_system_properties_chunk_size                                  ( "chunk_size"                                   );
+    const std::string alter_system_properties_compression_codec                           ( "compression_codec"                            );
+    const std::string alter_system_properties_concurrent_kernel_execution                 ( "concurrent_kernel_execution"                  );
+    const std::string alter_system_properties_datalake_catalog_connection_cache_size      ( "datalake_catalog_connection_cache_size"       );
+    const std::string alter_system_properties_datalake_table_metadata_cache_enabled       ( "datalake_table_metadata_cache_enabled"        );
+    const std::string alter_system_properties_datalake_table_metadata_cache_size          ( "datalake_table_metadata_cache_size"           );
+    const std::string alter_system_properties_datalake_table_metadata_cache_snapshot_check( "datalake_table_metadata_cache_snapshot_check" );
+    const std::string alter_system_properties_datalake_table_metadata_cache_ttl           ( "datalake_table_metadata_cache_ttl"            );
+    const std::string alter_system_properties_disk_auto_optimize_timeout                  ( "disk_auto_optimize_timeout"                   );
+    const std::string alter_system_properties_egress_parquet_compression                  ( "egress_parquet_compression"                   );
+    const std::string alter_system_properties_egress_single_file_max_size                 ( "egress_single_file_max_size"                  );
+    const std::string alter_system_properties_enable_audit                                ( "enable_audit"                                 );
+    const std::string alter_system_properties_enable_one_step_compound_equi_join          ( "enable_one_step_compound_equi_join"           );
+    const std::string alter_system_properties_enable_overlapped_equi_join                 ( "enable_overlapped_equi_join"                  );
+    const std::string alter_system_properties_enable_thread_hang_logging                  ( "enable_thread_hang_logging"                   );
+    const std::string alter_system_properties_evict_to_cold                               ( "evict_to_cold"                                );
+    const std::string alter_system_properties_execution_mode                              ( "execution_mode"                               );
+    const std::string alter_system_properties_external_files_directory                    ( "external_files_directory"                     );
+    const std::string alter_system_properties_false                                       ( "false"                                        );
+    const std::string alter_system_properties_gzip                                        ( "gzip"                                         );
+    const std::string alter_system_properties_ha_consumer_replay_offset                   ( "ha_consumer_replay_offset"                    );
+    const std::string alter_system_properties_iceberg_manifest_cache_enabled              ( "iceberg_manifest_cache_enabled"               );
+    const std::string alter_system_properties_kafka_batch_size                            ( "kafka_batch_size"                             );
+    const std::string alter_system_properties_kafka_poll_timeout                          ( "kafka_poll_timeout"                           );
+    const std::string alter_system_properties_kafka_wait_time                             ( "kafka_wait_time"                              );
+    const std::string alter_system_properties_kifs_directory_data_limit                   ( "kifs_directory_data_limit"                    );
+    const std::string alter_system_properties_log_debug_job_info                          ( "log_debug_job_info"                           );
+    const std::string alter_system_properties_max_concurrent_kernels                      ( "max_concurrent_kernels"                       );
+    const std::string alter_system_properties_max_get_records_size                        ( "max_get_records_size"                         );
+    const std::string alter_system_properties_persist                                     ( "persist"                                      );
+    const std::string alter_system_properties_postgres_proxy_idle_connection_timeout      ( "postgres_proxy_idle_connection_timeout"       );
+    const std::string alter_system_properties_postgres_proxy_keep_alive                   ( "postgres_proxy_keep_alive"                    );
+    const std::string alter_system_properties_postgres_proxy_max_queued_connections       ( "postgres_proxy_max_queued_connections"        );
+    const std::string alter_system_properties_remote_io_threads                           ( "remote_io_threads"                            );
+    const std::string alter_system_properties_request_timeout                             ( "request_timeout"                              );
+    const std::string alter_system_properties_shadow_agg_size                             ( "shadow_agg_size"                              );
+    const std::string alter_system_properties_shadow_cube_probation_percent               ( "shadow_cube_probation_percent"                );
+    const std::string alter_system_properties_shadow_cube_size                            ( "shadow_cube_size"                             );
+    const std::string alter_system_properties_shadow_filter_size                          ( "shadow_filter_size"                           );
+    const std::string alter_system_properties_snappy                                      ( "snappy"                                       );
+    const std::string alter_system_properties_sql_session_idle_timeout                    ( "sql_session_idle_timeout"                     );
+    const std::string alter_system_properties_subtask_concurrency_limit                   ( "subtask_concurrency_limit"                    );
+    const std::string alter_system_properties_system_metadata_retention_period            ( "system_metadata_retention_period"             );
+    const std::string alter_system_properties_tcs_per_tom                                 ( "tcs_per_tom"                                  );
+    const std::string alter_system_properties_telm_force_metrics_duration                 ( "telm_force_metrics_duration"                  );
+    const std::string alter_system_properties_telm_max_meters_per_query                   ( "telm_max_meters_per_query"                    );
+    const std::string alter_system_properties_telm_persist_query_metrics                  ( "telm_persist_query_metrics"                   );
+    const std::string alter_system_properties_tps_per_tom                                 ( "tps_per_tom"                                  );
+    const std::string alter_system_properties_true                                        ( "true"                                         );
+    const std::string alter_system_properties_uncompressed                                ( "uncompressed"                                 );
 
     // Keywords for /alter/table request
     const std::string alter_table_action                            ( "action"                             );
@@ -611,15 +625,19 @@ namespace gpudb
     const std::string alter_wal_true                   ( "true"                    );
 
     // Keywords for /append/records request
+    const std::string append_records_abort                       ( "abort"                        );
     const std::string append_records_enable_inplace_updates      ( "enable_inplace_updates"       );
+    const std::string append_records_error_handling              ( "error_handling"               );
     const std::string append_records_expression                  ( "expression"                   );
     const std::string append_records_false                       ( "false"                        );
     const std::string append_records_ignore_existing_pk          ( "ignore_existing_pk"           );
     const std::string append_records_limit                       ( "limit"                        );
     const std::string append_records_offset                      ( "offset"                       );
     const std::string append_records_order_by                    ( "order_by"                     );
+    const std::string append_records_permissive                  ( "permissive"                   );
     const std::string append_records_pk_conflict_predicate_higher( "pk_conflict_predicate_higher" );
     const std::string append_records_pk_conflict_predicate_lower ( "pk_conflict_predicate_lower"  );
+    const std::string append_records_skip                        ( "skip"                         );
     const std::string append_records_true                        ( "true"                         );
     const std::string append_records_truncate_strings            ( "truncate_strings"             );
     const std::string append_records_update_on_existing_pk       ( "update_on_existing_pk"        );
@@ -981,6 +999,8 @@ namespace gpudb
     const std::string create_table_external_accuracy                                           ( "accuracy"                                            );
     const std::string create_table_external_auto                                               ( "auto"                                                );
     const std::string create_table_external_avro                                               ( "avro"                                                );
+    const std::string create_table_external_avro_schema                                        ( "avro_schema"                                         );
+    const std::string create_table_external_avro_schema_no_inference                           ( "avro_schema_no_inference"                            );
     const std::string create_table_external_bad_record_table_limit                             ( "bad_record_table_limit"                              );
     const std::string create_table_external_bad_record_table_limit_per_input                   ( "bad_record_table_limit_per_input"                    );
     const std::string create_table_external_bad_record_table_name                              ( "bad_record_table_name"                               );
@@ -1050,6 +1070,8 @@ namespace gpudb
     const std::string create_table_external_partition_keys                                     ( "partition_keys"                                      );
     const std::string create_table_external_partition_type                                     ( "partition_type"                                      );
     const std::string create_table_external_permissive                                         ( "permissive"                                          );
+    const std::string create_table_external_pk_conflict_predicate_higher                       ( "pk_conflict_predicate_higher"                        );
+    const std::string create_table_external_pk_conflict_predicate_lower                        ( "pk_conflict_predicate_lower"                         );
     const std::string create_table_external_poll_interval                                      ( "poll_interval"                                       );
     const std::string create_table_external_primary_keys                                       ( "primary_keys"                                        );
     const std::string create_table_external_refresh_method                                     ( "refresh_method"                                      );
@@ -1092,6 +1114,7 @@ namespace gpudb
     const std::string create_table_external_type_inference_mode                                ( "type_inference_mode"                                 );
     const std::string create_table_external_type_inference_only                                ( "type_inference_only"                                 );
     const std::string create_table_external_update_on_existing_pk                              ( "update_on_existing_pk"                               );
+    const std::string create_table_external_zstd                                               ( "zstd"                                                );
 
     // Keywords for /create/tablemonitor request
     const std::string create_table_monitor_datasink_name                  ( "datasink_name"                   );
@@ -1308,10 +1331,8 @@ namespace gpudb
     const std::string execute_proc_true                 ( "true"                  );
     const std::string execute_proc_use_cached_input     ( "use_cached_input"      );
 
-    // Keywords for /execute/proc response
-    const std::string execute_proc_deferred_tables( "deferred_tables" );
-
     // Keywords for /execute/sql request
+    const std::string execute_sql_arrow                  ( "arrow"                   );
     const std::string execute_sql_binary                 ( "binary"                  );
     const std::string execute_sql_cost_based_optimization( "cost_based_optimization" );
     const std::string execute_sql_current_schema         ( "current_schema"          );
@@ -1594,6 +1615,7 @@ namespace gpudb
     const std::string get_records_true             ( "true"              );
 
     // Keywords for /get/records/bycolumn request
+    const std::string get_records_by_column_arrow               ( "arrow"                );
     const std::string get_records_by_column_ascending           ( "ascending"            );
     const std::string get_records_by_column_binary              ( "binary"               );
     const std::string get_records_by_column_convert_wkts_to_wkbs( "convert_wkts_to_wkbs" );
@@ -1799,6 +1821,8 @@ namespace gpudb
     const std::string insert_records_from_files_accuracy                                           ( "accuracy"                                            );
     const std::string insert_records_from_files_auto                                               ( "auto"                                                );
     const std::string insert_records_from_files_avro                                               ( "avro"                                                );
+    const std::string insert_records_from_files_avro_schema                                        ( "avro_schema"                                         );
+    const std::string insert_records_from_files_avro_schema_no_inference                           ( "avro_schema_no_inference"                            );
     const std::string insert_records_from_files_bad_record_table_limit                             ( "bad_record_table_limit"                              );
     const std::string insert_records_from_files_bad_record_table_limit_per_input                   ( "bad_record_table_limit_per_input"                    );
     const std::string insert_records_from_files_bad_record_table_name                              ( "bad_record_table_name"                               );
@@ -1812,6 +1836,7 @@ namespace gpudb
     const std::string insert_records_from_files_columns_to_skip                                    ( "columns_to_skip"                                     );
     const std::string insert_records_from_files_compression_codec                                  ( "compression_codec"                                   );
     const std::string insert_records_from_files_compression_type                                   ( "compression_type"                                    );
+    const std::string insert_records_from_files_create_table_if_not_exists                         ( "create_table_if_not_exists"                          );
     const std::string insert_records_from_files_datasource_name                                    ( "datasource_name"                                     );
     const std::string insert_records_from_files_default_column_formats                             ( "default_column_formats"                              );
     const std::string insert_records_from_files_delimited_text                                     ( "delimited_text"                                      );
@@ -1859,6 +1884,8 @@ namespace gpudb
     const std::string insert_records_from_files_partition_keys                                     ( "partition_keys"                                      );
     const std::string insert_records_from_files_partition_type                                     ( "partition_type"                                      );
     const std::string insert_records_from_files_permissive                                         ( "permissive"                                          );
+    const std::string insert_records_from_files_pk_conflict_predicate_higher                       ( "pk_conflict_predicate_higher"                        );
+    const std::string insert_records_from_files_pk_conflict_predicate_lower                        ( "pk_conflict_predicate_lower"                         );
     const std::string insert_records_from_files_poll_interval                                      ( "poll_interval"                                       );
     const std::string insert_records_from_files_primary_keys                                       ( "primary_keys"                                        );
     const std::string insert_records_from_files_schema_registry_connection_retries                 ( "schema_registry_connection_retries"                  );
@@ -1896,6 +1923,7 @@ namespace gpudb
     const std::string insert_records_from_files_type_inference_mode                                ( "type_inference_mode"                                 );
     const std::string insert_records_from_files_type_inference_only                                ( "type_inference_only"                                 );
     const std::string insert_records_from_files_update_on_existing_pk                              ( "update_on_existing_pk"                               );
+    const std::string insert_records_from_files_zstd                                               ( "zstd"                                                );
 
     // Keywords for /insert/records/frompayload request
     const std::string insert_records_from_payload_HASH                                               ( "HASH"                                                );
@@ -1907,6 +1935,8 @@ namespace gpudb
     const std::string insert_records_from_payload_accuracy                                           ( "accuracy"                                            );
     const std::string insert_records_from_payload_auto                                               ( "auto"                                                );
     const std::string insert_records_from_payload_avro                                               ( "avro"                                                );
+    const std::string insert_records_from_payload_avro_schema                                        ( "avro_schema"                                         );
+    const std::string insert_records_from_payload_avro_schema_no_inference                           ( "avro_schema_no_inference"                            );
     const std::string insert_records_from_payload_bad_record_table_limit                             ( "bad_record_table_limit"                              );
     const std::string insert_records_from_payload_bad_record_table_limit_per_input                   ( "bad_record_table_limit_per_input"                    );
     const std::string insert_records_from_payload_bad_record_table_name                              ( "bad_record_table_name"                               );
@@ -1920,6 +1950,7 @@ namespace gpudb
     const std::string insert_records_from_payload_columns_to_skip                                    ( "columns_to_skip"                                     );
     const std::string insert_records_from_payload_compression_codec                                  ( "compression_codec"                                   );
     const std::string insert_records_from_payload_compression_type                                   ( "compression_type"                                    );
+    const std::string insert_records_from_payload_create_table_if_not_exists                         ( "create_table_if_not_exists"                          );
     const std::string insert_records_from_payload_default_column_formats                             ( "default_column_formats"                              );
     const std::string insert_records_from_payload_delimited_text                                     ( "delimited_text"                                      );
     const std::string insert_records_from_payload_distributed_local                                  ( "distributed_local"                                   );
@@ -1958,6 +1989,8 @@ namespace gpudb
     const std::string insert_records_from_payload_partition_keys                                     ( "partition_keys"                                      );
     const std::string insert_records_from_payload_partition_type                                     ( "partition_type"                                      );
     const std::string insert_records_from_payload_permissive                                         ( "permissive"                                          );
+    const std::string insert_records_from_payload_pk_conflict_predicate_higher                       ( "pk_conflict_predicate_higher"                        );
+    const std::string insert_records_from_payload_pk_conflict_predicate_lower                        ( "pk_conflict_predicate_lower"                         );
     const std::string insert_records_from_payload_poll_interval                                      ( "poll_interval"                                       );
     const std::string insert_records_from_payload_primary_keys                                       ( "primary_keys"                                        );
     const std::string insert_records_from_payload_schema_registry_connection_retries                 ( "schema_registry_connection_retries"                  );
@@ -1994,6 +2027,7 @@ namespace gpudb
     const std::string insert_records_from_payload_type_inference_mode                                ( "type_inference_mode"                                 );
     const std::string insert_records_from_payload_type_inference_only                                ( "type_inference_only"                                 );
     const std::string insert_records_from_payload_update_on_existing_pk                              ( "update_on_existing_pk"                               );
+    const std::string insert_records_from_payload_zstd                                               ( "zstd"                                                );
 
     // Keywords for /insert/records/fromquery request
     const std::string insert_records_from_query_HASH                          ( "HASH"                           );
@@ -2030,6 +2064,8 @@ namespace gpudb
     const std::string insert_records_from_query_partition_keys                ( "partition_keys"                 );
     const std::string insert_records_from_query_partition_type                ( "partition_type"                 );
     const std::string insert_records_from_query_permissive                    ( "permissive"                     );
+    const std::string insert_records_from_query_pk_conflict_predicate_higher  ( "pk_conflict_predicate_higher"   );
+    const std::string insert_records_from_query_pk_conflict_predicate_lower   ( "pk_conflict_predicate_lower"    );
     const std::string insert_records_from_query_primary_keys                  ( "primary_keys"                   );
     const std::string insert_records_from_query_remote_query                  ( "remote_query"                   );
     const std::string insert_records_from_query_remote_query_filter_column    ( "remote_query_filter_column"     );
@@ -2202,8 +2238,11 @@ namespace gpudb
     const std::string restore_backup_all                       ( "all"                        );
     const std::string restore_backup_backup_id                 ( "backup_id"                  );
     const std::string restore_backup_cancel                    ( "cancel"                     );
+    const std::string restore_backup_cascade_foreign_keys      ( "cascade_foreign_keys"       );
     const std::string restore_backup_catalog                   ( "catalog"                    );
     const std::string restore_backup_checksum                  ( "checksum"                   );
+    const std::string restore_backup_clean                     ( "clean"                      );
+    const std::string restore_backup_clean_all                 ( "clean_all"                  );
     const std::string restore_backup_context                   ( "context"                    );
     const std::string restore_backup_create_schema_if_not_exist( "create_schema_if_not_exist" );
     const std::string restore_backup_credential                ( "credential"                 );
@@ -2234,6 +2273,10 @@ namespace gpudb
     const std::string restore_backup_true                      ( "true"                       );
     const std::string restore_backup_user                      ( "user"                       );
     const std::string restore_backup_user_defined_function     ( "user_defined_function"      );
+
+    // Keywords for /restore/backup response
+    const std::string restore_backup_clean_dropped_objects( "clean_dropped_objects" );
+    const std::string restore_backup_clean_kept_objects   ( "clean_kept_objects"    );
 
     // Keywords for /revoke/permission request
     const std::string revoke_permission_admin        ( "admin"         );
@@ -2348,10 +2391,12 @@ namespace gpudb
     // Keywords for /show/functions response
     const std::string show_functions_aggregate       ( "aggregate"        );
     const std::string show_functions_cast            ( "cast"             );
+    const std::string show_functions_never_null      ( "never_null"       );
     const std::string show_functions_nondeterministic( "nondeterministic" );
     const std::string show_functions_scalar          ( "scalar"           );
     const std::string show_functions_sql             ( "sql"              );
     const std::string show_functions_udf             ( "udf"              );
+    const std::string show_functions_varies_per_row  ( "varies_per_row"   );
 
     // Keywords for /show/graph request
     const std::string show_graph_export_graph_schema  ( "export_graph_schema"   );
@@ -2602,15 +2647,20 @@ namespace gpudb
     const std::string solve_graph_uniform_weights      ( "uniform_weights"       );
 
     // Keywords for /update/records request
+    const std::string update_records_abort                             ( "abort"                              );
     const std::string update_records_binary                            ( "binary"                             );
     const std::string update_records_bypass_safety_checks              ( "bypass_safety_checks"               );
     const std::string update_records_enable_inplace_updates            ( "enable_inplace_updates"             );
-    const std::string update_records_enable_worker_oop_update          ( "enable_worker_oop_update"           );
+    const std::string update_records_error_handling                    ( "error_handling"                     );
     const std::string update_records_false                             ( "false"                              );
     const std::string update_records_global_expression                 ( "global_expression"                  );
     const std::string update_records_ignore_existing_pk                ( "ignore_existing_pk"                 );
     const std::string update_records_json                              ( "json"                               );
+    const std::string update_records_permissive                        ( "permissive"                         );
+    const std::string update_records_pk_conflict_predicate_higher      ( "pk_conflict_predicate_higher"       );
+    const std::string update_records_pk_conflict_predicate_lower       ( "pk_conflict_predicate_lower"        );
     const std::string update_records_record_id                         ( "record_id"                          );
+    const std::string update_records_skip                              ( "skip"                               );
     const std::string update_records_true                              ( "true"                               );
     const std::string update_records_truncate_strings                  ( "truncate_strings"                   );
     const std::string update_records_update_on_existing_pk             ( "update_on_existing_pk"              );

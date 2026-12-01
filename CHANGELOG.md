@@ -2,6 +2,33 @@
 
 ## Version 7.2
 
+### Version 7.2.3.2 - 2026-12-01
+
+#### Added
+-   `GPUdb::close()`.  Each `GPUdb` is its own session for SQL `#name` temp
+    tables: two `GPUdb` objects for the same user no longer share one `#name`.
+    Closing or destroying a `GPUdb` drops the temp tables it created; the
+    destructor's drop is best-effort, with a short timeout and no failover.
+    The drop is skipped when no temp table was created, and against a server
+    that does not support session temp tables.
+-   `GPUdb::Options::setSessionId()`, so several `GPUdb` objects can share one
+    session's `#name` temp tables, and `GPUdb::getSessionId()`.
+-   `GPUdb::getClientHeader()`, which returns the value by which the client
+    identifies itself to the server.
+
+#### Changed
+-   Switched `User-Agent` header to `X-Kinetica-Client` instead.
+
+#### Deprecated
+-   `GPUdb::HEADER_USER_AGENT` and `GPUdb::sanitizeUserAgentToken()`, which
+    name a header the API no longer sets; use `GPUdb::HEADER_CLIENT` and
+    `GPUdb::sanitizeHeaderToken()`.  The deprecated function returns what
+    the new one does until it is removed.
+
+#### Notes
+-   Check CHANGELOG-FUNCTIONS.md for endpoint related changes.
+
+
 ### Version 7.2.3.1 - 2026-07-20
 
 #### Added

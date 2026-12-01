@@ -12,6 +12,8 @@
 
 #include <stdint.h>
 
+#include <atomic>
+
 #include <boost/thread/mutex.hpp>
 
 namespace gpudb
@@ -92,6 +94,10 @@ public:
         std::string getClientName() const;
         std::string getClientVersion() const;
 
+        /// Return the session ID for SQL #name temp tables (empty string
+        /// delineates that none was set)
+        std::string getSessionId() const;
+
 #ifndef GPUDB_NO_HTTPS
         Options& setSslContext(boost::asio::ssl::context* value);
         Options& setBypassSslCertCheck(const bool value);
@@ -111,8 +117,25 @@ public:
         Options& setHostManagerPort(const uint16_t value);
         Options& setDisableFailover(const bool value);
         Options& setDisableAutoDiscovery(const bool value);
+        /// Set the client program name, sent with the client program version
+        /// as the leading "<name>/<version>" token of the X-Kinetica-Client
+        /// header, by which the client program and this API identify
+        /// themselves to the server.  The token is sent only when both the
+        /// name and the version are set.
         Options& setClientName(const std::string& value);
+        /// Set the client program version; see setClientName()
         Options& setClientVersion(const std::string& value);
+
+        /**
+         * Set the session ID for SQL #name temp tables, so that several GPUdb
+         * objects can share one session's temp tables.  The caller must drop
+         * that session, by calling dropSession() on a GPUdb object given the
+         * same session ID; close() and the destructor do not.  If empty (the
+         * default), each GPUdb object has its own session, which its close()
+         * or destructor drops.  A session ID may contain only letters, digits
+         * and '-', as a UUID does; the server refuses any other.
+         */
+        Options& setSessionId(const std::string& value);
 
     private:
 
@@ -135,6 +158,7 @@ public:
         uint16_t m_hmPort;
         std::string m_clientName;
         std::string m_clientVersion;
+        std::string m_sessionId;
     };
 
 
@@ -182,14 +206,27 @@ public:
     static const std::string HEADER_CONTENT_TYPE;
     static const std::string HEADER_CONTENT_LENGTH;
     static const std::string HEADER_HA_SYNC_MODE;
+    static const std::string HEADER_CLIENT;
+    static const std::string HEADER_SESSION;
+
+    /// The API no longer sets this header; it identifies itself in
+    /// HEADER_CLIENT.  The header may be set like any other.
+    [[deprecated("use HEADER_CLIENT; the API no longer sets User-Agent")]]
     static const std::string HEADER_USER_AGENT;
-    
-    
+
+
     static inline std::string getApiVersion() { return GPUdb::API_VERSION; }
 
-    /// Sanitizes a token for use in the User-Agent header by replacing
-    /// disallowed characters with underscores.
-    static std::string sanitizeUserAgentToken(const std::string& value);
+    /// Sanitizes a token for use in the X-Kinetica-Client header by
+    /// replacing disallowed characters with underscores.
+    static std::string sanitizeHeaderToken(const std::string& value);
+
+    /// Deprecated; use sanitizeHeaderToken()
+    [[deprecated("use sanitizeHeaderToken()")]]
+    static std::string sanitizeUserAgentToken(const std::string& value)
+    {
+        return sanitizeHeaderToken(value);
+    }
 
     /**
      * Pass a single HttpURL and options to instantiate a GPUdb object.
@@ -248,8 +285,20 @@ public:
      */
     GPUdb(const std::vector<std::string>& urls, const Options& options = Options());
 
-    /// Destructor
+    /// Destructor; drops this object's SQL #name temp tables, on a
+    /// best-effort basis, as close() does
     ~GPUdb();
+
+    /**
+     * Drops the SQL #name temp tables this object created, if any.  A session
+     * ID given by Options::setSessionId() is not dropped: the caller drops it
+     * with dropSession().  The destructor does the same, with a short timeout
+     * and no failover; closing first is what makes the drop reliable.
+     *
+     * @throw GPUdbException  if the drop fails; it is not retried, and the
+     *                        server reclaims the tables on its own
+     */
+    void close();
     
     // Some getters
     // ------------
@@ -277,6 +326,16 @@ public:
     const std::map<std::string, std::string>& getHttpHeaders() const;
     HASynchronicityMode getHASyncMode() const;
     size_t getTimeout() const;
+
+    /// Return the value of the X-Kinetica-Client header sent with each
+    /// request, by which the client program and this API identify themselves
+    /// to the server:  the client program name and version given in Options,
+    /// if both were set, then this API's name and version
+    const std::string& getClientHeader() const;
+
+    /// Return the session ID sent with each request, under which the SQL
+    /// #name temp tables this object creates are kept
+    const std::string& getSessionId() const;
 
     /**
      * This method is used to execute a SQL statement (e.g., DML, DDL).  It returns the number of
@@ -401,6 +460,7 @@ public:
                                                           << "'; please ensure that the client API matches the server API version." );
             throw GPUdbException( message );
         }
+        noteSessionUsed(response, 0);
         return response;
     }
 
@@ -437,6 +497,7 @@ public:
                                                           << "'; please ensure that the client API matches the server API version." );
             throw GPUdbException( message );
         }
+        noteSessionUsed(response, 0);
 
         return response;
     }
@@ -595,7 +656,7 @@ private:
     std::string m_password;
     std::string m_oauthToken;
     std::string m_authorization;
-    std::string m_userAgent;
+    std::string m_clientHeader;
     bool m_useSnappy;
     bool m_disableFailover;
     bool m_bypassSslCertCheck;
@@ -606,6 +667,13 @@ private:
     size_t m_timeout;
     mutable HASynchronicityMode m_haSyncMode;
     Options m_options;
+
+    /// The session for SQL #name temp tables; one given by the caller is the
+    /// caller's to drop
+    std::string m_sessionId;
+    bool m_ownsSession;
+    /// Set once a response reports the session used; it then must be dropped
+    mutable std::atomic<bool> m_sessionUsed;
 
     mutable std::map<std::string, avro::DecoderPtr> m_knownTypes;
     mutable boost::mutex m_knownTypesMutex;
@@ -625,8 +693,8 @@ private:
 
     const std::string createAuthorizationHeader() const;
 
-    /// Builds the User-Agent string sent in the HTTP header of each request.
-    std::string buildUserAgentString() const;
+    /// Builds the value of the X-Kinetica-Client header sent with each request
+    std::string buildClientHeader() const;
 
     void getAuthorizationFromHttpHeaders();
 
@@ -675,6 +743,34 @@ private:
     const HttpUrl* switchHmUrl(const HttpUrl* oldUrl) const;
     bool checkFailbackConditions() const;
     
+    /// Notes whether a response reports this object's session as used, in
+    /// which case close() (or the destructor) must drop it.  Once set, it
+    /// stays set: a spurious drop costs one round trip, a missed one strands
+    /// tables until the server reclaims them.
+    template<typename TResponse>
+    auto noteSessionUsed(const TResponse& response, int) const -> decltype(response.info, void())
+    {
+        if (m_ownsSession && !m_sessionUsed)
+        {
+            std::map<std::string, std::string>::const_iterator it =
+                response.info.find("session_id_used");
+            if ((it != response.info.end()) && (it->second == "true"))
+            {
+                m_sessionUsed = true;
+            }
+        }
+    }
+
+    /// For a response with no info map
+    template<typename TResponse>
+    void noteSessionUsed(const TResponse&, long) const
+    {
+    }
+
+    /// Drops this object's session if it was used; the no-retry form is
+    /// for the destructor
+    void dropOwnSession(bool noRetry);
+
     // Request related methods
     // -----------------------
     void initHttpRequest(HttpRequest& httpRequest) const;

@@ -94,6 +94,51 @@ namespace gpudb
          *                              present in @a fieldMap_. The default
          *                              value is ''.
          *                          <li>@ref
+         *                              gpudb::append_records_error_handling
+         *                              "append_records_error_handling":
+         *                              Specifies how record errors are handled
+         *                              while appending source table records
+         *                              into the target table.  Currently this
+         *                              governs primary-key collision behavior:
+         *                              @ref gpudb::append_records_skip "skip"
+         *                              and @ref
+         *                              gpudb::append_records_permissive
+         *                              "permissive" drop the colliding source
+         *                              records and continue, while @ref
+         *                              gpudb::append_records_abort "abort"
+         *                              rejects the batch.  Explicit @ref
+         *                              gpudb::append_records_update_on_existing_pk
+         *                              "update_on_existing_pk" or @ref
+         *                              gpudb::append_records_ignore_existing_pk
+         *                              "ignore_existing_pk" take precedence
+         *                              over this option.
+         *                              Supported values:
+         *                              <ul>
+         *                                  <li>@ref
+         *                                      gpudb::append_records_permissive
+         *                                      "append_records_permissive":
+         *                                      Source records that cannot be
+         *                                      appended (e.g. a primary-key
+         *                                      collision) are skipped and
+         *                                      reported; the rest of the batch
+         *                                      is appended.
+         *                                  <li>@ref gpudb::append_records_skip
+         *                                      "append_records_skip": Source
+         *                                      records that cannot be appended
+         *                                      are skipped and reported; the
+         *                                      rest of the batch is appended.
+         *                                  <li>@ref
+         *                                      gpudb::append_records_abort
+         *                                      "append_records_abort": A
+         *                                      source record that cannot be
+         *                                      appended (e.g. a primary-key
+         *                                      collision) raises an error.
+         *                                      This is the default.
+         *                              </ul>
+         *                              The default value is @ref
+         *                              gpudb::append_records_abort
+         *                              "append_records_abort".
+         *                          <li>@ref
          *                              gpudb::append_records_update_on_existing_pk
          *                              "append_records_update_on_existing_pk":
          *                              Specifies the record collision policy
@@ -308,6 +353,36 @@ namespace gpudb
          *         gpudb::append_records_order_by "order_by" columns do not
          *         have to be present in @ref fieldMap. The default value is
          *         ''.
+         *     <li>@ref gpudb::append_records_error_handling
+         *         "append_records_error_handling": Specifies how record errors
+         *         are handled while appending source table records into the
+         *         target table.  Currently this governs primary-key collision
+         *         behavior: @ref gpudb::append_records_skip "skip" and @ref
+         *         gpudb::append_records_permissive "permissive" drop the
+         *         colliding source records and continue, while @ref
+         *         gpudb::append_records_abort "abort" rejects the batch.
+         *         Explicit @ref gpudb::append_records_update_on_existing_pk
+         *         "update_on_existing_pk" or @ref
+         *         gpudb::append_records_ignore_existing_pk
+         *         "ignore_existing_pk" take precedence over this option.
+         *         Supported values:
+         *         <ul>
+         *             <li>@ref gpudb::append_records_permissive
+         *                 "append_records_permissive": Source records that
+         *                 cannot be appended (e.g. a primary-key collision)
+         *                 are skipped and reported; the rest of the batch is
+         *                 appended.
+         *             <li>@ref gpudb::append_records_skip
+         *                 "append_records_skip": Source records that cannot be
+         *                 appended are skipped and reported; the rest of the
+         *                 batch is appended.
+         *             <li>@ref gpudb::append_records_abort
+         *                 "append_records_abort": A source record that cannot
+         *                 be appended (e.g. a primary-key collision) raises an
+         *                 error.  This is the default.
+         *         </ul>
+         *         The default value is @ref gpudb::append_records_abort
+         *         "append_records_abort".
          *     <li>@ref gpudb::append_records_update_on_existing_pk
          *         "append_records_update_on_existing_pk": Specifies the record
          *         collision policy for inserting source table records

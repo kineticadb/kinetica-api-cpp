@@ -73,9 +73,13 @@ namespace gpudb
     extern const std::string admin_repair_table_false;
     extern const std::string admin_repair_table_repair_policy;
     extern const std::string admin_repair_table_replay_wal;
+    extern const std::string admin_repair_table_resync_replicas;
     extern const std::string admin_repair_table_shrink_columns;
     extern const std::string admin_repair_table_true;
     extern const std::string admin_repair_table_verify_all;
+
+    // Keywords for /admin/repair/table response
+    extern const std::string admin_repair_table_repaired_replicated_tables;
 
     // Keywords for /admin/send/alert request
     extern const std::string admin_send_alert_debug;
@@ -128,6 +132,7 @@ namespace gpudb
     extern const std::string aggregate_group_by_LIST;
     extern const std::string aggregate_group_by_RANGE;
     extern const std::string aggregate_group_by_SERIES;
+    extern const std::string aggregate_group_by_arrow;
     extern const std::string aggregate_group_by_ascending;
     extern const std::string aggregate_group_by_binary;
     extern const std::string aggregate_group_by_chunk_column_max_memory;
@@ -169,6 +174,7 @@ namespace gpudb
     extern const std::string aggregate_group_by_view_id;
 
     // Keywords for /aggregate/groupby response
+    extern const std::string aggregate_group_by_count;
     extern const std::string aggregate_group_by_qualified_result_table_name;
 
     // Keywords for /aggregate/histogram request
@@ -220,6 +226,7 @@ namespace gpudb
     extern const std::string aggregate_statistics_by_range_weight_column_name;
 
     // Keywords for /aggregate/unique request
+    extern const std::string aggregate_unique_arrow;
     extern const std::string aggregate_unique_ascending;
     extern const std::string aggregate_unique_binary;
     extern const std::string aggregate_unique_chunk_column_max_memory;
@@ -246,6 +253,7 @@ namespace gpudb
     extern const std::string aggregate_unique_qualified_result_table_name;
 
     // Keywords for /aggregate/unpivot request
+    extern const std::string aggregate_unpivot_arrow;
     extern const std::string aggregate_unpivot_binary;
     extern const std::string aggregate_unpivot_chunk_column_max_memory;
     extern const std::string aggregate_unpivot_chunk_max_memory;
@@ -450,6 +458,7 @@ namespace gpudb
     extern const std::string alter_system_properties_ai_api_provider;
     extern const std::string alter_system_properties_ai_api_url;
     extern const std::string alter_system_properties_ai_enable_rag;
+    extern const std::string alter_system_properties_allow_alternate_date_formats;
     extern const std::string alter_system_properties_audit_body;
     extern const std::string alter_system_properties_audit_data;
     extern const std::string alter_system_properties_audit_headers;
@@ -460,6 +469,11 @@ namespace gpudb
     extern const std::string alter_system_properties_chunk_size;
     extern const std::string alter_system_properties_compression_codec;
     extern const std::string alter_system_properties_concurrent_kernel_execution;
+    extern const std::string alter_system_properties_datalake_catalog_connection_cache_size;
+    extern const std::string alter_system_properties_datalake_table_metadata_cache_enabled;
+    extern const std::string alter_system_properties_datalake_table_metadata_cache_size;
+    extern const std::string alter_system_properties_datalake_table_metadata_cache_snapshot_check;
+    extern const std::string alter_system_properties_datalake_table_metadata_cache_ttl;
     extern const std::string alter_system_properties_disk_auto_optimize_timeout;
     extern const std::string alter_system_properties_egress_parquet_compression;
     extern const std::string alter_system_properties_egress_single_file_max_size;
@@ -473,12 +487,7 @@ namespace gpudb
     extern const std::string alter_system_properties_false;
     extern const std::string alter_system_properties_gzip;
     extern const std::string alter_system_properties_ha_consumer_replay_offset;
-    extern const std::string alter_system_properties_iceberg_catalog_connection_cache_size;
     extern const std::string alter_system_properties_iceberg_manifest_cache_enabled;
-    extern const std::string alter_system_properties_iceberg_table_metadata_cache_enabled;
-    extern const std::string alter_system_properties_iceberg_table_metadata_cache_size;
-    extern const std::string alter_system_properties_iceberg_table_metadata_cache_snapshot_check;
-    extern const std::string alter_system_properties_iceberg_table_metadata_cache_ttl;
     extern const std::string alter_system_properties_kafka_batch_size;
     extern const std::string alter_system_properties_kafka_poll_timeout;
     extern const std::string alter_system_properties_kafka_wait_time;
@@ -489,15 +498,20 @@ namespace gpudb
     extern const std::string alter_system_properties_persist;
     extern const std::string alter_system_properties_postgres_proxy_idle_connection_timeout;
     extern const std::string alter_system_properties_postgres_proxy_keep_alive;
+    extern const std::string alter_system_properties_postgres_proxy_max_queued_connections;
     extern const std::string alter_system_properties_remote_io_threads;
     extern const std::string alter_system_properties_request_timeout;
     extern const std::string alter_system_properties_shadow_agg_size;
+    extern const std::string alter_system_properties_shadow_cube_probation_percent;
+    extern const std::string alter_system_properties_shadow_cube_size;
     extern const std::string alter_system_properties_shadow_filter_size;
     extern const std::string alter_system_properties_snappy;
+    extern const std::string alter_system_properties_sql_session_idle_timeout;
     extern const std::string alter_system_properties_subtask_concurrency_limit;
     extern const std::string alter_system_properties_system_metadata_retention_period;
     extern const std::string alter_system_properties_tcs_per_tom;
     extern const std::string alter_system_properties_telm_force_metrics_duration;
+    extern const std::string alter_system_properties_telm_max_meters_per_query;
     extern const std::string alter_system_properties_telm_persist_query_metrics;
     extern const std::string alter_system_properties_tps_per_tom;
     extern const std::string alter_system_properties_true;
@@ -613,15 +627,19 @@ namespace gpudb
     extern const std::string alter_wal_true;
 
     // Keywords for /append/records request
+    extern const std::string append_records_abort;
     extern const std::string append_records_enable_inplace_updates;
+    extern const std::string append_records_error_handling;
     extern const std::string append_records_expression;
     extern const std::string append_records_false;
     extern const std::string append_records_ignore_existing_pk;
     extern const std::string append_records_limit;
     extern const std::string append_records_offset;
     extern const std::string append_records_order_by;
+    extern const std::string append_records_permissive;
     extern const std::string append_records_pk_conflict_predicate_higher;
     extern const std::string append_records_pk_conflict_predicate_lower;
+    extern const std::string append_records_skip;
     extern const std::string append_records_true;
     extern const std::string append_records_truncate_strings;
     extern const std::string append_records_update_on_existing_pk;
@@ -983,6 +1001,8 @@ namespace gpudb
     extern const std::string create_table_external_accuracy;
     extern const std::string create_table_external_auto;
     extern const std::string create_table_external_avro;
+    extern const std::string create_table_external_avro_schema;
+    extern const std::string create_table_external_avro_schema_no_inference;
     extern const std::string create_table_external_bad_record_table_limit;
     extern const std::string create_table_external_bad_record_table_limit_per_input;
     extern const std::string create_table_external_bad_record_table_name;
@@ -1052,6 +1072,8 @@ namespace gpudb
     extern const std::string create_table_external_partition_keys;
     extern const std::string create_table_external_partition_type;
     extern const std::string create_table_external_permissive;
+    extern const std::string create_table_external_pk_conflict_predicate_higher;
+    extern const std::string create_table_external_pk_conflict_predicate_lower;
     extern const std::string create_table_external_poll_interval;
     extern const std::string create_table_external_primary_keys;
     extern const std::string create_table_external_refresh_method;
@@ -1094,6 +1116,7 @@ namespace gpudb
     extern const std::string create_table_external_type_inference_mode;
     extern const std::string create_table_external_type_inference_only;
     extern const std::string create_table_external_update_on_existing_pk;
+    extern const std::string create_table_external_zstd;
 
     // Keywords for /create/tablemonitor request
     extern const std::string create_table_monitor_datasink_name;
@@ -1310,10 +1333,8 @@ namespace gpudb
     extern const std::string execute_proc_true;
     extern const std::string execute_proc_use_cached_input;
 
-    // Keywords for /execute/proc response
-    extern const std::string execute_proc_deferred_tables;
-
     // Keywords for /execute/sql request
+    extern const std::string execute_sql_arrow;
     extern const std::string execute_sql_binary;
     extern const std::string execute_sql_cost_based_optimization;
     extern const std::string execute_sql_current_schema;
@@ -1596,6 +1617,7 @@ namespace gpudb
     extern const std::string get_records_true;
 
     // Keywords for /get/records/bycolumn request
+    extern const std::string get_records_by_column_arrow;
     extern const std::string get_records_by_column_ascending;
     extern const std::string get_records_by_column_binary;
     extern const std::string get_records_by_column_convert_wkts_to_wkbs;
@@ -1801,6 +1823,8 @@ namespace gpudb
     extern const std::string insert_records_from_files_accuracy;
     extern const std::string insert_records_from_files_auto;
     extern const std::string insert_records_from_files_avro;
+    extern const std::string insert_records_from_files_avro_schema;
+    extern const std::string insert_records_from_files_avro_schema_no_inference;
     extern const std::string insert_records_from_files_bad_record_table_limit;
     extern const std::string insert_records_from_files_bad_record_table_limit_per_input;
     extern const std::string insert_records_from_files_bad_record_table_name;
@@ -1814,6 +1838,7 @@ namespace gpudb
     extern const std::string insert_records_from_files_columns_to_skip;
     extern const std::string insert_records_from_files_compression_codec;
     extern const std::string insert_records_from_files_compression_type;
+    extern const std::string insert_records_from_files_create_table_if_not_exists;
     extern const std::string insert_records_from_files_datasource_name;
     extern const std::string insert_records_from_files_default_column_formats;
     extern const std::string insert_records_from_files_delimited_text;
@@ -1861,6 +1886,8 @@ namespace gpudb
     extern const std::string insert_records_from_files_partition_keys;
     extern const std::string insert_records_from_files_partition_type;
     extern const std::string insert_records_from_files_permissive;
+    extern const std::string insert_records_from_files_pk_conflict_predicate_higher;
+    extern const std::string insert_records_from_files_pk_conflict_predicate_lower;
     extern const std::string insert_records_from_files_poll_interval;
     extern const std::string insert_records_from_files_primary_keys;
     extern const std::string insert_records_from_files_schema_registry_connection_retries;
@@ -1898,6 +1925,7 @@ namespace gpudb
     extern const std::string insert_records_from_files_type_inference_mode;
     extern const std::string insert_records_from_files_type_inference_only;
     extern const std::string insert_records_from_files_update_on_existing_pk;
+    extern const std::string insert_records_from_files_zstd;
 
     // Keywords for /insert/records/frompayload request
     extern const std::string insert_records_from_payload_HASH;
@@ -1909,6 +1937,8 @@ namespace gpudb
     extern const std::string insert_records_from_payload_accuracy;
     extern const std::string insert_records_from_payload_auto;
     extern const std::string insert_records_from_payload_avro;
+    extern const std::string insert_records_from_payload_avro_schema;
+    extern const std::string insert_records_from_payload_avro_schema_no_inference;
     extern const std::string insert_records_from_payload_bad_record_table_limit;
     extern const std::string insert_records_from_payload_bad_record_table_limit_per_input;
     extern const std::string insert_records_from_payload_bad_record_table_name;
@@ -1922,6 +1952,7 @@ namespace gpudb
     extern const std::string insert_records_from_payload_columns_to_skip;
     extern const std::string insert_records_from_payload_compression_codec;
     extern const std::string insert_records_from_payload_compression_type;
+    extern const std::string insert_records_from_payload_create_table_if_not_exists;
     extern const std::string insert_records_from_payload_default_column_formats;
     extern const std::string insert_records_from_payload_delimited_text;
     extern const std::string insert_records_from_payload_distributed_local;
@@ -1960,6 +1991,8 @@ namespace gpudb
     extern const std::string insert_records_from_payload_partition_keys;
     extern const std::string insert_records_from_payload_partition_type;
     extern const std::string insert_records_from_payload_permissive;
+    extern const std::string insert_records_from_payload_pk_conflict_predicate_higher;
+    extern const std::string insert_records_from_payload_pk_conflict_predicate_lower;
     extern const std::string insert_records_from_payload_poll_interval;
     extern const std::string insert_records_from_payload_primary_keys;
     extern const std::string insert_records_from_payload_schema_registry_connection_retries;
@@ -1996,6 +2029,7 @@ namespace gpudb
     extern const std::string insert_records_from_payload_type_inference_mode;
     extern const std::string insert_records_from_payload_type_inference_only;
     extern const std::string insert_records_from_payload_update_on_existing_pk;
+    extern const std::string insert_records_from_payload_zstd;
 
     // Keywords for /insert/records/fromquery request
     extern const std::string insert_records_from_query_HASH;
@@ -2032,6 +2066,8 @@ namespace gpudb
     extern const std::string insert_records_from_query_partition_keys;
     extern const std::string insert_records_from_query_partition_type;
     extern const std::string insert_records_from_query_permissive;
+    extern const std::string insert_records_from_query_pk_conflict_predicate_higher;
+    extern const std::string insert_records_from_query_pk_conflict_predicate_lower;
     extern const std::string insert_records_from_query_primary_keys;
     extern const std::string insert_records_from_query_remote_query;
     extern const std::string insert_records_from_query_remote_query_filter_column;
@@ -2204,8 +2240,11 @@ namespace gpudb
     extern const std::string restore_backup_all;
     extern const std::string restore_backup_backup_id;
     extern const std::string restore_backup_cancel;
+    extern const std::string restore_backup_cascade_foreign_keys;
     extern const std::string restore_backup_catalog;
     extern const std::string restore_backup_checksum;
+    extern const std::string restore_backup_clean;
+    extern const std::string restore_backup_clean_all;
     extern const std::string restore_backup_context;
     extern const std::string restore_backup_create_schema_if_not_exist;
     extern const std::string restore_backup_credential;
@@ -2236,6 +2275,10 @@ namespace gpudb
     extern const std::string restore_backup_true;
     extern const std::string restore_backup_user;
     extern const std::string restore_backup_user_defined_function;
+
+    // Keywords for /restore/backup response
+    extern const std::string restore_backup_clean_dropped_objects;
+    extern const std::string restore_backup_clean_kept_objects;
 
     // Keywords for /revoke/permission request
     extern const std::string revoke_permission_admin;
@@ -2350,10 +2393,12 @@ namespace gpudb
     // Keywords for /show/functions response
     extern const std::string show_functions_aggregate;
     extern const std::string show_functions_cast;
+    extern const std::string show_functions_never_null;
     extern const std::string show_functions_nondeterministic;
     extern const std::string show_functions_scalar;
     extern const std::string show_functions_sql;
     extern const std::string show_functions_udf;
+    extern const std::string show_functions_varies_per_row;
 
     // Keywords for /show/graph request
     extern const std::string show_graph_export_graph_schema;
@@ -2604,15 +2649,20 @@ namespace gpudb
     extern const std::string solve_graph_uniform_weights;
 
     // Keywords for /update/records request
+    extern const std::string update_records_abort;
     extern const std::string update_records_binary;
     extern const std::string update_records_bypass_safety_checks;
     extern const std::string update_records_enable_inplace_updates;
-    extern const std::string update_records_enable_worker_oop_update;
+    extern const std::string update_records_error_handling;
     extern const std::string update_records_false;
     extern const std::string update_records_global_expression;
     extern const std::string update_records_ignore_existing_pk;
     extern const std::string update_records_json;
+    extern const std::string update_records_permissive;
+    extern const std::string update_records_pk_conflict_predicate_higher;
+    extern const std::string update_records_pk_conflict_predicate_lower;
     extern const std::string update_records_record_id;
+    extern const std::string update_records_skip;
     extern const std::string update_records_true;
     extern const std::string update_records_truncate_strings;
     extern const std::string update_records_update_on_existing_pk;

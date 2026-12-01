@@ -13,7 +13,9 @@ namespace gpudb
      * GPUdb::revokePermissionCredential(const RevokePermissionCredentialRequest&) const
      * "GPUdb::revokePermissionCredential".
      *
-     * Revokes a <a
+     * [DEPRECATED--please use @ref
+     * GPUdb::revokePermission(const RevokePermissionRequest&) const
+     * "GPUdb::revokePermission" instead]  Revokes a <a
      * href="../../../security/sec_concepts/#security-concepts-permissions-credential"
      * target="_top">credential-level permission</a> from a user or role.
      */

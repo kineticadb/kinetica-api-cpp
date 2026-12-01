@@ -174,7 +174,15 @@ namespace gpudb
          *                                           has required S3
          *                                           permissions that can be
          *                                           assumed for the given S3
-         *                                           IAM user.
+         *                                           IAM user. Assuming the
+         *                                           role requires access keys,
+         *                                           from the @a credential or
+         *                                           the @a user_name and @a
+         *                                           password, or @a
+         *                                           use_managed_credentials
+         *                                           set to true; with neither,
+         *                                           connecting to the bucket
+         *                                           fails.
          *                                       <li>@ref
          *                                           gpudb::alter_datasource_s3_encryption_customer_algorithm
          *                                           "alter_datasource_s3_encryption_customer_algorithm":
@@ -517,7 +525,10 @@ namespace gpudb
          *     <li>@ref gpudb::alter_datasource_s3_aws_role_arn
          *         "alter_datasource_s3_aws_role_arn": Amazon IAM Role ARN
          *         which has required S3 permissions that can be assumed for
-         *         the given S3 IAM user.
+         *         the given S3 IAM user. Assuming the role requires access
+         *         keys, from the @a credential or the @a user_name and @a
+         *         password, or @a use_managed_credentials set to true; with
+         *         neither, connecting to the bucket fails.
          *     <li>@ref
          *         gpudb::alter_datasource_s3_encryption_customer_algorithm
          *         "alter_datasource_s3_encryption_customer_algorithm":

@@ -63,6 +63,38 @@ namespace gpudb
          *                                      "admin_repair_table_alter_table":
          *                                      Reset columns modification
          *                                      after incomplete alter column.
+         *                                  <li>@ref
+         *                                      gpudb::admin_repair_table_resync_replicas
+         *                                      "admin_repair_table_resync_replicas":
+         *                                      Repairs replicated tables whose
+         *                                      record counts differ across the
+         *                                      worker ranks and toms: the copy
+         *                                      with the most records is kept,
+         *                                      and every other copy is
+         *                                      replaced with it. That copy may
+         *                                      include records from a load
+         *                                      that did not complete, or
+         *                                      records that a delete did not
+         *                                      remove. A table whose copies
+         *                                      all have the same number of
+         *                                      records is not repaired, even
+         *                                      if their contents differ. Views
+         *                                      cannot be named in @a
+         *                                      tableNames_; a named table that
+         *                                      is not replicated is reported
+         *                                      in @ref
+         *                                      gpudb::AdminRepairTableResponse::repairStatus
+         *                                      "repairStatus". An asterisk
+         *                                      selects every replicated table.
+         *                                      The repair runs only while no
+         *                                      other requests are running. The
+         *                                      repaired tables are listed in
+         *                                      the @ref
+         *                                      gpudb::admin_repair_table_repaired_replicated_tables
+         *                                      "repaired_replicated_tables"
+         *                                      entry of the response @ref
+         *                                      gpudb::AdminRepairTableResponse::info
+         *                                      "info" map.
          *                              </ul>
          *                          <li>@ref
          *                              gpudb::admin_repair_table_verify_all
@@ -125,6 +157,27 @@ namespace gpudb
          *             <li>@ref gpudb::admin_repair_table_alter_table
          *                 "admin_repair_table_alter_table": Reset columns
          *                 modification after incomplete alter column.
+         *             <li>@ref gpudb::admin_repair_table_resync_replicas
+         *                 "admin_repair_table_resync_replicas": Repairs
+         *                 replicated tables whose record counts differ across
+         *                 the worker ranks and toms: the copy with the most
+         *                 records is kept, and every other copy is replaced
+         *                 with it. That copy may include records from a load
+         *                 that did not complete, or records that a delete did
+         *                 not remove. A table whose copies all have the same
+         *                 number of records is not repaired, even if their
+         *                 contents differ. Views cannot be named in @ref
+         *                 tableNames; a named table that is not replicated is
+         *                 reported in @ref
+         *                 gpudb::AdminRepairTableResponse::repairStatus
+         *                 "repairStatus". An asterisk selects every replicated
+         *                 table. The repair runs only while no other requests
+         *                 are running. The repaired tables are listed in the
+         *                 @ref
+         *                 gpudb::admin_repair_table_repaired_replicated_tables
+         *                 "repaired_replicated_tables" entry of the response
+         *                 @ref gpudb::AdminRepairTableResponse::info "info"
+         *                 map.
          *         </ul>
          *     <li>@ref gpudb::admin_repair_table_verify_all
          *         "admin_repair_table_verify_all": If @ref
@@ -228,6 +281,15 @@ namespace gpudb
 
         /**
          * Additional information.
+         * <ul>
+         *     <li>@ref gpudb::admin_repair_table_repaired_replicated_tables
+         *         "admin_repair_table_repaired_replicated_tables": If @ref
+         *         gpudb::admin_repair_table_repair_policy "repair_policy" is
+         *         @ref gpudb::admin_repair_table_resync_replicas
+         *         "resync_replicas", comma-separated list of the replicated
+         *         tables that were repaired.
+         * </ul>
+         * The default value is an empty map.
          */
         std::map<std::string, std::string> info;
     };

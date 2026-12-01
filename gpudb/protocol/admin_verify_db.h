@@ -98,10 +98,8 @@ namespace gpudb
          *                              gpudb::admin_verify_db_concurrent_safe
          *                              "admin_verify_db_concurrent_safe": When
          *                              @ref gpudb::admin_verify_db_true
-         *                              "true", allows this endpoint to be run
-         *                              safely with other concurrent database
-         *                              operations. Other operations may be
-         *                              slower while this is running.
+         *                              "true", halts other jobs while the
+         *                              verify operation runs.
          *                              Supported values:
          *                              <ul>
          *                                  <li>@ref
@@ -182,7 +180,7 @@ namespace gpudb
          *                              "admin_verify_db_table_includes":
          *                              Comma-separated list of table names to
          *                              include when verifying table
-         *                              consistency on wokers. Cannot be used
+         *                              consistency on workers. Cannot be used
          *                              simultaneously with @ref
          *                              gpudb::admin_verify_db_table_excludes
          *                              "table_excludes".
@@ -191,7 +189,7 @@ namespace gpudb
          *                              "admin_verify_db_table_excludes":
          *                              Comma-separated list of table names to
          *                              exclude when verifying table
-         *                              consistency on wokers. Cannot be used
+         *                              consistency on workers. Cannot be used
          *                              simultaneously with @ref
          *                              gpudb::admin_verify_db_table_includes
          *                              "table_includes".
@@ -251,9 +249,8 @@ namespace gpudb
          *         "admin_verify_db_false".
          *     <li>@ref gpudb::admin_verify_db_concurrent_safe
          *         "admin_verify_db_concurrent_safe": When @ref
-         *         gpudb::admin_verify_db_true "true", allows this endpoint to
-         *         be run safely with other concurrent database operations.
-         *         Other operations may be slower while this is running.
+         *         gpudb::admin_verify_db_true "true", halts other jobs while
+         *         the verify operation runs.
          *         Supported values:
          *         <ul>
          *             <li>@ref gpudb::admin_verify_db_true
@@ -310,12 +307,12 @@ namespace gpudb
          *     <li>@ref gpudb::admin_verify_db_table_includes
          *         "admin_verify_db_table_includes": Comma-separated list of
          *         table names to include when verifying table consistency on
-         *         wokers. Cannot be used simultaneously with @ref
+         *         workers. Cannot be used simultaneously with @ref
          *         gpudb::admin_verify_db_table_excludes "table_excludes".
          *     <li>@ref gpudb::admin_verify_db_table_excludes
          *         "admin_verify_db_table_excludes": Comma-separated list of
          *         table names to exclude when verifying table consistency on
-         *         wokers. Cannot be used simultaneously with @ref
+         *         workers. Cannot be used simultaneously with @ref
          *         gpudb::admin_verify_db_table_includes "table_includes".
          * </ul>
          * The default value is an empty map.
@@ -405,7 +402,7 @@ namespace gpudb
         int64_t orphanedTablesTotalSize;
 
         /**
-         * Additional information.
+         * Additional information. The default value is an empty map.
          */
         std::map<std::string, std::string> info;
     };

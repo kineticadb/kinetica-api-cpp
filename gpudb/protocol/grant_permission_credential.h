@@ -13,7 +13,9 @@ namespace gpudb
      * GPUdb::grantPermissionCredential(const GrantPermissionCredentialRequest&) const
      * "GPUdb::grantPermissionCredential".
      *
-     * Grants a <a
+     * [DEPRECATED--please use @ref
+     * GPUdb::grantPermission(const GrantPermissionRequest&) const
+     * "GPUdb::grantPermission" instead]  Grants a <a
      * href="../../../security/sec_concepts/#security-concepts-permissions-credential"
      * target="_top">credential-level permission</a> to a user or role.
      */

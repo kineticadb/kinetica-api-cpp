@@ -632,6 +632,13 @@ namespace gpudb
          *                               "aggregate_group_by_json": Indicates
          *                               that the returned records should be
          *                               JSON-encoded.
+         *                           <li>@ref gpudb::aggregate_group_by_arrow
+         *                               "aggregate_group_by_arrow": Indicates
+         *                               that the returned records should be
+         *                               encoded as an Arrow IPC stream,
+         *                               returned in @ref
+         *                               gpudb::RawAggregateGroupByResponse::binaryEncodedResponse
+         *                               "binaryEncodedResponse".
          *                       </ul>
          *                       The default value is @ref
          *                       gpudb::aggregate_group_by_binary
@@ -1146,6 +1153,12 @@ namespace gpudb
          *     <li>@ref gpudb::aggregate_group_by_json
          *         "aggregate_group_by_json": Indicates that the returned
          *         records should be JSON-encoded.
+         *     <li>@ref gpudb::aggregate_group_by_arrow
+         *         "aggregate_group_by_arrow": Indicates that the returned
+         *         records should be encoded as an Arrow IPC stream, returned
+         *         in @ref
+         *         gpudb::RawAggregateGroupByResponse::binaryEncodedResponse
+         *         "binaryEncodedResponse".
          * </ul>
          * The default value is @ref gpudb::aggregate_group_by_binary
          * "aggregate_group_by_binary".
@@ -1590,6 +1603,13 @@ namespace gpudb
         /**
          * Additional information.
          * <ul>
+         *     <li>@ref gpudb::aggregate_group_by_count
+         *         "aggregate_group_by_count": Number of records written to the
+         *         result table.  Present only when @ref
+         *         gpudb::aggregate_group_by_result_table "result_table" was
+         *         given.  Unlike @ref totalNumberOfRecords, this is the
+         *         post-limit/offset count, i.e. the number of records the
+         *         result table actually holds.
          *     <li>@ref gpudb::aggregate_group_by_qualified_result_table_name
          *         "aggregate_group_by_qualified_result_table_name": The fully
          *         qualified name of the table (i.e. including the schema) used
@@ -1715,6 +1735,13 @@ namespace gpudb
         /**
          * Additional information.
          * <ul>
+         *     <li>@ref gpudb::aggregate_group_by_count
+         *         "aggregate_group_by_count": Number of records written to the
+         *         result table.  Present only when @ref
+         *         gpudb::aggregate_group_by_result_table "result_table" was
+         *         given.  Unlike @ref totalNumberOfRecords, this is the
+         *         post-limit/offset count, i.e. the number of records the
+         *         result table actually holds.
          *     <li>@ref gpudb::aggregate_group_by_qualified_result_table_name
          *         "aggregate_group_by_qualified_result_table_name": The fully
          *         qualified name of the table (i.e. including the schema) used

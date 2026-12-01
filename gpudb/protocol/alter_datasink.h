@@ -138,7 +138,14 @@ namespace gpudb
          *                                         Amazon IAM Role ARN which
          *                                         has required S3 permissions
          *                                         that can be assumed for the
-         *                                         given S3 IAM user.
+         *                                         given S3 IAM user. Assuming
+         *                                         the role requires access
+         *                                         keys, from the @a
+         *                                         credential, or @a
+         *                                         use_managed_credentials set
+         *                                         to true; with neither,
+         *                                         connecting to the bucket
+         *                                         fails.
          *                                     <li>@ref
          *                                         gpudb::alter_datasink_s3_encryption_customer_algorithm
          *                                         "alter_datasink_s3_encryption_customer_algorithm":
@@ -490,7 +497,9 @@ namespace gpudb
          *     <li>@ref gpudb::alter_datasink_s3_aws_role_arn
          *         "alter_datasink_s3_aws_role_arn": Amazon IAM Role ARN which
          *         has required S3 permissions that can be assumed for the
-         *         given S3 IAM user.
+         *         given S3 IAM user. Assuming the role requires access keys,
+         *         from the @a credential, or @a use_managed_credentials set to
+         *         true; with neither, connecting to the bucket fails.
          *     <li>@ref gpudb::alter_datasink_s3_encryption_customer_algorithm
          *         "alter_datasink_s3_encryption_customer_algorithm": Customer
          *         encryption algorithm used encrypting data.

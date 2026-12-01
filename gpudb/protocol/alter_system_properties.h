@@ -138,6 +138,39 @@ namespace gpudb
          *                                         '0'. The maximum allowed
          *                                         value is '1000000'.
          *                                     <li>@ref
+         *                                         gpudb::alter_system_properties_sql_session_idle_timeout
+         *                                         "alter_system_properties_sql_session_idle_timeout":
+         *                                         Number of minutes after its
+         *                                         last request that a client
+         *                                         session is automatically
+         *                                         dropped, along with its
+         *                                         session temp tables (tables
+         *                                         named #name in SQL).  Use 0
+         *                                         to keep sessions until they
+         *                                         are explicitly dropped with
+         *                                         @ref
+         *                                         GPUdb::dropSession(const DropSessionRequest&) const
+         *                                         "GPUdb::dropSession". The
+         *                                         default value is '60'. The
+         *                                         minimum allowed value is
+         *                                         '0'.
+         *                                     <li>@ref
+         *                                         gpudb::alter_system_properties_allow_alternate_date_formats
+         *                                         "alter_system_properties_allow_alternate_date_formats":
+         *                                         Accept additional date
+         *                                         formats when ingesting and
+         *                                         casting strings to dates,
+         *                                         datetimes, and timestamps:
+         *                                         'YYYYMMDD', 'YYYY/MM/DD',
+         *                                         and month-name forms like
+         *                                         'Aug 20 2026' or '20 August
+         *                                         2026', each optionally
+         *                                         followed by a time of day.
+         *                                         Explicit formats given to
+         *                                         TO_DATE(), etc. are
+         *                                         unaffected. The default
+         *                                         value is 'false'.
+         *                                     <li>@ref
          *                                         gpudb::alter_system_properties_enable_audit
          *                                         "alter_system_properties_enable_audit":
          *                                         Enable or disable auditing.
@@ -164,21 +197,54 @@ namespace gpudb
          *                                     <li>@ref
          *                                         gpudb::alter_system_properties_shadow_agg_size
          *                                         "alter_system_properties_shadow_agg_size":
+         *                                         [DEPRECATED--use @ref
+         *                                         gpudb::alter_system_properties_shadow_cube_size
+         *                                         "shadow_cube_size" instead]
          *                                         Size of the shadow aggregate
          *                                         chunk cache in bytes. The
-         *                                         default value is '10000000'.
-         *                                         The minimum allowed value is
+         *                                         minimum allowed value is
          *                                         '0'. The maximum allowed
-         *                                         value is '2147483647'.
+         *                                         value is '16000000000'.
          *                                     <li>@ref
          *                                         gpudb::alter_system_properties_shadow_filter_size
          *                                         "alter_system_properties_shadow_filter_size":
+         *                                         [DEPRECATED--use @ref
+         *                                         gpudb::alter_system_properties_shadow_cube_size
+         *                                         "shadow_cube_size" instead]
          *                                         Size of the shadow filter
          *                                         chunk cache in bytes. The
-         *                                         default value is '10000000'.
-         *                                         The minimum allowed value is
+         *                                         minimum allowed value is
          *                                         '0'. The maximum allowed
-         *                                         value is '2147483647'.
+         *                                         value is '16000000000'.
+         *                                     <li>@ref
+         *                                         gpudb::alter_system_properties_shadow_cube_size
+         *                                         "alter_system_properties_shadow_cube_size":
+         *                                         Size of the shadow cube
+         *                                         chunk cache in bytes, shared
+         *                                         by aggregate and filter
+         *                                         responses. Replaces the
+         *                                         deprecated @ref
+         *                                         gpudb::alter_system_properties_shadow_agg_size
+         *                                         "shadow_agg_size" / @ref
+         *                                         gpudb::alter_system_properties_shadow_filter_size
+         *                                         "shadow_filter_size"
+         *                                         options. The default value
+         *                                         is '1000000000'. The minimum
+         *                                         allowed value is '0'. The
+         *                                         maximum allowed value is
+         *                                         '32000000000'.
+         *                                     <li>@ref
+         *                                         gpudb::alter_system_properties_shadow_cube_probation_percent
+         *                                         "alter_system_properties_shadow_cube_probation_percent":
+         *                                         Shadow cube probation
+         *                                         segment memory ceiling, as a
+         *                                         percent of the protected
+         *                                         byte budget; the probation
+         *                                         entry cap is derived from
+         *                                         it. The default value is
+         *                                         '5'. The minimum allowed
+         *                                         value is '1'. The maximum
+         *                                         allowed value is '10'.
          *                                     <li>@ref
          *                                         gpudb::alter_system_properties_enable_overlapped_equi_join
          *                                         "alter_system_properties_enable_overlapped_equi_join":
@@ -222,34 +288,34 @@ namespace gpudb
          *                                         '1'. The maximum allowed
          *                                         value is '120'.
          *                                     <li>@ref
-         *                                         gpudb::alter_system_properties_iceberg_table_metadata_cache_enabled
-         *                                         "alter_system_properties_iceberg_table_metadata_cache_enabled":
-         *                                         Enable caching of Iceberg
+         *                                         gpudb::alter_system_properties_datalake_table_metadata_cache_enabled
+         *                                         "alter_system_properties_datalake_table_metadata_cache_enabled":
+         *                                         Enable caching of datalake
          *                                         table metadata.
          *                                     <li>@ref
-         *                                         gpudb::alter_system_properties_iceberg_table_metadata_cache_size
-         *                                         "alter_system_properties_iceberg_table_metadata_cache_size":
-         *                                         Maximum number of Iceberg
+         *                                         gpudb::alter_system_properties_datalake_table_metadata_cache_size
+         *                                         "alter_system_properties_datalake_table_metadata_cache_size":
+         *                                         Maximum number of datalake
          *                                         table metadata entries to
          *                                         cache.
          *                                     <li>@ref
-         *                                         gpudb::alter_system_properties_iceberg_table_metadata_cache_ttl
-         *                                         "alter_system_properties_iceberg_table_metadata_cache_ttl":
+         *                                         gpudb::alter_system_properties_datalake_table_metadata_cache_ttl
+         *                                         "alter_system_properties_datalake_table_metadata_cache_ttl":
          *                                         Time-to-live (seconds) for
-         *                                         cached Iceberg table
+         *                                         cached datalake table
          *                                         metadata entries.
          *                                     <li>@ref
-         *                                         gpudb::alter_system_properties_iceberg_table_metadata_cache_snapshot_check
-         *                                         "alter_system_properties_iceberg_table_metadata_cache_snapshot_check":
+         *                                         gpudb::alter_system_properties_datalake_table_metadata_cache_snapshot_check
+         *                                         "alter_system_properties_datalake_table_metadata_cache_snapshot_check":
          *                                         When enabled, check the
-         *                                         current Iceberg snapshot on
+         *                                         current datalake snapshot on
          *                                         cache hits and invalidate
          *                                         entries that have changed.
          *                                     <li>@ref
-         *                                         gpudb::alter_system_properties_iceberg_catalog_connection_cache_size
-         *                                         "alter_system_properties_iceberg_catalog_connection_cache_size":
+         *                                         gpudb::alter_system_properties_datalake_catalog_connection_cache_size
+         *                                         "alter_system_properties_datalake_catalog_connection_cache_size":
          *                                         Maximum number of cached
-         *                                         Iceberg REST catalog
+         *                                         datalake REST catalog
          *                                         connections.
          *                                     <li>@ref
          *                                         gpudb::alter_system_properties_iceberg_manifest_cache_enabled
@@ -291,17 +357,19 @@ namespace gpudb
          *                                     <li>@ref
          *                                         gpudb::alter_system_properties_max_concurrent_kernels
          *                                         "alter_system_properties_max_concurrent_kernels":
-         *                                         Sets the
-         *                                         max_concurrent_kernels value
-         *                                         of the conf. The minimum
-         *                                         allowed value is '0'. The
-         *                                         maximum allowed value is
-         *                                         '256'.
+         *                                         Sets the <a
+         *                                         href="../../../config/#config-main-general"
+         *                                         target="_top">max_concurrent_kernels</a>
+         *                                         value of the conf. The
+         *                                         minimum allowed value is
+         *                                         '0'. The maximum allowed
+         *                                         value is '256'.
          *                                     <li>@ref
          *                                         gpudb::alter_system_properties_system_metadata_retention_period
          *                                         "alter_system_properties_system_metadata_retention_period":
-         *                                         Sets the
-         *                                         system_metadata.retention_period
+         *                                         Sets the <a
+         *                                         href="../../../config/#config-main-external-files"
+         *                                         target="_top">system_metadata.retention_period</a>
          *                                         value of the conf. The
          *                                         minimum allowed value is
          *                                         '1'.
@@ -403,6 +471,19 @@ namespace gpudb
          *                                         query exceeding this
          *                                         duration in seconds.
          *                                     <li>@ref
+         *                                         gpudb::alter_system_properties_telm_max_meters_per_query
+         *                                         "alter_system_properties_telm_max_meters_per_query":
+         *                                         Maximum number of telemetry
+         *                                         meters a single query may
+         *                                         hold per rank; once reached,
+         *                                         the query's further workers
+         *                                         run unmetered, so its
+         *                                         metrics are incomplete. Use
+         *                                         0 for no limit. The default
+         *                                         value is '100000'. The
+         *                                         minimum allowed value is
+         *                                         '0'.
+         *                                     <li>@ref
          *                                         gpudb::alter_system_properties_postgres_proxy_idle_connection_timeout
          *                                         "alter_system_properties_postgres_proxy_idle_connection_timeout":
          *                                         Idle connection timeout in
@@ -410,9 +491,22 @@ namespace gpudb
          *                                     <li>@ref
          *                                         gpudb::alter_system_properties_postgres_proxy_keep_alive
          *                                         "alter_system_properties_postgres_proxy_keep_alive":
-         *                                         Enable postgres proxy keep
+         *                                         Enable PostgreSQL proxy keep
          *                                         alive. The default value is
          *                                         'false'.
+         *                                     <li>@ref
+         *                                         gpudb::alter_system_properties_postgres_proxy_max_queued_connections
+         *                                         "alter_system_properties_postgres_proxy_max_queued_connections":
+         *                                         Maximum number of PostgreSQL
+         *                                         proxy connections queued
+         *                                         while waiting for a server
+         *                                         thread; connections arriving
+         *                                         while the queue is full are
+         *                                         refused.  Takes effect
+         *                                         immediately for new
+         *                                         connections. The default
+         *                                         value is '64'. The minimum
+         *                                         allowed value is '1'.
          *                                     <li>@ref
          *                                         gpudb::alter_system_properties_kifs_directory_data_limit
          *                                         "alter_system_properties_kifs_directory_data_limit":
@@ -569,6 +663,24 @@ namespace gpudb
          *         retrieval call. The default value is '20000'. The minimum
          *         allowed value is '0'. The maximum allowed value is
          *         '1000000'.
+         *     <li>@ref gpudb::alter_system_properties_sql_session_idle_timeout
+         *         "alter_system_properties_sql_session_idle_timeout": Number
+         *         of minutes after its last request that a client session is
+         *         automatically dropped, along with its session temp tables
+         *         (tables named #name in SQL).  Use 0 to keep sessions until
+         *         they are explicitly dropped with @ref
+         *         GPUdb::dropSession(const DropSessionRequest&) const
+         *         "GPUdb::dropSession". The default value is '60'. The minimum
+         *         allowed value is '0'.
+         *     <li>@ref
+         *         gpudb::alter_system_properties_allow_alternate_date_formats
+         *         "alter_system_properties_allow_alternate_date_formats":
+         *         Accept additional date formats when ingesting and casting
+         *         strings to dates, datetimes, and timestamps: 'YYYYMMDD',
+         *         'YYYY/MM/DD', and month-name forms like 'Aug 20 2026' or '20
+         *         August 2026', each optionally followed by a time of day.
+         *         Explicit formats given to TO_DATE(), etc. are unaffected.
+         *         The default value is 'false'.
          *     <li>@ref gpudb::alter_system_properties_enable_audit
          *         "alter_system_properties_enable_audit": Enable or disable
          *         auditing.
@@ -585,15 +697,35 @@ namespace gpudb
          *         "alter_system_properties_audit_response": Enable or disable
          *         auditing of response information.
          *     <li>@ref gpudb::alter_system_properties_shadow_agg_size
-         *         "alter_system_properties_shadow_agg_size": Size of the
-         *         shadow aggregate chunk cache in bytes. The default value is
-         *         '10000000'. The minimum allowed value is '0'. The maximum
-         *         allowed value is '2147483647'.
+         *         "alter_system_properties_shadow_agg_size": [DEPRECATED--use
+         *         @ref gpudb::alter_system_properties_shadow_cube_size
+         *         "shadow_cube_size" instead] Size of the shadow aggregate
+         *         chunk cache in bytes. The minimum allowed value is '0'. The
+         *         maximum allowed value is '16000000000'.
          *     <li>@ref gpudb::alter_system_properties_shadow_filter_size
-         *         "alter_system_properties_shadow_filter_size": Size of the
-         *         shadow filter chunk cache in bytes. The default value is
-         *         '10000000'. The minimum allowed value is '0'. The maximum
-         *         allowed value is '2147483647'.
+         *         "alter_system_properties_shadow_filter_size":
+         *         [DEPRECATED--use @ref
+         *         gpudb::alter_system_properties_shadow_cube_size
+         *         "shadow_cube_size" instead] Size of the shadow filter chunk
+         *         cache in bytes. The minimum allowed value is '0'. The
+         *         maximum allowed value is '16000000000'.
+         *     <li>@ref gpudb::alter_system_properties_shadow_cube_size
+         *         "alter_system_properties_shadow_cube_size": Size of the
+         *         shadow cube chunk cache in bytes, shared by aggregate and
+         *         filter responses. Replaces the deprecated @ref
+         *         gpudb::alter_system_properties_shadow_agg_size
+         *         "shadow_agg_size" / @ref
+         *         gpudb::alter_system_properties_shadow_filter_size
+         *         "shadow_filter_size" options. The default value is
+         *         '1000000000'. The minimum allowed value is '0'. The maximum
+         *         allowed value is '32000000000'.
+         *     <li>@ref
+         *         gpudb::alter_system_properties_shadow_cube_probation_percent
+         *         "alter_system_properties_shadow_cube_probation_percent":
+         *         Shadow cube probation segment memory ceiling, as a percent
+         *         of the protected byte budget; the probation entry cap is
+         *         derived from it. The default value is '5'. The minimum
+         *         allowed value is '1'. The maximum allowed value is '10'.
          *     <li>@ref
          *         gpudb::alter_system_properties_enable_overlapped_equi_join
          *         "alter_system_properties_enable_overlapped_equi_join":
@@ -620,27 +752,27 @@ namespace gpudb
          *         ingestion. The default value is '30'. The minimum allowed
          *         value is '1'. The maximum allowed value is '120'.
          *     <li>@ref
-         *         gpudb::alter_system_properties_iceberg_table_metadata_cache_enabled
-         *         "alter_system_properties_iceberg_table_metadata_cache_enabled":
-         *         Enable caching of Iceberg table metadata.
+         *         gpudb::alter_system_properties_datalake_table_metadata_cache_enabled
+         *         "alter_system_properties_datalake_table_metadata_cache_enabled":
+         *         Enable caching of datalake table metadata.
          *     <li>@ref
-         *         gpudb::alter_system_properties_iceberg_table_metadata_cache_size
-         *         "alter_system_properties_iceberg_table_metadata_cache_size":
-         *         Maximum number of Iceberg table metadata entries to cache.
+         *         gpudb::alter_system_properties_datalake_table_metadata_cache_size
+         *         "alter_system_properties_datalake_table_metadata_cache_size":
+         *         Maximum number of datalake table metadata entries to cache.
          *     <li>@ref
-         *         gpudb::alter_system_properties_iceberg_table_metadata_cache_ttl
-         *         "alter_system_properties_iceberg_table_metadata_cache_ttl":
-         *         Time-to-live (seconds) for cached Iceberg table metadata
+         *         gpudb::alter_system_properties_datalake_table_metadata_cache_ttl
+         *         "alter_system_properties_datalake_table_metadata_cache_ttl":
+         *         Time-to-live (seconds) for cached datalake table metadata
          *         entries.
          *     <li>@ref
-         *         gpudb::alter_system_properties_iceberg_table_metadata_cache_snapshot_check
-         *         "alter_system_properties_iceberg_table_metadata_cache_snapshot_check":
-         *         When enabled, check the current Iceberg snapshot on cache
+         *         gpudb::alter_system_properties_datalake_table_metadata_cache_snapshot_check
+         *         "alter_system_properties_datalake_table_metadata_cache_snapshot_check":
+         *         When enabled, check the current datalake snapshot on cache
          *         hits and invalidate entries that have changed.
          *     <li>@ref
-         *         gpudb::alter_system_properties_iceberg_catalog_connection_cache_size
-         *         "alter_system_properties_iceberg_catalog_connection_cache_size":
-         *         Maximum number of cached Iceberg REST catalog connections.
+         *         gpudb::alter_system_properties_datalake_catalog_connection_cache_size
+         *         "alter_system_properties_datalake_catalog_connection_cache_size":
+         *         Maximum number of cached datalake REST catalog connections.
          *     <li>@ref
          *         gpudb::alter_system_properties_iceberg_manifest_cache_enabled
          *         "alter_system_properties_iceberg_manifest_cache_enabled":
@@ -671,13 +803,17 @@ namespace gpudb
          *         allowed value is '200000'.
          *     <li>@ref gpudb::alter_system_properties_max_concurrent_kernels
          *         "alter_system_properties_max_concurrent_kernels": Sets the
-         *         max_concurrent_kernels value of the conf. The minimum
-         *         allowed value is '0'. The maximum allowed value is '256'.
+         *         <a href="../../../config/#config-main-general"
+         *         target="_top">max_concurrent_kernels</a> value of the conf.
+         *         The minimum allowed value is '0'. The maximum allowed value
+         *         is '256'.
          *     <li>@ref
          *         gpudb::alter_system_properties_system_metadata_retention_period
          *         "alter_system_properties_system_metadata_retention_period":
-         *         Sets the system_metadata.retention_period value of the conf.
-         *         The minimum allowed value is '1'.
+         *         Sets the <a
+         *         href="../../../config/#config-main-external-files"
+         *         target="_top">system_metadata.retention_period</a> value of
+         *         the conf. The minimum allowed value is '1'.
          *     <li>@ref gpudb::alter_system_properties_tcs_per_tom
          *         "alter_system_properties_tcs_per_tom": Size of the worker
          *         rank data calculation thread pool.  This is primarily used
@@ -740,13 +876,28 @@ namespace gpudb
          *         Capture metrics for any query exceeding this duration in
          *         seconds.
          *     <li>@ref
+         *         gpudb::alter_system_properties_telm_max_meters_per_query
+         *         "alter_system_properties_telm_max_meters_per_query": Maximum
+         *         number of telemetry meters a single query may hold per rank;
+         *         once reached, the query's further workers run unmetered, so
+         *         its metrics are incomplete. Use 0 for no limit. The default
+         *         value is '100000'. The minimum allowed value is '0'.
+         *     <li>@ref
          *         gpudb::alter_system_properties_postgres_proxy_idle_connection_timeout
          *         "alter_system_properties_postgres_proxy_idle_connection_timeout":
          *         Idle connection timeout in seconds.
          *     <li>@ref
          *         gpudb::alter_system_properties_postgres_proxy_keep_alive
          *         "alter_system_properties_postgres_proxy_keep_alive": Enable
-         *         postgres proxy keep alive. The default value is 'false'.
+         *         PostgreSQL proxy keep alive. The default value is 'false'.
+         *     <li>@ref
+         *         gpudb::alter_system_properties_postgres_proxy_max_queued_connections
+         *         "alter_system_properties_postgres_proxy_max_queued_connections":
+         *         Maximum number of PostgreSQL proxy connections queued while
+         *         waiting for a server thread; connections arriving while the
+         *         queue is full are refused.  Takes effect immediately for new
+         *         connections. The default value is '64'. The minimum allowed
+         *         value is '1'.
          *     <li>@ref
          *         gpudb::alter_system_properties_kifs_directory_data_limit
          *         "alter_system_properties_kifs_directory_data_limit": The

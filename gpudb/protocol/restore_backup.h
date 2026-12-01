@@ -188,6 +188,40 @@ namespace gpudb
          *                              gpudb::restore_backup_false
          *                              "restore_backup_false".
          *                          <li>@ref
+         *                              gpudb::restore_backup_cascade_foreign_keys
+         *                              "restore_backup_cascade_foreign_keys":
+         *                              Whether to drop live
+         *                              foreign-key-referencing tables that are
+         *                              not themselves part of the backup, when
+         *                              the table they reference is being
+         *                              replaced. Only applies when @ref
+         *                              gpudb::restore_backup_restore_policy
+         *                              "restore_policy" is @ref
+         *                              gpudb::restore_backup_replace
+         *                              "replace".
+         *                              Supported values:
+         *                              <ul>
+         *                                  <li>@ref gpudb::restore_backup_true
+         *                                      "restore_backup_true": Drop any
+         *                                      live table whose foreign key
+         *                                      references a table being
+         *                                      replaced, even when that table
+         *                                      is not in the backup and
+         *                                      therefore will not be restored.
+         *                                  <li>@ref
+         *                                      gpudb::restore_backup_false
+         *                                      "restore_backup_false": Fail
+         *                                      the restore of a table that is
+         *                                      referenced by a live
+         *                                      foreign-key table which is not
+         *                                      part of the backup, rather than
+         *                                      destroying data the backup
+         *                                      cannot restore.
+         *                              </ul>
+         *                              The default value is @ref
+         *                              gpudb::restore_backup_false
+         *                              "restore_backup_false".
+         *                          <li>@ref
          *                              gpudb::restore_backup_create_schema_if_not_exist
          *                              "restore_backup_create_schema_if_not_exist":
          *                              Behavior to apply when the schema
@@ -230,7 +264,21 @@ namespace gpudb
          *                          <li>@ref gpudb::restore_backup_dry_run
          *                              "restore_backup_dry_run": Whether or
          *                              not to perform a dry run of the
-         *                              restoration operation.
+         *                              restoration operation. With a @ref
+         *                              gpudb::restore_backup_restore_policy
+         *                              "restore_policy" of @ref
+         *                              gpudb::restore_backup_clean "clean" or
+         *                              @ref gpudb::restore_backup_clean_all
+         *                              "clean_all", a dry run lists the
+         *                              objects the clean would drop in the
+         *                              @ref
+         *                              gpudb::restore_backup_clean_dropped_objects
+         *                              "clean_dropped_objects" entry of the
+         *                              response @ref
+         *                              gpudb::RestoreBackupResponse::info
+         *                              "info" map and drops nothing, and fails
+         *                              as the restore would if the clean is
+         *                              refused.
          *                              Supported values:
          *                              <ul>
          *                                  <li>@ref gpudb::restore_backup_true
@@ -303,7 +351,18 @@ namespace gpudb
          *                              "restore_backup_restore_all_permissions":
          *                              Whether or not all permissions of
          *                              restored principals should be restored
-         *                              or scoped to the restored objects.
+         *                              or scoped to the restored objects. When
+         *                              @ref
+         *                              gpudb::restore_backup_restore_policy
+         *                              "restore_policy" is @ref
+         *                              gpudb::restore_backup_clean "clean" or
+         *                              @ref gpudb::restore_backup_clean_all
+         *                              "clean_all", the default is @ref
+         *                              gpudb::restore_backup_true "true": the
+         *                              clean drops each principal in scope
+         *                              along with all of its permissions,
+         *                              including those on objects it does not
+         *                              drop.
          *                              Supported values:
          *                              <ul>
          *                                  <li>@ref gpudb::restore_backup_true
@@ -336,7 +395,15 @@ namespace gpudb
          *                                      object to be restored already
          *                                      exists with the same name,
          *                                      replace it with the backup
-         *                                      version.
+         *                                      version. Only objects in the
+         *                                      backup are dropped; existing
+         *                                      objects that are not in the
+         *                                      backup are kept, so the result
+         *                                      is a merge of the backup into
+         *                                      the database. To drop those as
+         *                                      well, use @ref
+         *                                      gpudb::restore_backup_clean
+         *                                      "clean".
          *                                  <li>@ref
          *                                      gpudb::restore_backup_rename
          *                                      "restore_backup_rename": If an
@@ -348,6 +415,101 @@ namespace gpudb
          *                                      "renamed_objects_schema". This
          *                                      policy does not apply to
          *                                      non-schema objects.
+         *                                  <li>@ref
+         *                                      gpudb::restore_backup_clean
+         *                                      "restore_backup_clean": Before
+         *                                      restoring, drop every existing
+         *                                      object of each object type
+         *                                      being restored, whether or not
+         *                                      that object is in the backup,
+         *                                      including objects that are not
+         *                                      persisted; object types not
+         *                                      being restored are left
+         *                                      untouched, and schemas are not
+         *                                      dropped. Unlike @ref
+         *                                      gpudb::restore_backup_replace
+         *                                      "replace", the clean is scoped
+         *                                      by object type, not by name:
+         *                                      restoring a single table drops
+         *                                      every table in the database
+         *                                      first, and the response warns
+         *                                      when the objects to restore
+         *                                      name specific objects of a type
+         *                                      rather than all of them. Use
+         *                                      @ref
+         *                                      gpudb::restore_backup_dry_run
+         *                                      "dry_run" to list the objects
+         *                                      that would be dropped. The
+         *                                      restore is refused, before
+         *                                      anything is dropped, if an
+         *                                      object that would be dropped is
+         *                                      still used by an object of a
+         *                                      type that is not being
+         *                                      restored, or cannot be dropped,
+         *                                      such as a table locked by a
+         *                                      backup in progress. As graphs,
+         *                                      contexts, table monitors and
+         *                                      stored procedures all depend on
+         *                                      tables, restoring tables
+         *                                      requires restoring each of
+         *                                      those types of which any
+         *                                      objects exist. A data sink
+         *                                      generated for a monitor is
+         *                                      dropped along with the monitor,
+         *                                      and a home directory only along
+         *                                      with its user. Objects created
+         *                                      by other sessions while the
+         *                                      restore runs are not dropped.
+         *                                      If the restore fails after the
+         *                                      clean, the dropped objects are
+         *                                      not put back. System objects,
+         *                                      the data source being restored
+         *                                      from and its credential, the
+         *                                      calling user and admin, with
+         *                                      their default schemas, home
+         *                                      directories and resource
+         *                                      groups, and the calling user's
+         *                                      roles are never dropped, nor
+         *                                      are the schemas holding any of
+         *                                      these. Requires system
+         *                                      administrator permission.
+         *                                  <li>@ref
+         *                                      gpudb::restore_backup_clean_all
+         *                                      "restore_backup_clean_all":
+         *                                      Before restoring, drop every
+         *                                      existing object in the
+         *                                      database, regardless of which
+         *                                      objects are being restored,
+         *                                      including users, roles,
+         *                                      non-system schemas and objects
+         *                                      that are not persisted. The
+         *                                      restore is refused, before
+         *                                      anything is dropped, if an
+         *                                      object cannot be dropped, such
+         *                                      as a table locked by a backup
+         *                                      in progress, or is still used
+         *                                      by an object the clean keeps,
+         *                                      such as a resource group a
+         *                                      system user is in; it also
+         *                                      requires @ref
+         *                                      gpudb::restore_backup_create_schema_if_not_exist
+         *                                      "create_schema_if_not_exist" to
+         *                                      be @ref
+         *                                      gpudb::restore_backup_true
+         *                                      "true". If the restore fails
+         *                                      after the clean, the dropped
+         *                                      objects are not put back.
+         *                                      System objects, the data source
+         *                                      being restored from and its
+         *                                      credential, the calling user
+         *                                      and admin, with their default
+         *                                      schemas, home directories and
+         *                                      resource groups, and the
+         *                                      calling user's roles are never
+         *                                      dropped, nor are the schemas
+         *                                      holding any of these. Requires
+         *                                      system administrator
+         *                                      permission.
          *                              </ul>
          *                              The default value is @ref
          *                              gpudb::restore_backup_none
@@ -361,11 +523,10 @@ namespace gpudb
          *                              mapping the original (source) schema
          *                              name as it exists in the backup to a
          *                              target (destination) schema namespace:
-         *                              '&lt;src&gt;:&lt;dst&gt;,&lt;src&gt;:&lt;dst&gt;,...'.
-         *                              Note that schema names are case
-         *                              sensitive and must adhere to the
-         *                              database  schema <a
-         *                              href="../../../concepts/schemas/"
+         *                              "src: dst [, src: dst [, ...]]". Note
+         *                              that schema names are case sensitive
+         *                              and must adhere to the database  schema
+         *                              <a href="../../../concepts/schemas/"
          *                              target="_top">naming criteria</a>. The
          *                              default value is ''.
          *                      </ul>
@@ -482,6 +643,28 @@ namespace gpudb
          *         </ul>
          *         The default value is @ref gpudb::restore_backup_false
          *         "restore_backup_false".
+         *     <li>@ref gpudb::restore_backup_cascade_foreign_keys
+         *         "restore_backup_cascade_foreign_keys": Whether to drop live
+         *         foreign-key-referencing tables that are not themselves part
+         *         of the backup, when the table they reference is being
+         *         replaced. Only applies when @ref
+         *         gpudb::restore_backup_restore_policy "restore_policy" is
+         *         @ref gpudb::restore_backup_replace "replace".
+         *         Supported values:
+         *         <ul>
+         *             <li>@ref gpudb::restore_backup_true
+         *                 "restore_backup_true": Drop any live table whose
+         *                 foreign key references a table being replaced, even
+         *                 when that table is not in the backup and therefore
+         *                 will not be restored.
+         *             <li>@ref gpudb::restore_backup_false
+         *                 "restore_backup_false": Fail the restore of a table
+         *                 that is referenced by a live foreign-key table which
+         *                 is not part of the backup, rather than destroying
+         *                 data the backup cannot restore.
+         *         </ul>
+         *         The default value is @ref gpudb::restore_backup_false
+         *         "restore_backup_false".
          *     <li>@ref gpudb::restore_backup_create_schema_if_not_exist
          *         "restore_backup_create_schema_if_not_exist": Behavior to
          *         apply when the schema containing any database object to
@@ -514,7 +697,15 @@ namespace gpudb
          *         "restore_backup_false".
          *     <li>@ref gpudb::restore_backup_dry_run "restore_backup_dry_run":
          *         Whether or not to perform a dry run of the restoration
-         *         operation.
+         *         operation. With a @ref gpudb::restore_backup_restore_policy
+         *         "restore_policy" of @ref gpudb::restore_backup_clean "clean"
+         *         or @ref gpudb::restore_backup_clean_all "clean_all", a dry
+         *         run lists the objects the clean would drop in the @ref
+         *         gpudb::restore_backup_clean_dropped_objects
+         *         "clean_dropped_objects" entry of the response @ref
+         *         gpudb::RestoreBackupResponse::info "info" map and drops
+         *         nothing, and fails as the restore would if the clean is
+         *         refused.
          *         Supported values:
          *         <ul>
          *             <li>@ref gpudb::restore_backup_true
@@ -566,7 +757,13 @@ namespace gpudb
          *     <li>@ref gpudb::restore_backup_restore_all_permissions
          *         "restore_backup_restore_all_permissions": Whether or not all
          *         permissions of restored principals should be restored or
-         *         scoped to the restored objects.
+         *         scoped to the restored objects. When @ref
+         *         gpudb::restore_backup_restore_policy "restore_policy" is
+         *         @ref gpudb::restore_backup_clean "clean" or @ref
+         *         gpudb::restore_backup_clean_all "clean_all", the default is
+         *         @ref gpudb::restore_backup_true "true": the clean drops each
+         *         principal in scope along with all of its permissions,
+         *         including those on objects it does not drop.
          *         Supported values:
          *         <ul>
          *             <li>@ref gpudb::restore_backup_true
@@ -589,7 +786,11 @@ namespace gpudb
          *             <li>@ref gpudb::restore_backup_replace
          *                 "restore_backup_replace": If an object to be
          *                 restored already exists with the same name, replace
-         *                 it with the backup version.
+         *                 it with the backup version. Only objects in the
+         *                 backup are dropped; existing objects that are not in
+         *                 the backup are kept, so the result is a merge of the
+         *                 backup into the database. To drop those as well, use
+         *                 @ref gpudb::restore_backup_clean "clean".
          *             <li>@ref gpudb::restore_backup_rename
          *                 "restore_backup_rename": If an object to be restored
          *                 already exists with the same name, move that
@@ -597,6 +798,61 @@ namespace gpudb
          *                 gpudb::restore_backup_renamed_objects_schema
          *                 "renamed_objects_schema". This policy does not apply
          *                 to non-schema objects.
+         *             <li>@ref gpudb::restore_backup_clean
+         *                 "restore_backup_clean": Before restoring, drop every
+         *                 existing object of each object type being restored,
+         *                 whether or not that object is in the backup,
+         *                 including objects that are not persisted; object
+         *                 types not being restored are left untouched, and
+         *                 schemas are not dropped. Unlike @ref
+         *                 gpudb::restore_backup_replace "replace", the clean
+         *                 is scoped by object type, not by name: restoring a
+         *                 single table drops every table in the database
+         *                 first, and the response warns when the objects to
+         *                 restore name specific objects of a type rather than
+         *                 all of them. Use @ref gpudb::restore_backup_dry_run
+         *                 "dry_run" to list the objects that would be dropped.
+         *                 The restore is refused, before anything is dropped,
+         *                 if an object that would be dropped is still used by
+         *                 an object of a type that is not being restored, or
+         *                 cannot be dropped, such as a table locked by a
+         *                 backup in progress. As graphs, contexts, table
+         *                 monitors and stored procedures all depend on tables,
+         *                 restoring tables requires restoring each of those
+         *                 types of which any objects exist. A data sink
+         *                 generated for a monitor is dropped along with the
+         *                 monitor, and a home directory only along with its
+         *                 user. Objects created by other sessions while the
+         *                 restore runs are not dropped. If the restore fails
+         *                 after the clean, the dropped objects are not put
+         *                 back. System objects, the data source being restored
+         *                 from and its credential, the calling user and admin,
+         *                 with their default schemas, home directories and
+         *                 resource groups, and the calling user's roles are
+         *                 never dropped, nor are the schemas holding any of
+         *                 these. Requires system administrator permission.
+         *             <li>@ref gpudb::restore_backup_clean_all
+         *                 "restore_backup_clean_all": Before restoring, drop
+         *                 every existing object in the database, regardless of
+         *                 which objects are being restored, including users,
+         *                 roles, non-system schemas and objects that are not
+         *                 persisted. The restore is refused, before anything
+         *                 is dropped, if an object cannot be dropped, such as
+         *                 a table locked by a backup in progress, or is still
+         *                 used by an object the clean keeps, such as a
+         *                 resource group a system user is in; it also requires
+         *                 @ref
+         *                 gpudb::restore_backup_create_schema_if_not_exist
+         *                 "create_schema_if_not_exist" to be @ref
+         *                 gpudb::restore_backup_true "true". If the restore
+         *                 fails after the clean, the dropped objects are not
+         *                 put back. System objects, the data source being
+         *                 restored from and its credential, the calling user
+         *                 and admin, with their default schemas, home
+         *                 directories and resource groups, and the calling
+         *                 user's roles are never dropped, nor are the schemas
+         *                 holding any of these. Requires system administrator
+         *                 permission.
          *         </ul>
          *         The default value is @ref gpudb::restore_backup_none
          *         "restore_backup_none".
@@ -605,8 +861,7 @@ namespace gpudb
          *         objects to alternate schema. Value is a comma delimitted
          *         list of key:value pairs mapping the original (source) schema
          *         name as it exists in the backup to a target (destination)
-         *         schema namespace:
-         *         '&lt;src&gt;:&lt;dst&gt;,&lt;src&gt;:&lt;dst&gt;,...'. Note
+         *         schema namespace:  "src: dst [, src: dst [, ...]]". Note
          *         that schema names are case sensitive and must adhere to the
          *         database  schema <a href="../../../concepts/schemas/"
          *         target="_top">naming criteria</a>. The default value is ''.
@@ -741,6 +996,28 @@ namespace gpudb
 
         /**
          * Additional information.
+         * <ul>
+         *     <li>@ref gpudb::restore_backup_clean_dropped_objects
+         *         "restore_backup_clean_dropped_objects": If @ref
+         *         gpudb::restore_backup_restore_policy "restore_policy" is
+         *         @ref gpudb::restore_backup_clean "clean" or @ref
+         *         gpudb::restore_backup_clean_all "clean_all", the objects the
+         *         clean dropped before restoring, grouped by type, e.g.
+         *         'table: s.a, s.b; user: u1; schema: s'. When @ref
+         *         gpudb::restore_backup_dry_run "dry_run" is @ref
+         *         gpudb::restore_backup_true "true", the objects it would
+         *         drop. A long list ends with the number of objects left out.
+         *     <li>@ref gpudb::restore_backup_clean_kept_objects
+         *         "restore_backup_clean_kept_objects": If @ref
+         *         gpudb::restore_backup_restore_policy "restore_policy" is
+         *         @ref gpudb::restore_backup_clean "clean" or @ref
+         *         gpudb::restore_backup_clean_all "clean_all", comma-separated
+         *         list of objects in the backup that the clean kept on the
+         *         target, such as the calling user, and that the restore
+         *         therefore left as they were instead of restoring them, e.g.
+         *         user 'u1', directory '~u1'.
+         * </ul>
+         * The default value is an empty map.
          */
         std::map<std::string, std::string> info;
     };

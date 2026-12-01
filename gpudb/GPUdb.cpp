@@ -14,9 +14,11 @@
 #include <sstream>
 
 #include <algorithm>  // for std::random_shuffle, std::iter_swap
+#include <cstdio>
 #include <iostream>
 #include <iterator>
 #include <map>
+#include <random>
 #include <stdexcept>  // for std::out_of_range
 #include <vector>
 #include <unordered_map>
@@ -62,14 +64,22 @@ namespace gpudb {
     const std::string GPUdb::HEADER_CONTENT_TYPE   = "Content-type";
     const std::string GPUdb::HEADER_CONTENT_LENGTH = "Content-length";
     const std::string GPUdb::HEADER_HA_SYNC_MODE   = "X-Kinetica-Group";
+    const std::string GPUdb::HEADER_CLIENT         = "X-Kinetica-Client";
+    const std::string GPUdb::HEADER_SESSION        = "X-Kinetica-Session";
+
+    /// Deprecated and no longer set by the API; not protected
     const std::string GPUdb::HEADER_USER_AGENT     = "User-Agent";
 
     const std::string GPUdb::PROTECTED_HEADERS[] = { HEADER_AUTHORIZATION,
                                                      HEADER_CONTENT_TYPE,
                                                      HEADER_CONTENT_LENGTH,
                                                      HEADER_HA_SYNC_MODE,
-                                                     HEADER_USER_AGENT
+                                                     HEADER_CLIENT,
+                                                     HEADER_SESSION
     };
+
+    /// Timeout (in milliseconds) of the destructor's session drop
+    static const size_t SESSION_DROP_TIMEOUT = 10000;
 
     const std::string GPUdb::HA_SYNCHRONICITY_MODE_VALUES[] = {
         "default",
@@ -142,6 +152,24 @@ namespace gpudb {
         return result;
     }
     
+    /// A random (version 4) UUID
+    static std::string newUuid()
+    {
+        std::random_device device;
+        std::mt19937_64 engine( ((uint64_t)device() << 32) | device() );
+        uint64_t high = engine();
+        uint64_t low  = engine();
+        high = (high & 0xFFFFFFFFFFFF0FFFULL) | 0x0000000000004000ULL;
+        low  = (low  & 0x3FFFFFFFFFFFFFFFULL) | 0x8000000000000000ULL;
+
+        char buffer[37];
+        snprintf( buffer, sizeof(buffer), "%08x-%04x-%04x-%04x-%012llx",
+                  (unsigned)(high >> 32), (unsigned)((high >> 16) & 0xFFFF),
+                  (unsigned)(high & 0xFFFF), (unsigned)(low >> 48),
+                  (unsigned long long)(low & 0xFFFFFFFFFFFFULL) );
+        return buffer;
+    }
+
     size_t randomItem(size_t max)
     {
         boost::mt19937 engine;
@@ -337,6 +365,15 @@ namespace gpudb {
 
     GPUdb::~GPUdb()
     {
+        // Drop the session first; a destructor must not throw
+        try
+        {
+            dropOwnSession( true );
+        }
+        catch (...)
+        {
+        }
+
         // Release resources
         if( pollerService ) {
             pollerService.reset();
@@ -357,8 +394,48 @@ namespace gpudb {
     
     }
     
+    void GPUdb::close()
+    {
+        dropOwnSession( false );
+    }
+
+    void GPUdb::dropOwnSession(bool noRetry)
+    {
+        if ( !m_sessionUsed.exchange( false ) )
+        {
+            return;
+        }
+
+        if ( noRetry )
+        {
+            // No failover, and a short timeout, so destruction can't block
+            if ( (m_timeout == 0) || (m_timeout > SESSION_DROP_TIMEOUT) )
+            {
+                m_timeout = SESSION_DROP_TIMEOUT;
+            }
+            DropSessionRequest request;
+            DropSessionResponse response;
+            submitRequest( HttpUrl( *getUrlPointer(), "/drop/session" ), request, response );
+        }
+        else
+        {
+            dropSession( std::map<std::string, std::string>() );
+        }
+    }
+
+    const std::string& GPUdb::getSessionId() const
+    {
+        return m_sessionId;
+    }
+
     void GPUdb::init()
     {
+        // The session for SQL #name temp tables: a caller-given one is the
+        // caller's to drop; otherwise this object owns a new one
+        m_ownsSession = m_options.getSessionId().empty();
+        m_sessionId = m_ownsSession ? newUuid() : m_options.getSessionId();
+        m_sessionUsed = false;
+
         // If protected HTTP headers have been set in options, remove them.
         // At this point, 'm_httpHeaders' can only be populated through ctor assignment
         // from 'options.getHttpHeaders()'.
@@ -372,8 +449,8 @@ namespace gpudb {
         // Seed the RNG for later use
         std::srand( std::time( NULL ) );
 
-        // Build the User-Agent string from options
-        m_userAgent = buildUserAgentString();
+        // Build the X-Kinetica-Client header value from options
+        m_clientHeader = buildClientHeader();
 
         // Handle the primary host URL, if any is given
         m_primaryUrlStr = m_options.getPrimaryUrl();
@@ -538,11 +615,10 @@ namespace gpudb {
 
     }
 
-    std::string GPUdb::sanitizeUserAgentToken(const std::string& value)
+    std::string GPUdb::sanitizeHeaderToken(const std::string& value)
     {
         // Replace any characters that are not alphanumeric, hyphen, underscore,
-        // period, or forward slash with underscores (similar to Python's regex
-        // pattern [^a-zA-Z0-9\-_./])
+        // period, or forward slash with underscores
         std::string result;
         result.reserve(value.size());
         for (char c : value)
@@ -560,18 +636,18 @@ namespace gpudb {
         return result;
     }
 
-    std::string GPUdb::buildUserAgentString() const
+    std::string GPUdb::buildClientHeader() const
     {
-        // Format: [<client_name>/<client_version> ]kinetica-api-cpp/<ver>
-        // Similar to Python: [<client_name>/<client_version> ]kinetica-api-python/<ver> (Python/...; OS/...; arch)
+        // Format: [<client_name>/<client_version> ]kinetica-api-cpp/<ver>,
+        // written as a User-Agent value is
         std::string clientToken;
         std::string clientName = m_options.getClientName();
         std::string clientVersion = m_options.getClientVersion();
 
         if (!clientName.empty() && !clientVersion.empty())
         {
-            std::string name = sanitizeUserAgentToken(clientName);
-            std::string version = sanitizeUserAgentToken(clientVersion);
+            std::string name = sanitizeHeaderToken(clientName);
+            std::string version = sanitizeHeaderToken(clientVersion);
             clientToken = name + "/" + version + " ";
         }
 
@@ -950,6 +1026,11 @@ namespace gpudb {
         return m_timeout;
     }
 
+    const std::string& GPUdb::getClientHeader() const
+    {
+        return m_clientHeader;
+    }
+
     const HttpUrl& GPUdb::getUrl() const
     {
         boost::mutex::scoped_lock lock(m_urlMutex);
@@ -1194,10 +1275,12 @@ namespace gpudb {
             httpRequest.addRequestHeader( HEADER_HA_SYNC_MODE, HA_SYNCHRONICITY_MODE_VALUES[m_haSyncMode] );
         }
 
-        if (!m_userAgent.empty())
+        if (!m_clientHeader.empty())
         {
-            httpRequest.addRequestHeader( HEADER_USER_AGENT, m_userAgent );
+            httpRequest.addRequestHeader( HEADER_CLIENT, m_clientHeader );
         }
+
+        httpRequest.addRequestHeader( HEADER_SESSION, m_sessionId );
     }
 
 
@@ -1867,6 +1950,17 @@ namespace gpudb {
     GPUdb::Options& GPUdb::Options::setClientVersion(const std::string& value)
     {
         m_clientVersion = value;
+        return *this;
+    }
+
+    std::string GPUdb::Options::getSessionId() const
+    {
+        return m_sessionId;
+    }
+
+    GPUdb::Options& GPUdb::Options::setSessionId(const std::string& value)
+    {
+        m_sessionId = value;
         return *this;
     }
 

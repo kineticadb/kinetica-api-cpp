@@ -368,7 +368,9 @@ namespace gpudb
          *                                  <li>@ref
          *                                      gpudb::insert_records_from_query_ignore_bad_records
          *                                      "insert_records_from_query_ignore_bad_records":
-         *                                      Alias for skip.
+         *                                      Deprecated. Alias for @ref
+         *                                      gpudb::insert_records_from_query_skip
+         *                                      "skip".
          *                                  <li>@ref
          *                                      gpudb::insert_records_from_query_abort
          *                                      "insert_records_from_query_abort":
@@ -381,6 +383,18 @@ namespace gpudb
          *                              The default value is @ref
          *                              gpudb::insert_records_from_query_abort
          *                              "insert_records_from_query_abort".
+         *                          <li>@ref
+         *                              gpudb::insert_records_from_query_pk_conflict_predicate_higher
+         *                              "insert_records_from_query_pk_conflict_predicate_higher":
+         *                              The record with higher value for the
+         *                              column resolves the primary-key insert
+         *                              conflict. The default value is ''.
+         *                          <li>@ref
+         *                              gpudb::insert_records_from_query_pk_conflict_predicate_lower
+         *                              "insert_records_from_query_pk_conflict_predicate_lower":
+         *                              The record with lower value for the
+         *                              column resolves the primary-key insert
+         *                              conflict. The default value is ''.
          *                          <li>@ref
          *                              gpudb::insert_records_from_query_ignore_existing_pk
          *                              "insert_records_from_query_ignore_existing_pk":
@@ -486,15 +500,17 @@ namespace gpudb
          *                              gpudb::insert_records_from_query_num_splits_per_rank
          *                              "insert_records_from_query_num_splits_per_rank":
          *                              Number of splits for reading data per
-         *                              rank. Default will be
-         *                              external_file_reader_num_tasks. The
-         *                              default value is ''.
+         *                              rank. Default will be <a
+         *                              href="../../../config/#config-main-external-files"
+         *                              target="_top">external_file_reader_num_tasks</a>.
+         *                              The default value is ''.
          *                          <li>@ref
          *                              gpudb::insert_records_from_query_num_tasks_per_rank
          *                              "insert_records_from_query_num_tasks_per_rank":
          *                              Number of tasks for reading data per
-         *                              rank. Default will be
-         *                              external_file_reader_num_tasks.
+         *                              rank. Default will be <a
+         *                              href="../../../config/#config-main-external-files"
+         *                              target="_top">external_file_reader_num_tasks</a>.
          *                          <li>@ref
          *                              gpudb::insert_records_from_query_primary_keys
          *                              "insert_records_from_query_primary_keys":
@@ -914,7 +930,8 @@ namespace gpudb
          *             <li>@ref
          *                 gpudb::insert_records_from_query_ignore_bad_records
          *                 "insert_records_from_query_ignore_bad_records":
-         *                 Alias for skip.
+         *                 Deprecated. Alias for @ref
+         *                 gpudb::insert_records_from_query_skip "skip".
          *             <li>@ref gpudb::insert_records_from_query_abort
          *                 "insert_records_from_query_abort": Stops current
          *                 insertion and aborts entire operation when an error
@@ -924,6 +941,16 @@ namespace gpudb
          *         The default value is @ref
          *         gpudb::insert_records_from_query_abort
          *         "insert_records_from_query_abort".
+         *     <li>@ref
+         *         gpudb::insert_records_from_query_pk_conflict_predicate_higher
+         *         "insert_records_from_query_pk_conflict_predicate_higher":
+         *         The record with higher value for the column resolves the
+         *         primary-key insert conflict. The default value is ''.
+         *     <li>@ref
+         *         gpudb::insert_records_from_query_pk_conflict_predicate_lower
+         *         "insert_records_from_query_pk_conflict_predicate_lower": The
+         *         record with lower value for the column resolves the
+         *         primary-key insert conflict. The default value is ''.
          *     <li>@ref gpudb::insert_records_from_query_ignore_existing_pk
          *         "insert_records_from_query_ignore_existing_pk": Specifies
          *         the record collision error-suppression policy for inserting
@@ -1000,12 +1027,15 @@ namespace gpudb
          *         actual load. The default value is ''.
          *     <li>@ref gpudb::insert_records_from_query_num_splits_per_rank
          *         "insert_records_from_query_num_splits_per_rank": Number of
-         *         splits for reading data per rank. Default will be
-         *         external_file_reader_num_tasks. The default value is ''.
+         *         splits for reading data per rank. Default will be <a
+         *         href="../../../config/#config-main-external-files"
+         *         target="_top">external_file_reader_num_tasks</a>. The
+         *         default value is ''.
          *     <li>@ref gpudb::insert_records_from_query_num_tasks_per_rank
          *         "insert_records_from_query_num_tasks_per_rank": Number of
-         *         tasks for reading data per rank. Default will be
-         *         external_file_reader_num_tasks.
+         *         tasks for reading data per rank. Default will be <a
+         *         href="../../../config/#config-main-external-files"
+         *         target="_top">external_file_reader_num_tasks</a>.
          *     <li>@ref gpudb::insert_records_from_query_primary_keys
          *         "insert_records_from_query_primary_keys": Comma separated
          *         list of column names, to set as primary keys, when not

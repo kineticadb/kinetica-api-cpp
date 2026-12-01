@@ -13,8 +13,11 @@ namespace gpudb
      * GPUdb::revokePermissionDatasource(const RevokePermissionDatasourceRequest&) const
      * "GPUdb::revokePermissionDatasource".
      *
-     * Revokes a <a href="../../../concepts/data_sources/" target="_top">data
-     * source</a> permission from a user or role.
+     * [DEPRECATED--please use @ref
+     * GPUdb::revokePermission(const RevokePermissionRequest&) const
+     * "GPUdb::revokePermission" instead]  Revokes a <a
+     * href="../../../concepts/data_sources/" target="_top">data source</a>
+     * permission from a user or role.
      */
     struct RevokePermissionDatasourceRequest
     {

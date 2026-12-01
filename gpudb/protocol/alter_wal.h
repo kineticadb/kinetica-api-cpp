@@ -41,8 +41,9 @@ namespace gpudb
          *                              number of segment files to split the
          *                              WAL across. Must be at least two.
          *                          <li>@ref gpudb::alter_wal_sync_policy
-         *                              "alter_wal_sync_policy": Maximum size
-         *                              of an individual segment file.
+         *                              "alter_wal_sync_policy": How
+         *                              write-ahead log entries are
+         *                              synchronized to disk.
          *                              Supported values:
          *                              <ul>
          *                                  <li>@ref gpudb::alter_wal_none
@@ -161,7 +162,7 @@ namespace gpudb
          *         "alter_wal_segment_count": Approximate number of segment
          *         files to split the WAL across. Must be at least two.
          *     <li>@ref gpudb::alter_wal_sync_policy "alter_wal_sync_policy":
-         *         Maximum size of an individual segment file.
+         *         How write-ahead log entries are synchronized to disk.
          *         Supported values:
          *         <ul>
          *             <li>@ref gpudb::alter_wal_none "alter_wal_none":

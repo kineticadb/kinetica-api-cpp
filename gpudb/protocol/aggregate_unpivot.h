@@ -303,6 +303,13 @@ namespace gpudb
          *                               "aggregate_unpivot_json": Indicates
          *                               that the returned records should be
          *                               JSON-encoded.
+         *                           <li>@ref gpudb::aggregate_unpivot_arrow
+         *                               "aggregate_unpivot_arrow": Indicates
+         *                               that the returned records should be
+         *                               encoded as an Arrow IPC stream,
+         *                               returned in @ref
+         *                               gpudb::RawAggregateUnpivotResponse::binaryEncodedResponse
+         *                               "binaryEncodedResponse".
          *                       </ul>
          *                       The default value is @ref
          *                       gpudb::aggregate_unpivot_binary
@@ -546,6 +553,12 @@ namespace gpudb
          *         records should be binary encoded.
          *     <li>@ref gpudb::aggregate_unpivot_json "aggregate_unpivot_json":
          *         Indicates that the returned records should be JSON-encoded.
+         *     <li>@ref gpudb::aggregate_unpivot_arrow
+         *         "aggregate_unpivot_arrow": Indicates that the returned
+         *         records should be encoded as an Arrow IPC stream, returned
+         *         in @ref
+         *         gpudb::RawAggregateUnpivotResponse::binaryEncodedResponse
+         *         "binaryEncodedResponse".
          * </ul>
          * The default value is @ref gpudb::aggregate_unpivot_binary
          * "aggregate_unpivot_binary".

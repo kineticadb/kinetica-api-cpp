@@ -309,8 +309,8 @@ namespace gpudb
          *                                      gpudb::insert_records_abort
          *                                      "insert_records_abort": Stops
          *                                      the insertion and rejects the
-         *                                      entire batch when any record is
-         *                                      incorrect.
+         *                                      remaining batch when any record
+         *                                      is incorrect.
          *                              </ul>
          *                              The default value is @ref
          *                              gpudb::insert_records_abort
@@ -654,8 +654,8 @@ namespace gpudb
          *                                      gpudb::insert_records_abort
          *                                      "insert_records_abort": Stops
          *                                      the insertion and rejects the
-         *                                      entire batch when any record is
-         *                                      incorrect.
+         *                                      remaining batch when any record
+         *                                      is incorrect.
          *                              </ul>
          *                              The default value is @ref
          *                              gpudb::insert_records_abort
@@ -933,7 +933,7 @@ namespace gpudb
          *                 inserted.
          *             <li>@ref gpudb::insert_records_abort
          *                 "insert_records_abort": Stops the insertion and
-         *                 rejects the entire batch when any record is
+         *                 rejects the remaining batch when any record is
          *                 incorrect.
          *         </ul>
          *         The default value is @ref gpudb::insert_records_abort
@@ -1341,8 +1341,8 @@ namespace gpudb
          *                                      gpudb::insert_records_abort
          *                                      "insert_records_abort": Stops
          *                                      the insertion and rejects the
-         *                                      entire batch when any record is
-         *                                      incorrect.
+         *                                      remaining batch when any record
+         *                                      is incorrect.
          *                              </ul>
          *                              The default value is @ref
          *                              gpudb::insert_records_abort
@@ -1598,7 +1598,7 @@ namespace gpudb
          *                 inserted.
          *             <li>@ref gpudb::insert_records_abort
          *                 "insert_records_abort": Stops the insertion and
-         *                 rejects the entire batch when any record is
+         *                 rejects the remaining batch when any record is
          *                 incorrect.
          *         </ul>
          *         The default value is @ref gpudb::insert_records_abort

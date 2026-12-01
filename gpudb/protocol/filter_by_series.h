@@ -53,7 +53,7 @@ namespace gpudb
          *                        href="../../../concepts/tables/#table-name-resolution"
          *                        target="_top">name resolution rules</a>. Must
          *                        be a currently existing table with a <a
-         *                        href="../../../geospatial/geo_objects/"
+         *                        href="../../../location_intelligence/geo_objects/"
          *                        target="_top">track</a> present.
          * @param[in] viewName_  If provided, then this will be the name of the
          *                       view containing the results, in
@@ -167,7 +167,8 @@ namespace gpudb
          * performed, in [ schema_name.\ ]table_name format, using standard <a
          * href="../../../concepts/tables/#table-name-resolution"
          * target="_top">name resolution rules</a>. Must be a currently
-         * existing table with a <a href="../../../geospatial/geo_objects/"
+         * existing table with a <a
+         * href="../../../location_intelligence/geo_objects/"
          * target="_top">track</a> present.
          */
         std::string tableName;

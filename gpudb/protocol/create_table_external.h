@@ -97,24 +97,67 @@ namespace gpudb
          *                                 independently of the data source.
          *                                 <ul>
          *                                     <li>@ref
-         *                                         gpudb::create_table_external_type_id
-         *                                         "create_table_external_type_id":
-         *                                         ID of a currently registered
-         *                                         <a
-         *                                         href="../../../concepts/types/"
-         *                                         target="_top">type</a>.
+         *                                         gpudb::create_table_external_chunk_column_max_memory
+         *                                         "create_table_external_chunk_column_max_memory":
+         *                                         Indicates the target maximum
+         *                                         data size for each column in
+         *                                         a chunk to be used for this
+         *                                         table.
          *                                     <li>@ref
-         *                                         gpudb::create_table_external_no_error_if_exists
-         *                                         "create_table_external_no_error_if_exists":
+         *                                         gpudb::create_table_external_chunk_max_memory
+         *                                         "create_table_external_chunk_max_memory":
+         *                                         Indicates the target maximum
+         *                                         data size for all columns in
+         *                                         a chunk to be used for this
+         *                                         table.
+         *                                     <li>@ref
+         *                                         gpudb::create_table_external_chunk_size
+         *                                         "create_table_external_chunk_size":
+         *                                         Indicates the number of
+         *                                         records per chunk to be used
+         *                                         for this table.
+         *                                     <li>@ref
+         *                                         gpudb::create_table_external_compression_codec
+         *                                         "create_table_external_compression_codec":
+         *                                         The default <a
+         *                                         href="../../../concepts/column_compression/"
+         *                                         target="_top">compression
+         *                                         codec</a> for this table's
+         *                                         columns.
+         *                                     <li>@ref
+         *                                         gpudb::create_table_external_foreign_keys
+         *                                         "create_table_external_foreign_keys":
+         *                                         Semicolon-separated list of
+         *                                         <a
+         *                                         href="../../../concepts/tables/#foreign-keys"
+         *                                         target="_top">foreign
+         *                                         keys</a>, of the format
+         *                                         '(source_column_name [,
+         *                                         ...]) references
+         *                                         target_table_name(primary_key_column_name
+         *                                         [, ...]) [as
+         *                                         foreign_key_name]'.
+         *                                     <li>@ref
+         *                                         gpudb::create_table_external_foreign_shard_key
+         *                                         "create_table_external_foreign_shard_key":
+         *                                         Foreign shard key of the
+         *                                         format 'source_column
+         *                                         references shard_by_column
+         *                                         from
+         *                                         target_table(primary_key_column)'.
+         *                                     <li>@ref
+         *                                         gpudb::create_table_external_is_automatic_partition
+         *                                         "create_table_external_is_automatic_partition":
          *                                         If @ref
          *                                         gpudb::create_table_external_true
-         *                                         "true", prevents an error
-         *                                         from occurring if the table
-         *                                         already exists and is of the
-         *                                         given type.  If a table with
-         *                                         the same name but a
-         *                                         different type exists, it is
-         *                                         still an error.
+         *                                         "true", a new partition will
+         *                                         be created for values which
+         *                                         don't fall into an existing
+         *                                         partition.  Currently, only
+         *                                         supported for <a
+         *                                         href="../../../concepts/tables/#partitioning-by-list"
+         *                                         target="_top">list
+         *                                         partitions</a>.
          *                                         Supported values:
          *                                         <ul>
          *                                             <li>@ref
@@ -174,26 +217,91 @@ namespace gpudb
          *                                         gpudb::create_table_external_false
          *                                         "create_table_external_false".
          *                                     <li>@ref
-         *                                         gpudb::create_table_external_foreign_keys
-         *                                         "create_table_external_foreign_keys":
-         *                                         Semicolon-separated list of
-         *                                         <a
-         *                                         href="../../../concepts/tables/#foreign-keys"
-         *                                         target="_top">foreign
-         *                                         keys</a>, of the format
-         *                                         '(source_column_name [,
-         *                                         ...]) references
-         *                                         target_table_name(primary_key_column_name
-         *                                         [, ...]) [as
-         *                                         foreign_key_name]'.
+         *                                         gpudb::create_table_external_is_result_table
+         *                                         "create_table_external_is_result_table":
+         *                                         Indicates whether the table
+         *                                         is a <a
+         *                                         href="../../../concepts/tables_memory_only/"
+         *                                         target="_top">memory-only
+         *                                         table</a>. A result table
+         *                                         cannot contain columns with
+         *                                         text_search <a
+         *                                         href="../../../concepts/types/#data-handling"
+         *                                         target="_top">data-handling</a>,
+         *                                         and it will not be retained
+         *                                         if the server is restarted.
+         *                                         Supported values:
+         *                                         <ul>
+         *                                             <li>@ref
+         *                                                 gpudb::create_table_external_true
+         *                                                 "create_table_external_true"
+         *                                             <li>@ref
+         *                                                 gpudb::create_table_external_false
+         *                                                 "create_table_external_false"
+         *                                         </ul>
+         *                                         The default value is @ref
+         *                                         gpudb::create_table_external_false
+         *                                         "create_table_external_false".
          *                                     <li>@ref
-         *                                         gpudb::create_table_external_foreign_shard_key
-         *                                         "create_table_external_foreign_shard_key":
-         *                                         Foreign shard key of the
-         *                                         format 'source_column
-         *                                         references shard_by_column
-         *                                         from
-         *                                         target_table(primary_key_column)'.
+         *                                         gpudb::create_table_external_no_error_if_exists
+         *                                         "create_table_external_no_error_if_exists":
+         *                                         If @ref
+         *                                         gpudb::create_table_external_true
+         *                                         "true", prevents an error
+         *                                         from occurring if the table
+         *                                         already exists and is of the
+         *                                         given type.  If a table with
+         *                                         the same name but a
+         *                                         different type exists, it is
+         *                                         still an error.
+         *                                         Supported values:
+         *                                         <ul>
+         *                                             <li>@ref
+         *                                                 gpudb::create_table_external_true
+         *                                                 "create_table_external_true"
+         *                                             <li>@ref
+         *                                                 gpudb::create_table_external_false
+         *                                                 "create_table_external_false"
+         *                                         </ul>
+         *                                         The default value is @ref
+         *                                         gpudb::create_table_external_false
+         *                                         "create_table_external_false".
+         *                                     <li>@ref
+         *                                         gpudb::create_table_external_partition_definitions
+         *                                         "create_table_external_partition_definitions":
+         *                                         Comma-separated list of
+         *                                         partition definitions, whose
+         *                                         format depends on the choice
+         *                                         of @ref
+         *                                         gpudb::create_table_external_partition_type
+         *                                         "partition_type".  See <a
+         *                                         href="../../../concepts/tables/#partitioning-by-range"
+         *                                         target="_top">range
+         *                                         partitioning</a>, <a
+         *                                         href="../../../concepts/tables/#partitioning-by-interval"
+         *                                         target="_top">interval
+         *                                         partitioning</a>, <a
+         *                                         href="../../../concepts/tables/#partitioning-by-list"
+         *                                         target="_top">list
+         *                                         partitioning</a>, <a
+         *                                         href="../../../concepts/tables/#partitioning-by-hash"
+         *                                         target="_top">hash
+         *                                         partitioning</a>, or <a
+         *                                         href="../../../concepts/tables/#partitioning-by-series"
+         *                                         target="_top">series
+         *                                         partitioning</a> for example
+         *                                         formats.
+         *                                     <li>@ref
+         *                                         gpudb::create_table_external_partition_keys
+         *                                         "create_table_external_partition_keys":
+         *                                         Comma-separated list of
+         *                                         partition keys, which are
+         *                                         the columns or column
+         *                                         expressions by which records
+         *                                         will be assigned to
+         *                                         partitions defined by @ref
+         *                                         gpudb::create_table_external_partition_definitions
+         *                                         "partition_definitions".
          *                                     <li>@ref
          *                                         gpudb::create_table_external_partition_type
          *                                         "create_table_external_partition_type":
@@ -240,66 +348,13 @@ namespace gpudb
          *                                                 partitioning</a>.
          *                                         </ul>
          *                                     <li>@ref
-         *                                         gpudb::create_table_external_partition_keys
-         *                                         "create_table_external_partition_keys":
-         *                                         Comma-separated list of
-         *                                         partition keys, which are
-         *                                         the columns or column
-         *                                         expressions by which records
-         *                                         will be assigned to
-         *                                         partitions defined by @ref
-         *                                         gpudb::create_table_external_partition_definitions
-         *                                         "partition_definitions".
-         *                                     <li>@ref
-         *                                         gpudb::create_table_external_partition_definitions
-         *                                         "create_table_external_partition_definitions":
-         *                                         Comma-separated list of
-         *                                         partition definitions, whose
-         *                                         format depends on the choice
-         *                                         of @ref
-         *                                         gpudb::create_table_external_partition_type
-         *                                         "partition_type".  See <a
-         *                                         href="../../../concepts/tables/#partitioning-by-range"
-         *                                         target="_top">range
-         *                                         partitioning</a>, <a
-         *                                         href="../../../concepts/tables/#partitioning-by-interval"
-         *                                         target="_top">interval
-         *                                         partitioning</a>, <a
-         *                                         href="../../../concepts/tables/#partitioning-by-list"
-         *                                         target="_top">list
-         *                                         partitioning</a>, <a
-         *                                         href="../../../concepts/tables/#partitioning-by-hash"
-         *                                         target="_top">hash
-         *                                         partitioning</a>, or <a
-         *                                         href="../../../concepts/tables/#partitioning-by-series"
-         *                                         target="_top">series
-         *                                         partitioning</a> for example
-         *                                         formats.
-         *                                     <li>@ref
-         *                                         gpudb::create_table_external_is_automatic_partition
-         *                                         "create_table_external_is_automatic_partition":
-         *                                         If @ref
-         *                                         gpudb::create_table_external_true
-         *                                         "true", a new partition will
-         *                                         be created for values which
-         *                                         don't fall into an existing
-         *                                         partition.  Currently, only
-         *                                         supported for <a
-         *                                         href="../../../concepts/tables/#partitioning-by-list"
-         *                                         target="_top">list
-         *                                         partitions</a>.
-         *                                         Supported values:
-         *                                         <ul>
-         *                                             <li>@ref
-         *                                                 gpudb::create_table_external_true
-         *                                                 "create_table_external_true"
-         *                                             <li>@ref
-         *                                                 gpudb::create_table_external_false
-         *                                                 "create_table_external_false"
-         *                                         </ul>
-         *                                         The default value is @ref
-         *                                         gpudb::create_table_external_false
-         *                                         "create_table_external_false".
+         *                                         gpudb::create_table_external_strategy_definition
+         *                                         "create_table_external_strategy_definition":
+         *                                         The <a
+         *                                         href="../../../rm/concepts/#tier-strategies"
+         *                                         target="_top">tier
+         *                                         strategy</a> for the table
+         *                                         and its columns.
          *                                     <li>@ref
          *                                         gpudb::create_table_external_ttl
          *                                         "create_table_external_ttl":
@@ -309,85 +364,39 @@ namespace gpudb
          *                                         table specified in @a
          *                                         tableName_.
          *                                     <li>@ref
-         *                                         gpudb::create_table_external_chunk_size
-         *                                         "create_table_external_chunk_size":
-         *                                         Indicates the number of
-         *                                         records per chunk to be used
-         *                                         for this table.
-         *                                     <li>@ref
-         *                                         gpudb::create_table_external_chunk_column_max_memory
-         *                                         "create_table_external_chunk_column_max_memory":
-         *                                         Indicates the target maximum
-         *                                         data size for each column in
-         *                                         a chunk to be used for this
-         *                                         table.
-         *                                     <li>@ref
-         *                                         gpudb::create_table_external_chunk_max_memory
-         *                                         "create_table_external_chunk_max_memory":
-         *                                         Indicates the target maximum
-         *                                         data size for all columns in
-         *                                         a chunk to be used for this
-         *                                         table.
-         *                                     <li>@ref
-         *                                         gpudb::create_table_external_is_result_table
-         *                                         "create_table_external_is_result_table":
-         *                                         Indicates whether the table
-         *                                         is a <a
-         *                                         href="../../../concepts/tables_memory_only/"
-         *                                         target="_top">memory-only
-         *                                         table</a>. A result table
-         *                                         cannot contain columns with
-         *                                         text_search <a
-         *                                         href="../../../concepts/types/#data-handling"
-         *                                         target="_top">data-handling</a>,
-         *                                         and it will not be retained
-         *                                         if the server is restarted.
-         *                                         Supported values:
-         *                                         <ul>
-         *                                             <li>@ref
-         *                                                 gpudb::create_table_external_true
-         *                                                 "create_table_external_true"
-         *                                             <li>@ref
-         *                                                 gpudb::create_table_external_false
-         *                                                 "create_table_external_false"
-         *                                         </ul>
-         *                                         The default value is @ref
-         *                                         gpudb::create_table_external_false
-         *                                         "create_table_external_false".
-         *                                     <li>@ref
-         *                                         gpudb::create_table_external_strategy_definition
-         *                                         "create_table_external_strategy_definition":
-         *                                         The <a
-         *                                         href="../../../rm/concepts/#tier-strategies"
-         *                                         target="_top">tier
-         *                                         strategy</a> for the table
-         *                                         and its columns.
-         *                                     <li>@ref
-         *                                         gpudb::create_table_external_compression_codec
-         *                                         "create_table_external_compression_codec":
-         *                                         The default <a
-         *                                         href="../../../concepts/column_compression/"
-         *                                         target="_top">compression
-         *                                         codec</a> for this table's
-         *                                         columns.
+         *                                         gpudb::create_table_external_type_id
+         *                                         "create_table_external_type_id":
+         *                                         ID of a currently registered
+         *                                         <a
+         *                                         href="../../../concepts/types/"
+         *                                         target="_top">type</a>.
          *                                 </ul>
          *                                 The default value is an empty map.
          * @param[in] options_  Optional parameters.
          *                      <ul>
          *                          <li>@ref
-         *                              gpudb::create_table_external_bad_record_table_name
-         *                              "create_table_external_bad_record_table_name":
-         *                              Name of a table to which records that
-         *                              were rejected are written. The
-         *                              bad-record-table has the following
-         *                              columns: line_number (long),
-         *                              line_rejected (string), error_message
-         *                              (string).  When @ref
-         *                              gpudb::create_table_external_error_handling
-         *                              "error_handling" is @ref
-         *                              gpudb::create_table_external_abort
-         *                              "abort", bad records table is not
-         *                              populated.
+         *                              gpudb::create_table_external_avro_schema
+         *                              "create_table_external_avro_schema":
+         *                              String representing the Avro schema,
+         *                              for data that includes only records
+         *                              (i.e. does not embed its own schema).
+         *                          <li>@ref
+         *                              gpudb::create_table_external_avro_schema_no_inference
+         *                              "create_table_external_avro_schema_no_inference":
+         *                              Create table solely from the Avro
+         *                              schema definition, when @ref
+         *                              gpudb::create_table_external_avro_schema
+         *                              "avro_schema" exists; do not infer from
+         *                              data.
+         *                              Supported values:
+         *                              <ul>
+         *                                  <li>@ref
+         *                                      gpudb::create_table_external_true
+         *                                      "create_table_external_true"
+         *                                  <li>@ref
+         *                                      gpudb::create_table_external_false
+         *                                      "create_table_external_false"
+         *                              </ul>
          *                          <li>@ref
          *                              gpudb::create_table_external_bad_record_table_limit
          *                              "create_table_external_bad_record_table_limit":
@@ -409,6 +418,20 @@ namespace gpudb
          *                              @ref
          *                              gpudb::create_table_external_bad_record_table_limit
          *                              "bad_record_table_limit".
+         *                          <li>@ref
+         *                              gpudb::create_table_external_bad_record_table_name
+         *                              "create_table_external_bad_record_table_name":
+         *                              Name of a table to which records that
+         *                              were rejected are written. The
+         *                              bad-record-table has the following
+         *                              columns: line_number (long),
+         *                              line_rejected (string), error_message
+         *                              (string).  When @ref
+         *                              gpudb::create_table_external_error_handling
+         *                              "error_handling" is @ref
+         *                              gpudb::create_table_external_abort
+         *                              "abort", bad records table is not
+         *                              populated.
          *                          <li>@ref
          *                              gpudb::create_table_external_batch_size
          *                              "create_table_external_batch_size":
@@ -441,76 +464,199 @@ namespace gpudb
          *                              gpudb::create_table_external_columns_to_load
          *                              "create_table_external_columns_to_load":
          *                              Specifies a comma-delimited list of
-         *                              columns from the source data to load.
-         *                              If more than one file is being loaded,
-         *                              this list applies to all files.  Column
-         *                              numbers can be specified discretely or
-         *                              as a range.  For example, a value of
-         *                              '5,7,1..3' will insert values from the
-         *                              fifth column in the source data into
-         *                              the first column in the target table,
-         *                              from the seventh column in the source
-         *                              data into the second column in the
-         *                              target table, and from the first
-         *                              through third columns in the source
-         *                              data into the third through fifth
-         *                              columns in the target table.  If the
-         *                              source data contains a header, column
-         *                              names matching the file header names
-         *                              may be provided instead of column
-         *                              numbers.  If the target table doesn't
-         *                              exist, the table will be created with
-         *                              the columns in this order.  If the
-         *                              target table does exist with columns in
-         *                              a different order than the source data,
-         *                              this list can be used to match the
-         *                              order of the target table.  For
-         *                              example, a value of 'C, B, A' will
-         *                              create a three column table with column
-         *                              C, followed by column B, followed by
-         *                              column A; or will insert those fields
-         *                              in that order into a table created with
-         *                              columns in that order.  If the target
-         *                              table exists, the column names must
-         *                              match the source data field names for a
-         *                              name-mapping to be successful.
-         *                              Mutually exclusive with @ref
+         *                              source-data columns that supply the
+         *                              target table's columns. If more than
+         *                              one file is being loaded, this list
+         *                              applies to all files.  Mutually
+         *                              exclusive with @ref
+         *                              gpudb::create_table_external_columns_to_skip
+         *                              "columns_to_skip".  This list is a
+         *                              positional mapping onto the target
+         *                              table rather than a filter: the i-th
+         *                              entry identifies the source column that
+         *                              feeds the i-th column of the target
+         *                              table.  Entries may be column numbers,
+         *                              column names, or empty.  Column numbers
+         *                              are 1-based, specified discretely or as
+         *                              a range. For example, '5,7,,1..3'
+         *                              inserts the fifth source column into
+         *                              the first target column, the seventh
+         *                              into the second, null into the third,
+         *                              and the first through third into the
+         *                              fourth through sixth. A range may
+         *                              descend ('3..1') to reverse that
+         *                              group's order.  Zero is not a valid
+         *                              column number. Numbers are supported
+         *                              only for delimited-text and Avro
+         *                              sources.  Column names are strings,
+         *                              matching the source-data field names --
+         *                              either the file's header names or the
+         *                              names supplied by @ref
+         *                              gpudb::create_table_external_name_columns_from_file
+         *                              "name_columns_from_file". Requires that
+         *                              the source data have column names.
+         *                              Names are matched case-sensitively, and
+         *                              a name not present in the source will
+         *                              fail.  An empty entry, acting as a
+         *                              placeholder meaning that no source
+         *                              column feeds the corresponding target
+         *                              column.  Numbers and names cannot be
+         *                              mixed: a single non-numeric entry
+         *                              causes the entire list to be
+         *                              interpreted as names.  If the external
+         *                              table has no column definition, it is
+         *                              created with these columns in this
+         *                              order, and the list may name any subset
+         *                              of the source columns.  If the external
+         *                              table has a column definition, the
+         *                              number of entries must equal the
+         *                              table's column count. Use empty entries
+         *                              to pad the list to the table's width.
+         *                              Because the mapping is positional, this
+         *                              option can also reorder source columns
+         *                              into the table's column order -- for
+         *                              example 'C, B, A' for an external table
+         *                              whose columns are C, B, A.  Note:
+         *                              specifying @ref
+         *                              gpudb::create_table_external_columns_to_load
+         *                              "columns_to_load" disables server-side
+         *                              population of target columns that no
+         *                              source column feeds. Such columns
+         *                              receive NULL instead of their default
+         *                              value, 'init_with_now', or
+         *                              'init_with_uuid' value; if the column
+         *                              is non-nullable, the record is
+         *                              rejected. To have unfed target columns
+         *                              take their defaults, omit @ref
+         *                              gpudb::create_table_external_columns_to_load
+         *                              "columns_to_load" and rely on
+         *                              name-based matching, optionally with
+         *                              @ref
          *                              gpudb::create_table_external_columns_to_skip
          *                              "columns_to_skip".
          *                          <li>@ref
          *                              gpudb::create_table_external_columns_to_skip
          *                              "create_table_external_columns_to_skip":
          *                              Specifies a comma-delimited list of
-         *                              columns from the source data to skip.
+         *                              source-data columns to exclude from the
+         *                              load. If more than one file is being
+         *                              loaded, this list applies to all files.
          *                              Mutually exclusive with @ref
          *                              gpudb::create_table_external_columns_to_load
-         *                              "columns_to_load".
+         *                              "columns_to_load".  Entries may be
+         *                              column names matching the source-data
+         *                              field names (the file's header names,
+         *                              or the names supplied by @ref
+         *                              gpudb::create_table_external_name_columns_from_file
+         *                              "name_columns_from_file", matched
+         *                              case-sensitively), or 1-based column
+         *                              numbers. Numbers are supported only for
+         *                              delimited-text sources. Name-based
+         *                              entries require the source data to have
+         *                              column names.  If the external table
+         *                              has no column definition, the
+         *                              non-excluded source columns define the
+         *                              external table's columns, in
+         *                              source-data order.  If the external
+         *                              table has a column definition, the
+         *                              non-excluded source columns are matched
+         *                              to its columns by name,
+         *                              case-insensitively — unlike @ref
+         *                              gpudb::create_table_external_columns_to_load
+         *                              "columns_to_load", this option does not
+         *                              change how that matching is done. The
+         *                              order and number of source columns
+         *                              therefore need not correspond to the
+         *                              external table's columns, and source
+         *                              columns matching none of them need not
+         *                              be listed; they are ignored.  Excluding
+         *                              a source column that corresponds to a
+         *                              target table column causes that target
+         *                              column to be populated from its default
+         *                              value, 'init_with_*' property, or null.
+         *                              This makes @ref
+         *                              gpudb::create_table_external_columns_to_skip
+         *                              "columns_to_skip" the means of
+         *                              preferring a target column's default
+         *                              over a value present in the source
+         *                              data.  If the external table has a
+         *                              column definition and the source data
+         *                              has no column names (no header row and
+         *                              no @ref
+         *                              gpudb::create_table_external_name_columns_from_file
+         *                              "name_columns_from_file"), the
+         *                              non-excluded source columns are matched
+         *                              to its columns by position rather than
+         *                              by name; the source column count must
+         *                              then equal the external table's column
+         *                              count plus the number of columns
+         *                              skipped.
          *                          <li>@ref
          *                              gpudb::create_table_external_compression_type
          *                              "create_table_external_compression_type":
-         *                              Source data compression type.
+         *                              Source data compression type: which
+         *                              files are checked for compression. A
+         *                              checked file compressed as gzip, bzip2,
+         *                              zstd or lz4 is recognized by its format
+         *                              and decompressed; other files are read
+         *                              as is, so a load can mix compressed and
+         *                              uncompressed files. Compressed data
+         *                              that is corrupt or truncated fails the
+         *                              load. Only delimited_text and json
+         *                              files are decompressed; other file
+         *                              types accept only auto and none, and
+         *                              are read as is.
          *                              Supported values:
          *                              <ul>
          *                                  <li>@ref
          *                                      gpudb::create_table_external_none
          *                                      "create_table_external_none":
-         *                                      No compression.
+         *                                      No decompression: files are
+         *                                      read as is.
          *                                  <li>@ref
          *                                      gpudb::create_table_external_auto
          *                                      "create_table_external_auto":
-         *                                      Auto detect compression type.
+         *                                      Decompress files whose names
+         *                                      end in .gz, .bz2, .zst or .lz4.
          *                                  <li>@ref
          *                                      gpudb::create_table_external_gzip
          *                                      "create_table_external_gzip":
-         *                                      gzip file compression.
+         *                                      Check every file, whatever its
+         *                                      name. Named for gzip, but any
+         *                                      supported format is
+         *                                      decompressed.
          *                                  <li>@ref
          *                                      gpudb::create_table_external_bzip2
          *                                      "create_table_external_bzip2":
-         *                                      bzip2 file compression.
+         *                                      Check every file, whatever its
+         *                                      name. Named for bzip2, but any
+         *                                      supported format is
+         *                                      decompressed.
+         *                                  <li>@ref
+         *                                      gpudb::create_table_external_zstd
+         *                                      "create_table_external_zstd":
+         *                                      Check every file, whatever its
+         *                                      name. Named for zstd, but any
+         *                                      supported format is
+         *                                      decompressed.
          *                              </ul>
          *                              The default value is @ref
          *                              gpudb::create_table_external_auto
          *                              "create_table_external_auto".
+         *                          <li>@ref
+         *                              gpudb::create_table_external_datalake_catalog
+         *                              "create_table_external_datalake_catalog":
+         *                              Name of an existing datalake(iceberg)
+         *                              catalog used in loading files.
+         *                          <li>@ref
+         *                              gpudb::create_table_external_datalake_path
+         *                              "create_table_external_datalake_path":
+         *                              Path of datalake(iceberg) object.
+         *                          <li>@ref
+         *                              gpudb::create_table_external_datalake_snapshot
+         *                              "create_table_external_datalake_snapshot":
+         *                              Snapshot ID of datalake(iceberg)
+         *                              object.
          *                          <li>@ref
          *                              gpudb::create_table_external_datasource_name
          *                              "create_table_external_datasource_name":
@@ -566,19 +712,31 @@ namespace gpudb
          *                              to interpret text as "05/04/2000
          *                              12:12:11".
          *                          <li>@ref
-         *                              gpudb::create_table_external_datalake_catalog
-         *                              "create_table_external_datalake_catalog":
-         *                              Name of an existing datalake(iceberg)
-         *                              catalog used in loading files.
-         *                          <li>@ref
-         *                              gpudb::create_table_external_datalake_path
-         *                              "create_table_external_datalake_path":
-         *                              Path of datalake(iceberg) object.
-         *                          <li>@ref
-         *                              gpudb::create_table_external_datalake_snapshot
-         *                              "create_table_external_datalake_snapshot":
-         *                              Snapshot ID of datalake(iceberg)
-         *                              object.
+         *                              gpudb::create_table_external_enable_inplace_updates
+         *                              "create_table_external_enable_inplace_updates":
+         *                              Applies only when upserting (when
+         *                              update_on_existing_pk is true). If set
+         *                              to true (the default), an existing
+         *                              record matched by primary key is
+         *                              modified in place. If set to false, the
+         *                              matched record is updated by deleting
+         *                              it and inserting a replacement (delete
+         *                              and insert), which prevents the change
+         *                              from being reflected in dependent
+         *                              materialized views until they are
+         *                              refreshed.
+         *                              Supported values:
+         *                              <ul>
+         *                                  <li>@ref
+         *                                      gpudb::create_table_external_true
+         *                                      "create_table_external_true"
+         *                                  <li>@ref
+         *                                      gpudb::create_table_external_false
+         *                                      "create_table_external_false"
+         *                              </ul>
+         *                              The default value is @ref
+         *                              gpudb::create_table_external_true
+         *                              "create_table_external_true".
          *                          <li>@ref
          *                              gpudb::create_table_external_error_handling
          *                              "create_table_external_error_handling":
@@ -600,7 +758,9 @@ namespace gpudb
          *                                  <li>@ref
          *                                      gpudb::create_table_external_ignore_bad_records
          *                                      "create_table_external_ignore_bad_records":
-         *                                      Alias for skip.
+         *                                      Deprecated. Alias for @ref
+         *                                      gpudb::create_table_external_skip
+         *                                      "skip".
          *                                  <li>@ref
          *                                      gpudb::create_table_external_abort
          *                                      "create_table_external_abort":
@@ -936,6 +1096,11 @@ namespace gpudb
          *                              Apply an offset to Avro local timestamp
          *                              columns.
          *                          <li>@ref
+         *                              gpudb::create_table_external_max_consecutive_invalid_schema_failure
+         *                              "create_table_external_max_consecutive_invalid_schema_failure":
+         *                              Max records to skip due to schema
+         *                              related errors, before failing.
+         *                          <li>@ref
          *                              gpudb::create_table_external_max_records_to_load
          *                              "create_table_external_max_records_to_load":
          *                              Limit the number of records to load in
@@ -952,31 +1117,58 @@ namespace gpudb
          *                              "create_table_external_name_columns_from_file":
          *                              Specifies a comma-delimited list of
          *                              column names to be used as the
-         *                              source-data column names.  If the file
-         *                              has a header row (i.e., @ref
+         *                              source-data column names. Supported for
+         *                              delimited-text sources only.  The i-th
+         *                              name in this list applies to the i-th
+         *                              column in the file. If the file has a
+         *                              header row (i.e., @ref
          *                              gpudb::create_table_external_text_has_header
          *                              "text_has_header" is @ref
          *                              gpudb::create_table_external_true
          *                              "true"), these names override the
-         *                              file's header names.  If the file has
-         *                              no header row, these names are used as
-         *                              the source-data column names. Either
-         *                              way, the i-th name in this list applies
-         *                              to the i-th column in the file,
-         *                              enabling name-based matching against
-         *                              the target table's columns (and use
-         *                              with @ref
+         *                              file's header names. If the file has no
+         *                              header row, these names become the
+         *                              source-data column names.  Naming the
+         *                              source columns enables name-based
+         *                              matching against the target table's
+         *                              columns, and permits name-based @ref
          *                              gpudb::create_table_external_columns_to_load
          *                              "columns_to_load" / @ref
          *                              gpudb::create_table_external_columns_to_skip
-         *                              "columns_to_skip").
+         *                              "columns_to_skip", which otherwise
+         *                              require a header row.  Note: for a
+         *                              source with no header row, supplying
+         *                              this option changes how source columns
+         *                              are matched to target columns -- from
+         *                              positional matching to matching by
+         *                              name. Target columns with no matching
+         *                              source column are then populated from
+         *                              their defaults or null rather than
+         *                              being filled positionally.  The list is
+         *                              not validated against the file's actual
+         *                              column count. If it is shorter, the
+         *                              trailing source columns are left
+         *                              unnamed.
          *                          <li>@ref
          *                              gpudb::create_table_external_num_tasks_per_rank
          *                              "create_table_external_num_tasks_per_rank":
          *                              Number of tasks for reading file per
          *                              rank. Default will be system
-         *                              configuration parameter,
-         *                              external_file_reader_num_tasks.
+         *                              configuration parameter, <a
+         *                              href="../../../config/#config-main-external-files"
+         *                              target="_top">external_file_reader_num_tasks</a>.
+         *                          <li>@ref
+         *                              gpudb::create_table_external_pk_conflict_predicate_higher
+         *                              "create_table_external_pk_conflict_predicate_higher":
+         *                              The record with higher value for the
+         *                              column resolves the primary-key insert
+         *                              conflict. The default value is ''.
+         *                          <li>@ref
+         *                              gpudb::create_table_external_pk_conflict_predicate_lower
+         *                              "create_table_external_pk_conflict_predicate_lower":
+         *                              The record with lower value for the
+         *                              column resolves the primary-key insert
+         *                              conflict. The default value is ''.
          *                          <li>@ref
          *                              gpudb::create_table_external_poll_interval
          *                              "create_table_external_poll_interval":
@@ -1026,6 +1218,32 @@ namespace gpudb
          *                              gpudb::create_table_external_manual
          *                              "create_table_external_manual".
          *                          <li>@ref
+         *                              gpudb::create_table_external_remote_query
+         *                              "create_table_external_remote_query":
+         *                              Remote SQL query from which data will
+         *                              be sourced.
+         *                          <li>@ref
+         *                              gpudb::create_table_external_remote_query_filter_column
+         *                              "create_table_external_remote_query_filter_column":
+         *                              Name of column to be used for splitting
+         *                              @ref
+         *                              gpudb::create_table_external_remote_query
+         *                              "remote_query" into multiple
+         *                              sub-queries using the data distribution
+         *                              of given column.
+         *                          <li>@ref
+         *                              gpudb::create_table_external_remote_query_increasing_column
+         *                              "create_table_external_remote_query_increasing_column":
+         *                              Column on subscribed remote query
+         *                              result that will increase for new
+         *                              records (e.g., TIMESTAMP).
+         *                          <li>@ref
+         *                              gpudb::create_table_external_remote_query_partition_column
+         *                              "create_table_external_remote_query_partition_column":
+         *                              Alias name for @ref
+         *                              gpudb::create_table_external_remote_query_filter_column
+         *                              "remote_query_filter_column".
+         *                          <li>@ref
          *                              gpudb::create_table_external_schema_registry_connection_retries
          *                              "create_table_external_schema_registry_connection_retries":
          *                              Confluent Schema registry connection
@@ -1040,11 +1258,6 @@ namespace gpudb
          *                              "create_table_external_schema_registry_max_consecutive_connection_failures":
          *                              Max records to skip due to SR
          *                              connection failures, before failing.
-         *                          <li>@ref
-         *                              gpudb::create_table_external_max_consecutive_invalid_schema_failure
-         *                              "create_table_external_max_consecutive_invalid_schema_failure":
-         *                              Max records to skip due to schema
-         *                              related errors, before failing.
          *                          <li>@ref
          *                              gpudb::create_table_external_schema_registry_schema_name
          *                              "create_table_external_schema_registry_schema_name":
@@ -1344,58 +1557,6 @@ namespace gpudb
          *                              gpudb::create_table_external_speed
          *                              "create_table_external_speed".
          *                          <li>@ref
-         *                              gpudb::create_table_external_remote_query
-         *                              "create_table_external_remote_query":
-         *                              Remote SQL query from which data will
-         *                              be sourced.
-         *                          <li>@ref
-         *                              gpudb::create_table_external_remote_query_filter_column
-         *                              "create_table_external_remote_query_filter_column":
-         *                              Name of column to be used for splitting
-         *                              @ref
-         *                              gpudb::create_table_external_remote_query
-         *                              "remote_query" into multiple
-         *                              sub-queries using the data distribution
-         *                              of given column.
-         *                          <li>@ref
-         *                              gpudb::create_table_external_remote_query_increasing_column
-         *                              "create_table_external_remote_query_increasing_column":
-         *                              Column on subscribed remote query
-         *                              result that will increase for new
-         *                              records (e.g., TIMESTAMP).
-         *                          <li>@ref
-         *                              gpudb::create_table_external_remote_query_partition_column
-         *                              "create_table_external_remote_query_partition_column":
-         *                              Alias name for @ref
-         *                              gpudb::create_table_external_remote_query_filter_column
-         *                              "remote_query_filter_column".
-         *                          <li>@ref
-         *                              gpudb::create_table_external_enable_inplace_updates
-         *                              "create_table_external_enable_inplace_updates":
-         *                              Applies only when upserting (when
-         *                              update_on_existing_pk is true). If set
-         *                              to true (the default), an existing
-         *                              record matched by primary key is
-         *                              modified in place. If set to false, the
-         *                              matched record is updated by deleting
-         *                              it and inserting a replacement (delete
-         *                              and insert), which prevents the change
-         *                              from being reflected in dependent
-         *                              materialized views until they are
-         *                              refreshed.
-         *                              Supported values:
-         *                              <ul>
-         *                                  <li>@ref
-         *                                      gpudb::create_table_external_true
-         *                                      "create_table_external_true"
-         *                                  <li>@ref
-         *                                      gpudb::create_table_external_false
-         *                                      "create_table_external_false"
-         *                              </ul>
-         *                              The default value is @ref
-         *                              gpudb::create_table_external_true
-         *                              "create_table_external_true".
-         *                          <li>@ref
          *                              gpudb::create_table_external_update_on_existing_pk
          *                              "create_table_external_update_on_existing_pk":
          *                              Specifies the record collision policy
@@ -1503,16 +1664,40 @@ namespace gpudb
          * "GPUdb::createTable", allowing the structure of the table to be
          * defined independently of the data source.
          * <ul>
-         *     <li>@ref gpudb::create_table_external_type_id
-         *         "create_table_external_type_id": ID of a currently
-         *         registered <a href="../../../concepts/types/"
-         *         target="_top">type</a>.
-         *     <li>@ref gpudb::create_table_external_no_error_if_exists
-         *         "create_table_external_no_error_if_exists": If @ref
-         *         gpudb::create_table_external_true "true", prevents an error
-         *         from occurring if the table already exists and is of the
-         *         given type.  If a table with the same name but a different
-         *         type exists, it is still an error.
+         *     <li>@ref gpudb::create_table_external_chunk_column_max_memory
+         *         "create_table_external_chunk_column_max_memory": Indicates
+         *         the target maximum data size for each column in a chunk to
+         *         be used for this table.
+         *     <li>@ref gpudb::create_table_external_chunk_max_memory
+         *         "create_table_external_chunk_max_memory": Indicates the
+         *         target maximum data size for all columns in a chunk to be
+         *         used for this table.
+         *     <li>@ref gpudb::create_table_external_chunk_size
+         *         "create_table_external_chunk_size": Indicates the number of
+         *         records per chunk to be used for this table.
+         *     <li>@ref gpudb::create_table_external_compression_codec
+         *         "create_table_external_compression_codec": The default <a
+         *         href="../../../concepts/column_compression/"
+         *         target="_top">compression codec</a> for this table's
+         *         columns.
+         *     <li>@ref gpudb::create_table_external_foreign_keys
+         *         "create_table_external_foreign_keys": Semicolon-separated
+         *         list of <a href="../../../concepts/tables/#foreign-keys"
+         *         target="_top">foreign keys</a>, of the format
+         *         '(source_column_name [, ...]) references
+         *         target_table_name(primary_key_column_name [, ...]) [as
+         *         foreign_key_name]'.
+         *     <li>@ref gpudb::create_table_external_foreign_shard_key
+         *         "create_table_external_foreign_shard_key": Foreign shard key
+         *         of the format 'source_column references shard_by_column from
+         *         target_table(primary_key_column)'.
+         *     <li>@ref gpudb::create_table_external_is_automatic_partition
+         *         "create_table_external_is_automatic_partition": If @ref
+         *         gpudb::create_table_external_true "true", a new partition
+         *         will be created for values which don't fall into an existing
+         *         partition.  Currently, only supported for <a
+         *         href="../../../concepts/tables/#partitioning-by-list"
+         *         target="_top">list partitions</a>.
          *         Supported values:
          *         <ul>
          *             <li>@ref gpudb::create_table_external_true
@@ -1550,17 +1735,62 @@ namespace gpudb
          *         </ul>
          *         The default value is @ref gpudb::create_table_external_false
          *         "create_table_external_false".
-         *     <li>@ref gpudb::create_table_external_foreign_keys
-         *         "create_table_external_foreign_keys": Semicolon-separated
-         *         list of <a href="../../../concepts/tables/#foreign-keys"
-         *         target="_top">foreign keys</a>, of the format
-         *         '(source_column_name [, ...]) references
-         *         target_table_name(primary_key_column_name [, ...]) [as
-         *         foreign_key_name]'.
-         *     <li>@ref gpudb::create_table_external_foreign_shard_key
-         *         "create_table_external_foreign_shard_key": Foreign shard key
-         *         of the format 'source_column references shard_by_column from
-         *         target_table(primary_key_column)'.
+         *     <li>@ref gpudb::create_table_external_is_result_table
+         *         "create_table_external_is_result_table": Indicates whether
+         *         the table is a <a
+         *         href="../../../concepts/tables_memory_only/"
+         *         target="_top">memory-only table</a>. A result table cannot
+         *         contain columns with text_search <a
+         *         href="../../../concepts/types/#data-handling"
+         *         target="_top">data-handling</a>, and it will not be retained
+         *         if the server is restarted.
+         *         Supported values:
+         *         <ul>
+         *             <li>@ref gpudb::create_table_external_true
+         *                 "create_table_external_true"
+         *             <li>@ref gpudb::create_table_external_false
+         *                 "create_table_external_false"
+         *         </ul>
+         *         The default value is @ref gpudb::create_table_external_false
+         *         "create_table_external_false".
+         *     <li>@ref gpudb::create_table_external_no_error_if_exists
+         *         "create_table_external_no_error_if_exists": If @ref
+         *         gpudb::create_table_external_true "true", prevents an error
+         *         from occurring if the table already exists and is of the
+         *         given type.  If a table with the same name but a different
+         *         type exists, it is still an error.
+         *         Supported values:
+         *         <ul>
+         *             <li>@ref gpudb::create_table_external_true
+         *                 "create_table_external_true"
+         *             <li>@ref gpudb::create_table_external_false
+         *                 "create_table_external_false"
+         *         </ul>
+         *         The default value is @ref gpudb::create_table_external_false
+         *         "create_table_external_false".
+         *     <li>@ref gpudb::create_table_external_partition_definitions
+         *         "create_table_external_partition_definitions":
+         *         Comma-separated list of partition definitions, whose format
+         *         depends on the choice of @ref
+         *         gpudb::create_table_external_partition_type
+         *         "partition_type".  See <a
+         *         href="../../../concepts/tables/#partitioning-by-range"
+         *         target="_top">range partitioning</a>, <a
+         *         href="../../../concepts/tables/#partitioning-by-interval"
+         *         target="_top">interval partitioning</a>, <a
+         *         href="../../../concepts/tables/#partitioning-by-list"
+         *         target="_top">list partitioning</a>, <a
+         *         href="../../../concepts/tables/#partitioning-by-hash"
+         *         target="_top">hash partitioning</a>, or <a
+         *         href="../../../concepts/tables/#partitioning-by-series"
+         *         target="_top">series partitioning</a> for example formats.
+         *     <li>@ref gpudb::create_table_external_partition_keys
+         *         "create_table_external_partition_keys": Comma-separated list
+         *         of partition keys, which are the columns or column
+         *         expressions by which records will be assigned to partitions
+         *         defined by @ref
+         *         gpudb::create_table_external_partition_definitions
+         *         "partition_definitions".
          *     <li>@ref gpudb::create_table_external_partition_type
          *         "create_table_external_partition_type": <a
          *         href="../../../concepts/tables/#partitioning"
@@ -1588,88 +1818,19 @@ namespace gpudb
          *                 href="../../../concepts/tables/#partitioning-by-series"
          *                 target="_top">series partitioning</a>.
          *         </ul>
-         *     <li>@ref gpudb::create_table_external_partition_keys
-         *         "create_table_external_partition_keys": Comma-separated list
-         *         of partition keys, which are the columns or column
-         *         expressions by which records will be assigned to partitions
-         *         defined by @ref
-         *         gpudb::create_table_external_partition_definitions
-         *         "partition_definitions".
-         *     <li>@ref gpudb::create_table_external_partition_definitions
-         *         "create_table_external_partition_definitions":
-         *         Comma-separated list of partition definitions, whose format
-         *         depends on the choice of @ref
-         *         gpudb::create_table_external_partition_type
-         *         "partition_type".  See <a
-         *         href="../../../concepts/tables/#partitioning-by-range"
-         *         target="_top">range partitioning</a>, <a
-         *         href="../../../concepts/tables/#partitioning-by-interval"
-         *         target="_top">interval partitioning</a>, <a
-         *         href="../../../concepts/tables/#partitioning-by-list"
-         *         target="_top">list partitioning</a>, <a
-         *         href="../../../concepts/tables/#partitioning-by-hash"
-         *         target="_top">hash partitioning</a>, or <a
-         *         href="../../../concepts/tables/#partitioning-by-series"
-         *         target="_top">series partitioning</a> for example formats.
-         *     <li>@ref gpudb::create_table_external_is_automatic_partition
-         *         "create_table_external_is_automatic_partition": If @ref
-         *         gpudb::create_table_external_true "true", a new partition
-         *         will be created for values which don't fall into an existing
-         *         partition.  Currently, only supported for <a
-         *         href="../../../concepts/tables/#partitioning-by-list"
-         *         target="_top">list partitions</a>.
-         *         Supported values:
-         *         <ul>
-         *             <li>@ref gpudb::create_table_external_true
-         *                 "create_table_external_true"
-         *             <li>@ref gpudb::create_table_external_false
-         *                 "create_table_external_false"
-         *         </ul>
-         *         The default value is @ref gpudb::create_table_external_false
-         *         "create_table_external_false".
-         *     <li>@ref gpudb::create_table_external_ttl
-         *         "create_table_external_ttl": Sets the <a
-         *         href="../../../concepts/ttl/" target="_top">TTL</a> of the
-         *         table specified in @ref tableName.
-         *     <li>@ref gpudb::create_table_external_chunk_size
-         *         "create_table_external_chunk_size": Indicates the number of
-         *         records per chunk to be used for this table.
-         *     <li>@ref gpudb::create_table_external_chunk_column_max_memory
-         *         "create_table_external_chunk_column_max_memory": Indicates
-         *         the target maximum data size for each column in a chunk to
-         *         be used for this table.
-         *     <li>@ref gpudb::create_table_external_chunk_max_memory
-         *         "create_table_external_chunk_max_memory": Indicates the
-         *         target maximum data size for all columns in a chunk to be
-         *         used for this table.
-         *     <li>@ref gpudb::create_table_external_is_result_table
-         *         "create_table_external_is_result_table": Indicates whether
-         *         the table is a <a
-         *         href="../../../concepts/tables_memory_only/"
-         *         target="_top">memory-only table</a>. A result table cannot
-         *         contain columns with text_search <a
-         *         href="../../../concepts/types/#data-handling"
-         *         target="_top">data-handling</a>, and it will not be retained
-         *         if the server is restarted.
-         *         Supported values:
-         *         <ul>
-         *             <li>@ref gpudb::create_table_external_true
-         *                 "create_table_external_true"
-         *             <li>@ref gpudb::create_table_external_false
-         *                 "create_table_external_false"
-         *         </ul>
-         *         The default value is @ref gpudb::create_table_external_false
-         *         "create_table_external_false".
          *     <li>@ref gpudb::create_table_external_strategy_definition
          *         "create_table_external_strategy_definition": The <a
          *         href="../../../rm/concepts/#tier-strategies"
          *         target="_top">tier strategy</a> for the table and its
          *         columns.
-         *     <li>@ref gpudb::create_table_external_compression_codec
-         *         "create_table_external_compression_codec": The default <a
-         *         href="../../../concepts/column_compression/"
-         *         target="_top">compression codec</a> for this table's
-         *         columns.
+         *     <li>@ref gpudb::create_table_external_ttl
+         *         "create_table_external_ttl": Sets the <a
+         *         href="../../../concepts/ttl/" target="_top">TTL</a> of the
+         *         table specified in @ref tableName.
+         *     <li>@ref gpudb::create_table_external_type_id
+         *         "create_table_external_type_id": ID of a currently
+         *         registered <a href="../../../concepts/types/"
+         *         target="_top">type</a>.
          * </ul>
          * The default value is an empty map.
          */
@@ -1678,14 +1839,22 @@ namespace gpudb
         /**
          * Optional parameters.
          * <ul>
-         *     <li>@ref gpudb::create_table_external_bad_record_table_name
-         *         "create_table_external_bad_record_table_name": Name of a
-         *         table to which records that were rejected are written. The
-         *         bad-record-table has the following columns: line_number
-         *         (long), line_rejected (string), error_message (string).
-         *         When @ref gpudb::create_table_external_error_handling
-         *         "error_handling" is @ref gpudb::create_table_external_abort
-         *         "abort", bad records table is not populated.
+         *     <li>@ref gpudb::create_table_external_avro_schema
+         *         "create_table_external_avro_schema": String representing the
+         *         Avro schema, for data that includes only records (i.e. does
+         *         not embed its own schema).
+         *     <li>@ref gpudb::create_table_external_avro_schema_no_inference
+         *         "create_table_external_avro_schema_no_inference": Create
+         *         table solely from the Avro schema definition, when @ref
+         *         gpudb::create_table_external_avro_schema "avro_schema"
+         *         exists; do not infer from data.
+         *         Supported values:
+         *         <ul>
+         *             <li>@ref gpudb::create_table_external_true
+         *                 "create_table_external_true"
+         *             <li>@ref gpudb::create_table_external_false
+         *                 "create_table_external_false"
+         *         </ul>
          *     <li>@ref gpudb::create_table_external_bad_record_table_limit
          *         "create_table_external_bad_record_table_limit": A positive
          *         integer indicating the maximum number of records that can be
@@ -1702,6 +1871,14 @@ namespace gpudb
          *         rank is limited to @ref
          *         gpudb::create_table_external_bad_record_table_limit
          *         "bad_record_table_limit".
+         *     <li>@ref gpudb::create_table_external_bad_record_table_name
+         *         "create_table_external_bad_record_table_name": Name of a
+         *         table to which records that were rejected are written. The
+         *         bad-record-table has the following columns: line_number
+         *         (long), line_rejected (string), error_message (string).
+         *         When @ref gpudb::create_table_external_error_handling
+         *         "error_handling" is @ref gpudb::create_table_external_abort
+         *         "abort", bad records table is not populated.
          *     <li>@ref gpudb::create_table_external_batch_size
          *         "create_table_external_batch_size": Number of records to
          *         insert per batch when inserting data. The default value is
@@ -1722,54 +1899,133 @@ namespace gpudb
          *         "default_column_formats" for valid format syntax.
          *     <li>@ref gpudb::create_table_external_columns_to_load
          *         "create_table_external_columns_to_load": Specifies a
-         *         comma-delimited list of columns from the source data to
-         *         load.  If more than one file is being loaded, this list
-         *         applies to all files.  Column numbers can be specified
-         *         discretely or as a range.  For example, a value of
-         *         '5,7,1..3' will insert values from the fifth column in the
-         *         source data into the first column in the target table, from
-         *         the seventh column in the source data into the second column
-         *         in the target table, and from the first through third
-         *         columns in the source data into the third through fifth
-         *         columns in the target table.  If the source data contains a
-         *         header, column names matching the file header names may be
-         *         provided instead of column numbers.  If the target table
-         *         doesn't exist, the table will be created with the columns in
-         *         this order.  If the target table does exist with columns in
-         *         a different order than the source data, this list can be
-         *         used to match the order of the target table.  For example, a
-         *         value of 'C, B, A' will create a three column table with
-         *         column C, followed by column B, followed by column A; or
-         *         will insert those fields in that order into a table created
-         *         with columns in that order.  If the target table exists, the
-         *         column names must match the source data field names for a
-         *         name-mapping to be successful.  Mutually exclusive with @ref
+         *         comma-delimited list of source-data columns that supply the
+         *         target table's columns. If more than one file is being
+         *         loaded, this list applies to all files.  Mutually exclusive
+         *         with @ref gpudb::create_table_external_columns_to_skip
+         *         "columns_to_skip".  This list is a positional mapping onto
+         *         the target table rather than a filter: the i-th entry
+         *         identifies the source column that feeds the i-th column of
+         *         the target table.  Entries may be column numbers, column
+         *         names, or empty.  Column numbers are 1-based, specified
+         *         discretely or as a range. For example, '5,7,,1..3' inserts
+         *         the fifth source column into the first target column, the
+         *         seventh into the second, null into the third, and the first
+         *         through third into the fourth through sixth. A range may
+         *         descend ('3..1') to reverse that group's order.  Zero is not
+         *         a valid column number. Numbers are supported only for
+         *         delimited-text and Avro sources.  Column names are strings,
+         *         matching the source-data field names -- either the file's
+         *         header names or the names supplied by @ref
+         *         gpudb::create_table_external_name_columns_from_file
+         *         "name_columns_from_file". Requires that the source data have
+         *         column names. Names are matched case-sensitively, and a name
+         *         not present in the source will fail.  An empty entry, acting
+         *         as a placeholder meaning that no source column feeds the
+         *         corresponding target column.  Numbers and names cannot be
+         *         mixed: a single non-numeric entry causes the entire list to
+         *         be interpreted as names.  If the external table has no
+         *         column definition, it is created with these columns in this
+         *         order, and the list may name any subset of the source
+         *         columns.  If the external table has a column definition, the
+         *         number of entries must equal the table's column count. Use
+         *         empty entries to pad the list to the table's width. Because
+         *         the mapping is positional, this option can also reorder
+         *         source columns into the table's column order -- for example
+         *         'C, B, A' for an external table whose columns are C, B, A.
+         *         Note: specifying @ref
+         *         gpudb::create_table_external_columns_to_load
+         *         "columns_to_load" disables server-side population of target
+         *         columns that no source column feeds. Such columns receive
+         *         NULL instead of their default value, 'init_with_now', or
+         *         'init_with_uuid' value; if the column is non-nullable, the
+         *         record is rejected. To have unfed target columns take their
+         *         defaults, omit @ref
+         *         gpudb::create_table_external_columns_to_load
+         *         "columns_to_load" and rely on name-based matching,
+         *         optionally with @ref
          *         gpudb::create_table_external_columns_to_skip
          *         "columns_to_skip".
          *     <li>@ref gpudb::create_table_external_columns_to_skip
          *         "create_table_external_columns_to_skip": Specifies a
-         *         comma-delimited list of columns from the source data to
-         *         skip.  Mutually exclusive with @ref
+         *         comma-delimited list of source-data columns to exclude from
+         *         the load. If more than one file is being loaded, this list
+         *         applies to all files.  Mutually exclusive with @ref
          *         gpudb::create_table_external_columns_to_load
-         *         "columns_to_load".
+         *         "columns_to_load".  Entries may be column names matching the
+         *         source-data field names (the file's header names, or the
+         *         names supplied by @ref
+         *         gpudb::create_table_external_name_columns_from_file
+         *         "name_columns_from_file", matched case-sensitively), or
+         *         1-based column numbers. Numbers are supported only for
+         *         delimited-text sources. Name-based entries require the
+         *         source data to have column names.  If the external table has
+         *         no column definition, the non-excluded source columns define
+         *         the external table's columns, in source-data order.  If the
+         *         external table has a column definition, the non-excluded
+         *         source columns are matched to its columns by name,
+         *         case-insensitively — unlike @ref
+         *         gpudb::create_table_external_columns_to_load
+         *         "columns_to_load", this option does not change how that
+         *         matching is done. The order and number of source columns
+         *         therefore need not correspond to the external table's
+         *         columns, and source columns matching none of them need not
+         *         be listed; they are ignored.  Excluding a source column that
+         *         corresponds to a target table column causes that target
+         *         column to be populated from its default value, 'init_with_*'
+         *         property, or null.  This makes @ref
+         *         gpudb::create_table_external_columns_to_skip
+         *         "columns_to_skip" the means of preferring a target column's
+         *         default over a value present in the source data.  If the
+         *         external table has a column definition and the source data
+         *         has no column names (no header row and no @ref
+         *         gpudb::create_table_external_name_columns_from_file
+         *         "name_columns_from_file"), the non-excluded source columns
+         *         are matched to its columns by position rather than by name;
+         *         the source column count must then equal the external table's
+         *         column count plus the number of columns skipped.
          *     <li>@ref gpudb::create_table_external_compression_type
          *         "create_table_external_compression_type": Source data
-         *         compression type.
+         *         compression type: which files are checked for compression. A
+         *         checked file compressed as gzip, bzip2, zstd or lz4 is
+         *         recognized by its format and decompressed; other files are
+         *         read as is, so a load can mix compressed and uncompressed
+         *         files. Compressed data that is corrupt or truncated fails
+         *         the load. Only delimited_text and json files are
+         *         decompressed; other file types accept only auto and none,
+         *         and are read as is.
          *         Supported values:
          *         <ul>
          *             <li>@ref gpudb::create_table_external_none
-         *                 "create_table_external_none": No compression.
+         *                 "create_table_external_none": No decompression:
+         *                 files are read as is.
          *             <li>@ref gpudb::create_table_external_auto
-         *                 "create_table_external_auto": Auto detect
-         *                 compression type.
+         *                 "create_table_external_auto": Decompress files whose
+         *                 names end in .gz, .bz2, .zst or .lz4.
          *             <li>@ref gpudb::create_table_external_gzip
-         *                 "create_table_external_gzip": gzip file compression.
+         *                 "create_table_external_gzip": Check every file,
+         *                 whatever its name. Named for gzip, but any supported
+         *                 format is decompressed.
          *             <li>@ref gpudb::create_table_external_bzip2
-         *                 "create_table_external_bzip2": bzip2 file
-         *                 compression.
+         *                 "create_table_external_bzip2": Check every file,
+         *                 whatever its name. Named for bzip2, but any
+         *                 supported format is decompressed.
+         *             <li>@ref gpudb::create_table_external_zstd
+         *                 "create_table_external_zstd": Check every file,
+         *                 whatever its name. Named for zstd, but any supported
+         *                 format is decompressed.
          *         </ul>
          *         The default value is @ref gpudb::create_table_external_auto
          *         "create_table_external_auto".
+         *     <li>@ref gpudb::create_table_external_datalake_catalog
+         *         "create_table_external_datalake_catalog": Name of an
+         *         existing datalake(iceberg) catalog used in loading files.
+         *     <li>@ref gpudb::create_table_external_datalake_path
+         *         "create_table_external_datalake_path": Path of
+         *         datalake(iceberg) object.
+         *     <li>@ref gpudb::create_table_external_datalake_snapshot
+         *         "create_table_external_datalake_snapshot": Snapshot ID of
+         *         datalake(iceberg) object.
          *     <li>@ref gpudb::create_table_external_datasource_name
          *         "create_table_external_datasource_name": Name of an existing
          *         external data source from which data file(s) specified in
@@ -1804,15 +2060,24 @@ namespace gpudb
          *         control character requirements. For example, '{"datetime" :
          *         "%m/%d/%Y %H:%M:%S" }' would be used to interpret text as
          *         "05/04/2000 12:12:11".
-         *     <li>@ref gpudb::create_table_external_datalake_catalog
-         *         "create_table_external_datalake_catalog": Name of an
-         *         existing datalake(iceberg) catalog used in loading files.
-         *     <li>@ref gpudb::create_table_external_datalake_path
-         *         "create_table_external_datalake_path": Path of
-         *         datalake(iceberg) object.
-         *     <li>@ref gpudb::create_table_external_datalake_snapshot
-         *         "create_table_external_datalake_snapshot": Snapshot ID of
-         *         datalake(iceberg) object.
+         *     <li>@ref gpudb::create_table_external_enable_inplace_updates
+         *         "create_table_external_enable_inplace_updates": Applies only
+         *         when upserting (when update_on_existing_pk is true). If set
+         *         to true (the default), an existing record matched by primary
+         *         key is modified in place. If set to false, the matched
+         *         record is updated by deleting it and inserting a replacement
+         *         (delete and insert), which prevents the change from being
+         *         reflected in dependent materialized views until they are
+         *         refreshed.
+         *         Supported values:
+         *         <ul>
+         *             <li>@ref gpudb::create_table_external_true
+         *                 "create_table_external_true"
+         *             <li>@ref gpudb::create_table_external_false
+         *                 "create_table_external_false"
+         *         </ul>
+         *         The default value is @ref gpudb::create_table_external_true
+         *         "create_table_external_true".
          *     <li>@ref gpudb::create_table_external_error_handling
          *         "create_table_external_error_handling": Specifies how errors
          *         should be handled upon insertion.
@@ -1827,8 +2092,9 @@ namespace gpudb
          *                 "create_table_external_skip": Malformed records are
          *                 skipped.
          *             <li>@ref gpudb::create_table_external_ignore_bad_records
-         *                 "create_table_external_ignore_bad_records": Alias
-         *                 for skip.
+         *                 "create_table_external_ignore_bad_records":
+         *                 Deprecated. Alias for @ref
+         *                 gpudb::create_table_external_skip "skip".
          *             <li>@ref gpudb::create_table_external_abort
          *                 "create_table_external_abort": Stops current
          *                 insertion and aborts entire operation when an error
@@ -2057,6 +2323,11 @@ namespace gpudb
          *     <li>@ref gpudb::create_table_external_local_time_offset
          *         "create_table_external_local_time_offset": Apply an offset
          *         to Avro local timestamp columns.
+         *     <li>@ref
+         *         gpudb::create_table_external_max_consecutive_invalid_schema_failure
+         *         "create_table_external_max_consecutive_invalid_schema_failure":
+         *         Max records to skip due to schema related errors, before
+         *         failing.
          *     <li>@ref gpudb::create_table_external_max_records_to_load
          *         "create_table_external_max_records_to_load": Limit the
          *         number of records to load in this request: if this number is
@@ -2068,22 +2339,44 @@ namespace gpudb
          *     <li>@ref gpudb::create_table_external_name_columns_from_file
          *         "create_table_external_name_columns_from_file": Specifies a
          *         comma-delimited list of column names to be used as the
-         *         source-data column names.  If the file has a header row
-         *         (i.e., @ref gpudb::create_table_external_text_has_header
+         *         source-data column names. Supported for delimited-text
+         *         sources only.  The i-th name in this list applies to the
+         *         i-th column in the file. If the file has a header row (i.e.,
+         *         @ref gpudb::create_table_external_text_has_header
          *         "text_has_header" is @ref gpudb::create_table_external_true
-         *         "true"), these names override the file's header names.  If
-         *         the file has no header row, these names are used as the
-         *         source-data column names. Either way, the i-th name in this
-         *         list applies to the i-th column in the file, enabling
-         *         name-based matching against the target table's columns (and
-         *         use with @ref gpudb::create_table_external_columns_to_load
+         *         "true"), these names override the file's header names. If
+         *         the file has no header row, these names become the
+         *         source-data column names.  Naming the source columns enables
+         *         name-based matching against the target table's columns, and
+         *         permits name-based @ref
+         *         gpudb::create_table_external_columns_to_load
          *         "columns_to_load" / @ref
          *         gpudb::create_table_external_columns_to_skip
-         *         "columns_to_skip").
+         *         "columns_to_skip", which otherwise require a header row.
+         *         Note: for a source with no header row, supplying this option
+         *         changes how source columns are matched to target columns --
+         *         from positional matching to matching by name. Target columns
+         *         with no matching source column are then populated from their
+         *         defaults or null rather than being filled positionally.  The
+         *         list is not validated against the file's actual column
+         *         count. If it is shorter, the trailing source columns are
+         *         left unnamed.
          *     <li>@ref gpudb::create_table_external_num_tasks_per_rank
          *         "create_table_external_num_tasks_per_rank": Number of tasks
          *         for reading file per rank. Default will be system
-         *         configuration parameter, external_file_reader_num_tasks.
+         *         configuration parameter, <a
+         *         href="../../../config/#config-main-external-files"
+         *         target="_top">external_file_reader_num_tasks</a>.
+         *     <li>@ref
+         *         gpudb::create_table_external_pk_conflict_predicate_higher
+         *         "create_table_external_pk_conflict_predicate_higher": The
+         *         record with higher value for the column resolves the
+         *         primary-key insert conflict. The default value is ''.
+         *     <li>@ref
+         *         gpudb::create_table_external_pk_conflict_predicate_lower
+         *         "create_table_external_pk_conflict_predicate_lower": The
+         *         record with lower value for the column resolves the
+         *         primary-key insert conflict. The default value is ''.
          *     <li>@ref gpudb::create_table_external_poll_interval
          *         "create_table_external_poll_interval": If @ref
          *         gpudb::create_table_external_true "true", the number of
@@ -2117,6 +2410,26 @@ namespace gpudb
          *         The default value is @ref
          *         gpudb::create_table_external_manual
          *         "create_table_external_manual".
+         *     <li>@ref gpudb::create_table_external_remote_query
+         *         "create_table_external_remote_query": Remote SQL query from
+         *         which data will be sourced.
+         *     <li>@ref gpudb::create_table_external_remote_query_filter_column
+         *         "create_table_external_remote_query_filter_column": Name of
+         *         column to be used for splitting @ref
+         *         gpudb::create_table_external_remote_query "remote_query"
+         *         into multiple sub-queries using the data distribution of
+         *         given column.
+         *     <li>@ref
+         *         gpudb::create_table_external_remote_query_increasing_column
+         *         "create_table_external_remote_query_increasing_column":
+         *         Column on subscribed remote query result that will increase
+         *         for new records (e.g., TIMESTAMP).
+         *     <li>@ref
+         *         gpudb::create_table_external_remote_query_partition_column
+         *         "create_table_external_remote_query_partition_column": Alias
+         *         name for @ref
+         *         gpudb::create_table_external_remote_query_filter_column
+         *         "remote_query_filter_column".
          *     <li>@ref
          *         gpudb::create_table_external_schema_registry_connection_retries
          *         "create_table_external_schema_registry_connection_retries":
@@ -2129,11 +2442,6 @@ namespace gpudb
          *         gpudb::create_table_external_schema_registry_max_consecutive_connection_failures
          *         "create_table_external_schema_registry_max_consecutive_connection_failures":
          *         Max records to skip due to SR connection failures, before
-         *         failing.
-         *     <li>@ref
-         *         gpudb::create_table_external_max_consecutive_invalid_schema_failure
-         *         "create_table_external_max_consecutive_invalid_schema_failure":
-         *         Max records to skip due to schema related errors, before
          *         failing.
          *     <li>@ref
          *         gpudb::create_table_external_schema_registry_schema_name
@@ -2341,44 +2649,6 @@ namespace gpudb
          *         </ul>
          *         The default value is @ref gpudb::create_table_external_speed
          *         "create_table_external_speed".
-         *     <li>@ref gpudb::create_table_external_remote_query
-         *         "create_table_external_remote_query": Remote SQL query from
-         *         which data will be sourced.
-         *     <li>@ref gpudb::create_table_external_remote_query_filter_column
-         *         "create_table_external_remote_query_filter_column": Name of
-         *         column to be used for splitting @ref
-         *         gpudb::create_table_external_remote_query "remote_query"
-         *         into multiple sub-queries using the data distribution of
-         *         given column.
-         *     <li>@ref
-         *         gpudb::create_table_external_remote_query_increasing_column
-         *         "create_table_external_remote_query_increasing_column":
-         *         Column on subscribed remote query result that will increase
-         *         for new records (e.g., TIMESTAMP).
-         *     <li>@ref
-         *         gpudb::create_table_external_remote_query_partition_column
-         *         "create_table_external_remote_query_partition_column": Alias
-         *         name for @ref
-         *         gpudb::create_table_external_remote_query_filter_column
-         *         "remote_query_filter_column".
-         *     <li>@ref gpudb::create_table_external_enable_inplace_updates
-         *         "create_table_external_enable_inplace_updates": Applies only
-         *         when upserting (when update_on_existing_pk is true). If set
-         *         to true (the default), an existing record matched by primary
-         *         key is modified in place. If set to false, the matched
-         *         record is updated by deleting it and inserting a replacement
-         *         (delete and insert), which prevents the change from being
-         *         reflected in dependent materialized views until they are
-         *         refreshed.
-         *         Supported values:
-         *         <ul>
-         *             <li>@ref gpudb::create_table_external_true
-         *                 "create_table_external_true"
-         *             <li>@ref gpudb::create_table_external_false
-         *                 "create_table_external_false"
-         *         </ul>
-         *         The default value is @ref gpudb::create_table_external_true
-         *         "create_table_external_true".
          *     <li>@ref gpudb::create_table_external_update_on_existing_pk
          *         "create_table_external_update_on_existing_pk": Specifies the
          *         record collision policy for inserting into a table with a <a

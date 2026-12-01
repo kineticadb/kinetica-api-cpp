@@ -106,7 +106,10 @@ namespace gpudb
          *                              "execute_sql_false".
          *                          <li>@ref
          *                              gpudb::execute_sql_distributed_joins
-         *                              "execute_sql_distributed_joins": If
+         *                              "execute_sql_distributed_joins":
+         *                              [DEPRECATED--please use @ref
+         *                              gpudb::execute_sql_distributed_operations
+         *                              "distributed_operations" instead] If
          *                              @ref gpudb::execute_sql_true "true",
          *                              enables the use of distributed joins in
          *                              servicing the given query.  Any query
@@ -128,14 +131,38 @@ namespace gpudb
          *                          <li>@ref
          *                              gpudb::execute_sql_distributed_operations
          *                              "execute_sql_distributed_operations":
-         *                              If @ref gpudb::execute_sql_true "true",
-         *                              enables the use of distributed
-         *                              operations in servicing the given
-         *                              query.  Any query requiring a
-         *                              distributed join will succeed, though
-         *                              hints can be used in the query to
-         *                              change the distribution of the source
-         *                              data to allow the query to succeed.
+         *                              Controls whether distributed operations
+         *                              (resharding, replication) can be used
+         *                              by the query planner to service the
+         *                              given query.  If @ref
+         *                              gpudb::execute_sql_true "true", enables
+         *                              the use of distributed operations in
+         *                              servicing the given query. The planner
+         *                              may redistribute data among the
+         *                              cluster's ranks, either resharding it
+         *                              on the needed columns or replicating
+         *                              it, so that operations on data that is
+         *                              not already distributed compatibly can
+         *                              run.  This applies to joins between
+         *                              tables that are not sharded on their
+         *                              join columns, or that mix sharded and
+         *                              replicated tables, and to set
+         *                              operations (UNION, INTERSECT, EXCEPT)
+         *                              over inputs with differing
+         *                              distributions.  It also lets the
+         *                              planner shard intermediate results,
+         *                              such as aggregations on their grouping
+         *                              columns, to reduce the data that later
+         *                              steps of the query must move.  If @ref
+         *                              gpudb::execute_sql_false "false", no
+         *                              data is redistributed, and any query
+         *                              requiring a distributed join or set
+         *                              operation will fail; hints can be used
+         *                              in the query to change the distribution
+         *                              of the source data to allow the query
+         *                              to succeed.  This option has no effect
+         *                              when the data being queried is in a
+         *                              single shard.
          *                              Supported values:
          *                              <ul>
          *                                  <li>@ref gpudb::execute_sql_true
@@ -487,13 +514,20 @@ namespace gpudb
          *                    limit_ to request subsequent pages of results.
          *                    The default value is -9999.
          * @param[in] encoding_  Specifies the encoding for returned records;
-         *                       either 'binary' or 'json'.
+         *                       one of 'binary', 'json' or 'arrow'.
          *                       Supported values:
          *                       <ul>
          *                           <li>@ref gpudb::execute_sql_binary
          *                               "execute_sql_binary"
          *                           <li>@ref gpudb::execute_sql_json
          *                               "execute_sql_json"
+         *                           <li>@ref gpudb::execute_sql_arrow
+         *                               "execute_sql_arrow": Indicates that
+         *                               the returned records should be encoded
+         *                               as an Arrow IPC stream, returned in
+         *                               @ref
+         *                               gpudb::RawExecuteSqlResponse::binaryEncodedResponse
+         *                               "binaryEncodedResponse".
          *                       </ul>
          *                       The default value is @ref
          *                       gpudb::execute_sql_binary
@@ -525,7 +559,10 @@ namespace gpudb
          *                              "execute_sql_false".
          *                          <li>@ref
          *                              gpudb::execute_sql_distributed_joins
-         *                              "execute_sql_distributed_joins": If
+         *                              "execute_sql_distributed_joins":
+         *                              [DEPRECATED--please use @ref
+         *                              gpudb::execute_sql_distributed_operations
+         *                              "distributed_operations" instead] If
          *                              @ref gpudb::execute_sql_true "true",
          *                              enables the use of distributed joins in
          *                              servicing the given query.  Any query
@@ -547,14 +584,38 @@ namespace gpudb
          *                          <li>@ref
          *                              gpudb::execute_sql_distributed_operations
          *                              "execute_sql_distributed_operations":
-         *                              If @ref gpudb::execute_sql_true "true",
-         *                              enables the use of distributed
-         *                              operations in servicing the given
-         *                              query.  Any query requiring a
-         *                              distributed join will succeed, though
-         *                              hints can be used in the query to
-         *                              change the distribution of the source
-         *                              data to allow the query to succeed.
+         *                              Controls whether distributed operations
+         *                              (resharding, replication) can be used
+         *                              by the query planner to service the
+         *                              given query.  If @ref
+         *                              gpudb::execute_sql_true "true", enables
+         *                              the use of distributed operations in
+         *                              servicing the given query. The planner
+         *                              may redistribute data among the
+         *                              cluster's ranks, either resharding it
+         *                              on the needed columns or replicating
+         *                              it, so that operations on data that is
+         *                              not already distributed compatibly can
+         *                              run.  This applies to joins between
+         *                              tables that are not sharded on their
+         *                              join columns, or that mix sharded and
+         *                              replicated tables, and to set
+         *                              operations (UNION, INTERSECT, EXCEPT)
+         *                              over inputs with differing
+         *                              distributions.  It also lets the
+         *                              planner shard intermediate results,
+         *                              such as aggregations on their grouping
+         *                              columns, to reduce the data that later
+         *                              steps of the query must move.  If @ref
+         *                              gpudb::execute_sql_false "false", no
+         *                              data is redistributed, and any query
+         *                              requiring a distributed join or set
+         *                              operation will fail; hints can be used
+         *                              in the query to change the distribution
+         *                              of the source data to allow the query
+         *                              to succeed.  This option has no effect
+         *                              when the data being queried is in a
+         *                              single shard.
          *                              Supported values:
          *                              <ul>
          *                                  <li>@ref gpudb::execute_sql_true
@@ -908,12 +969,17 @@ namespace gpudb
         int64_t limit;
 
         /**
-         * Specifies the encoding for returned records; either 'binary' or
-         * 'json'.
+         * Specifies the encoding for returned records; one of 'binary', 'json'
+         * or 'arrow'.
          * Supported values:
          * <ul>
          *     <li>@ref gpudb::execute_sql_binary "execute_sql_binary"
          *     <li>@ref gpudb::execute_sql_json "execute_sql_json"
+         *     <li>@ref gpudb::execute_sql_arrow "execute_sql_arrow": Indicates
+         *         that the returned records should be encoded as an Arrow IPC
+         *         stream, returned in @ref
+         *         gpudb::RawExecuteSqlResponse::binaryEncodedResponse
+         *         "binaryEncodedResponse".
          * </ul>
          * The default value is @ref gpudb::execute_sql_binary
          * "execute_sql_binary".
@@ -948,7 +1014,9 @@ namespace gpudb
          *         The default value is @ref gpudb::execute_sql_false
          *         "execute_sql_false".
          *     <li>@ref gpudb::execute_sql_distributed_joins
-         *         "execute_sql_distributed_joins": If @ref
+         *         "execute_sql_distributed_joins": [DEPRECATED--please use
+         *         @ref gpudb::execute_sql_distributed_operations
+         *         "distributed_operations" instead] If @ref
          *         gpudb::execute_sql_true "true", enables the use of
          *         distributed joins in servicing the given query.  Any query
          *         requiring a distributed join will succeed, though hints can
@@ -962,12 +1030,27 @@ namespace gpudb
          *         The default value is @ref gpudb::execute_sql_false
          *         "execute_sql_false".
          *     <li>@ref gpudb::execute_sql_distributed_operations
-         *         "execute_sql_distributed_operations": If @ref
+         *         "execute_sql_distributed_operations": Controls whether
+         *         distributed operations (resharding, replication) can be used
+         *         by the query planner to service the given query.  If @ref
          *         gpudb::execute_sql_true "true", enables the use of
-         *         distributed operations in servicing the given query.  Any
-         *         query requiring a distributed join will succeed, though
-         *         hints can be used in the query to change the distribution of
-         *         the source data to allow the query to succeed.
+         *         distributed operations in servicing the given query. The
+         *         planner may redistribute data among the cluster's ranks,
+         *         either resharding it on the needed columns or replicating
+         *         it, so that operations on data that is not already
+         *         distributed compatibly can run.  This applies to joins
+         *         between tables that are not sharded on their join columns,
+         *         or that mix sharded and replicated tables, and to set
+         *         operations (UNION, INTERSECT, EXCEPT) over inputs with
+         *         differing distributions.  It also lets the planner shard
+         *         intermediate results, such as aggregations on their grouping
+         *         columns, to reduce the data that later steps of the query
+         *         must move.  If @ref gpudb::execute_sql_false "false", no
+         *         data is redistributed, and any query requiring a distributed
+         *         join or set operation will fail; hints can be used in the
+         *         query to change the distribution of the source data to allow
+         *         the query to succeed.  This option has no effect when the
+         *         data being queried is in a single shard.
          *         Supported values:
          *         <ul>
          *             <li>@ref gpudb::execute_sql_true "execute_sql_true"

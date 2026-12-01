@@ -139,7 +139,16 @@ namespace gpudb
          *                              "create_datasource_s3_aws_role_arn":
          *                              Amazon IAM Role ARN which has required
          *                              S3 permissions that can be assumed for
-         *                              the given S3 IAM user.
+         *                              the given S3 IAM user. Assuming the
+         *                              role requires access keys, from the
+         *                              @ref
+         *                              gpudb::create_datasource_credential
+         *                              "credential" or the user name and
+         *                              password, or @ref
+         *                              gpudb::create_datasource_use_managed_credentials
+         *                              "use_managed_credentials" set to true;
+         *                              with neither, connecting to the bucket
+         *                              fails.
          *                          <li>@ref
          *                              gpudb::create_datasource_s3_encryption_customer_algorithm
          *                              "create_datasource_s3_encryption_customer_algorithm":
@@ -457,7 +466,12 @@ namespace gpudb
          *     <li>@ref gpudb::create_datasource_s3_aws_role_arn
          *         "create_datasource_s3_aws_role_arn": Amazon IAM Role ARN
          *         which has required S3 permissions that can be assumed for
-         *         the given S3 IAM user.
+         *         the given S3 IAM user. Assuming the role requires access
+         *         keys, from the @ref gpudb::create_datasource_credential
+         *         "credential" or the user name and password, or @ref
+         *         gpudb::create_datasource_use_managed_credentials
+         *         "use_managed_credentials" set to true; with neither,
+         *         connecting to the bucket fails.
          *     <li>@ref
          *         gpudb::create_datasource_s3_encryption_customer_algorithm
          *         "create_datasource_s3_encryption_customer_algorithm":

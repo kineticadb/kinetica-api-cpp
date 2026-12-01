@@ -13,8 +13,11 @@ namespace gpudb
      * GPUdb::revokePermissionDirectory(const RevokePermissionDirectoryRequest&) const
      * "GPUdb::revokePermissionDirectory".
      *
-     * Revokes a <a href="../../../tools/kifs/" target="_top">KiFS</a>
-     * directory-level permission from a user or role.
+     * [DEPRECATED--please use @ref
+     * GPUdb::revokePermission(const RevokePermissionRequest&) const
+     * "GPUdb::revokePermission" instead]  Revokes a <a
+     * href="../../../tools/kifs/" target="_top">KiFS</a> directory-level
+     * permission from a user or role.
      */
     struct RevokePermissionDirectoryRequest
     {

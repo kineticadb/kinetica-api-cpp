@@ -239,6 +239,7 @@ namespace gpudb
             backupName(std::string()),
             backupId(int64_t()),
             totalBytes(int64_t()),
+            totalFiles(int64_t()),
             totalNumberOfRecords(int64_t()),
             info(std::map<std::string, std::string>())
         {
@@ -258,6 +259,11 @@ namespace gpudb
          * Total size of files affected by the alter operation.
          */
         int64_t totalBytes;
+
+        /**
+         * Total number of files affected by the alter operation.
+         */
+        int64_t totalFiles;
 
         /**
          * Total number of records affected by the alter operation.
@@ -280,6 +286,7 @@ namespace avro
             ::avro::encode(e, v.backupName);
             ::avro::encode(e, v.backupId);
             ::avro::encode(e, v.totalBytes);
+            ::avro::encode(e, v.totalFiles);
             ::avro::encode(e, v.totalNumberOfRecords);
             ::avro::encode(e, v.info);
         }
@@ -307,10 +314,14 @@ namespace avro
                             break;
 
                         case 3:
-                            ::avro::decode(d, v.totalNumberOfRecords);
+                            ::avro::decode(d, v.totalFiles);
                             break;
 
                         case 4:
+                            ::avro::decode(d, v.totalNumberOfRecords);
+                            break;
+
+                        case 5:
                             ::avro::decode(d, v.info);
                             break;
 
@@ -324,6 +335,7 @@ namespace avro
                 ::avro::decode(d, v.backupName);
                 ::avro::decode(d, v.backupId);
                 ::avro::decode(d, v.totalBytes);
+                ::avro::decode(d, v.totalFiles);
                 ::avro::decode(d, v.totalNumberOfRecords);
                 ::avro::decode(d, v.info);
             }

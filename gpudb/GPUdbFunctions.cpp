@@ -5,7 +5,7 @@
  */
 
 // GPUdb Version
-const std::string GPUdb::API_VERSION( "7.2.3.1" );
+const std::string GPUdb::API_VERSION( "7.2.3.2" );
 
 AdminAddHostResponse GPUdb::adminAddHost( const AdminAddHostRequest& request_ ) const
 {
@@ -4500,6 +4500,38 @@ DropSchemaResponse& GPUdb::dropSchema( const std::string& schemaName,
     actualRequest_.schemaName = schemaName;
     actualRequest_.options = options;
     submitRequest("/drop/schema", actualRequest_, response_, false);
+    return response_;
+}
+
+DropSessionResponse GPUdb::dropSession( const DropSessionRequest& request_ ) const
+{
+    DropSessionResponse actualResponse_;
+    submitRequest("/drop/session", request_, actualResponse_, false);
+    return actualResponse_;
+}
+
+DropSessionResponse& GPUdb::dropSession( const DropSessionRequest& request_,
+                                         DropSessionResponse& response_ ) const
+{
+    submitRequest("/drop/session", request_, response_, false);
+    return response_;
+}
+
+DropSessionResponse GPUdb::dropSession( const std::map<std::string, std::string>& options ) const
+{
+    DropSessionRequest actualRequest_;
+    actualRequest_.options = options;
+    DropSessionResponse actualResponse_;
+    submitRequest("/drop/session", actualRequest_, actualResponse_, false);
+    return actualResponse_;
+}
+
+DropSessionResponse& GPUdb::dropSession( const std::map<std::string, std::string>& options,
+                                         DropSessionResponse& response_ ) const
+{
+    DropSessionRequest actualRequest_;
+    actualRequest_.options = options;
+    submitRequest("/drop/session", actualRequest_, response_, false);
     return response_;
 }
 

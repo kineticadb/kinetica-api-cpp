@@ -115,6 +115,7 @@
 #include "drop_environment.h"
 #include "drop_model.h"
 #include "drop_schema.h"
+#include "drop_session.h"
 #include "evaluate_model.h"
 #include "execute_proc.h"
 #include "execute_sql.h"

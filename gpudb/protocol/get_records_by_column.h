@@ -220,10 +220,11 @@ namespace gpudb
          *                    limit_ to request subsequent pages of results.
          *                    The default value is -9999.
          * @param[in] encoding_  Specifies the encoding for returned records;
-         *                       either @ref
-         *                       gpudb::get_records_by_column_binary "binary"
-         *                       or @ref gpudb::get_records_by_column_json
-         *                       "json".
+         *                       one of @ref
+         *                       gpudb::get_records_by_column_binary "binary",
+         *                       @ref gpudb::get_records_by_column_json "json"
+         *                       or @ref gpudb::get_records_by_column_arrow
+         *                       "arrow".
          *                       Supported values:
          *                       <ul>
          *                           <li>@ref
@@ -231,6 +232,14 @@ namespace gpudb
          *                               "get_records_by_column_binary"
          *                           <li>@ref gpudb::get_records_by_column_json
          *                               "get_records_by_column_json"
+         *                           <li>@ref
+         *                               gpudb::get_records_by_column_arrow
+         *                               "get_records_by_column_arrow":
+         *                               Indicates that the returned records
+         *                               should be encoded as an Arrow IPC
+         *                               stream, returned in @ref
+         *                               gpudb::RawGetRecordsByColumnResponse::binaryEncodedResponse
+         *                               "binaryEncodedResponse".
          *                       </ul>
          *                       The default value is @ref
          *                       gpudb::get_records_by_column_binary
@@ -364,15 +373,22 @@ namespace gpudb
         int64_t limit;
 
         /**
-         * Specifies the encoding for returned records; either @ref
-         * gpudb::get_records_by_column_binary "binary" or @ref
-         * gpudb::get_records_by_column_json "json".
+         * Specifies the encoding for returned records; one of @ref
+         * gpudb::get_records_by_column_binary "binary", @ref
+         * gpudb::get_records_by_column_json "json" or @ref
+         * gpudb::get_records_by_column_arrow "arrow".
          * Supported values:
          * <ul>
          *     <li>@ref gpudb::get_records_by_column_binary
          *         "get_records_by_column_binary"
          *     <li>@ref gpudb::get_records_by_column_json
          *         "get_records_by_column_json"
+         *     <li>@ref gpudb::get_records_by_column_arrow
+         *         "get_records_by_column_arrow": Indicates that the returned
+         *         records should be encoded as an Arrow IPC stream, returned
+         *         in @ref
+         *         gpudb::RawGetRecordsByColumnResponse::binaryEncodedResponse
+         *         "binaryEncodedResponse".
          * </ul>
          * The default value is @ref gpudb::get_records_by_column_binary
          * "get_records_by_column_binary".

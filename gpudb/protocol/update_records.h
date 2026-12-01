@@ -128,6 +128,48 @@ namespace gpudb
          *                              gpudb::update_records_false
          *                              "update_records_false".
          *                          <li>@ref
+         *                              gpudb::update_records_error_handling
+         *                              "update_records_error_handling":
+         *                              Specifies how record errors are handled
+         *                              during the update's reinsert (including
+         *                              any alternate insert records supplied
+         *                              via @a recordsToInsert_).  When set,
+         *                              this option is authoritative for the
+         *                              reinsert.  Primary-key collision
+         *                              behavior is governed by @ref
+         *                              gpudb::update_records_update_on_existing_pk
+         *                              "update_on_existing_pk" and @ref
+         *                              gpudb::update_records_ignore_existing_pk
+         *                              "ignore_existing_pk".
+         *                              Supported values:
+         *                              <ul>
+         *                                  <li>@ref
+         *                                      gpudb::update_records_permissive
+         *                                      "update_records_permissive":
+         *                                      Records with bad column values
+         *                                      are kept when possible: the
+         *                                      offending column is filled with
+         *                                      its default value if one
+         *                                      exists, otherwise with null if
+         *                                      the column is nullable; if
+         *                                      neither is possible the record
+         *                                      is skipped and reported.
+         *                                  <li>@ref gpudb::update_records_skip
+         *                                      "update_records_skip": Records
+         *                                      with bad values are skipped and
+         *                                      reported; the rest of the batch
+         *                                      is applied.
+         *                                  <li>@ref
+         *                                      gpudb::update_records_abort
+         *                                      "update_records_abort": Stops
+         *                                      the update and rejects the
+         *                                      remaining batch when any record
+         *                                      is incorrect.
+         *                              </ul>
+         *                              The default value is @ref
+         *                              gpudb::update_records_abort
+         *                              "update_records_abort".
+         *                          <li>@ref
          *                              gpudb::update_records_update_on_existing_pk
          *                              "update_records_update_on_existing_pk":
          *                              Specifies the record collision policy
@@ -194,6 +236,18 @@ namespace gpudb
          *                              The default value is @ref
          *                              gpudb::update_records_false
          *                              "update_records_false".
+         *                          <li>@ref
+         *                              gpudb::update_records_pk_conflict_predicate_higher
+         *                              "update_records_pk_conflict_predicate_higher":
+         *                              The record with higher value for the
+         *                              column resolves the primary-key insert
+         *                              conflict. The default value is ''.
+         *                          <li>@ref
+         *                              gpudb::update_records_pk_conflict_predicate_lower
+         *                              "update_records_pk_conflict_predicate_lower":
+         *                              The record with lower value for the
+         *                              column resolves the primary-key insert
+         *                              conflict. The default value is ''.
          *                          <li>@ref
          *                              gpudb::update_records_ignore_existing_pk
          *                              "update_records_ignore_existing_pk":
@@ -283,31 +337,6 @@ namespace gpudb
          *                              The default value is @ref
          *                              gpudb::update_records_true
          *                              "update_records_true".
-         *                          <li>@ref
-         *                              gpudb::update_records_enable_worker_oop_update
-         *                              "update_records_enable_worker_oop_update":
-         *                              For an out-of-place update (delete and
-         *                              insert), controls where the replacement
-         *                              records are reinserted. If set to @ref
-         *                              gpudb::update_records_true "true", the
-         *                              workers that own the data reinsert them
-         *                              directly, avoiding a round trip through
-         *                              the head node; a shard-key change
-         *                              reshards the replacements to their new
-         *                              owning workers. If set to @ref
-         *                              gpudb::update_records_false "false",
-         *                              the replacement records are reinserted
-         *                              from the head node. Overrides the
-         *                              {feature.enable_worker_oop_update}@
-         *                              configuration default.
-         *                              Supported values:
-         *                              <ul>
-         *                                  <li>@ref gpudb::update_records_true
-         *                                      "update_records_true"
-         *                                  <li>@ref
-         *                                      gpudb::update_records_false
-         *                                      "update_records_false"
-         *                              </ul>
          *                          <li>@ref
          *                              gpudb::update_records_truncate_strings
          *                              "update_records_truncate_strings": If
@@ -463,6 +492,48 @@ namespace gpudb
          *                              gpudb::update_records_false
          *                              "update_records_false".
          *                          <li>@ref
+         *                              gpudb::update_records_error_handling
+         *                              "update_records_error_handling":
+         *                              Specifies how record errors are handled
+         *                              during the update's reinsert (including
+         *                              any alternate insert records supplied
+         *                              via @a recordsToInsert_).  When set,
+         *                              this option is authoritative for the
+         *                              reinsert.  Primary-key collision
+         *                              behavior is governed by @ref
+         *                              gpudb::update_records_update_on_existing_pk
+         *                              "update_on_existing_pk" and @ref
+         *                              gpudb::update_records_ignore_existing_pk
+         *                              "ignore_existing_pk".
+         *                              Supported values:
+         *                              <ul>
+         *                                  <li>@ref
+         *                                      gpudb::update_records_permissive
+         *                                      "update_records_permissive":
+         *                                      Records with bad column values
+         *                                      are kept when possible: the
+         *                                      offending column is filled with
+         *                                      its default value if one
+         *                                      exists, otherwise with null if
+         *                                      the column is nullable; if
+         *                                      neither is possible the record
+         *                                      is skipped and reported.
+         *                                  <li>@ref gpudb::update_records_skip
+         *                                      "update_records_skip": Records
+         *                                      with bad values are skipped and
+         *                                      reported; the rest of the batch
+         *                                      is applied.
+         *                                  <li>@ref
+         *                                      gpudb::update_records_abort
+         *                                      "update_records_abort": Stops
+         *                                      the update and rejects the
+         *                                      remaining batch when any record
+         *                                      is incorrect.
+         *                              </ul>
+         *                              The default value is @ref
+         *                              gpudb::update_records_abort
+         *                              "update_records_abort".
+         *                          <li>@ref
          *                              gpudb::update_records_update_on_existing_pk
          *                              "update_records_update_on_existing_pk":
          *                              Specifies the record collision policy
@@ -529,6 +600,18 @@ namespace gpudb
          *                              The default value is @ref
          *                              gpudb::update_records_false
          *                              "update_records_false".
+         *                          <li>@ref
+         *                              gpudb::update_records_pk_conflict_predicate_higher
+         *                              "update_records_pk_conflict_predicate_higher":
+         *                              The record with higher value for the
+         *                              column resolves the primary-key insert
+         *                              conflict. The default value is ''.
+         *                          <li>@ref
+         *                              gpudb::update_records_pk_conflict_predicate_lower
+         *                              "update_records_pk_conflict_predicate_lower":
+         *                              The record with lower value for the
+         *                              column resolves the primary-key insert
+         *                              conflict. The default value is ''.
          *                          <li>@ref
          *                              gpudb::update_records_ignore_existing_pk
          *                              "update_records_ignore_existing_pk":
@@ -618,31 +701,6 @@ namespace gpudb
          *                              The default value is @ref
          *                              gpudb::update_records_true
          *                              "update_records_true".
-         *                          <li>@ref
-         *                              gpudb::update_records_enable_worker_oop_update
-         *                              "update_records_enable_worker_oop_update":
-         *                              For an out-of-place update (delete and
-         *                              insert), controls where the replacement
-         *                              records are reinserted. If set to @ref
-         *                              gpudb::update_records_true "true", the
-         *                              workers that own the data reinsert them
-         *                              directly, avoiding a round trip through
-         *                              the head node; a shard-key change
-         *                              reshards the replacements to their new
-         *                              owning workers. If set to @ref
-         *                              gpudb::update_records_false "false",
-         *                              the replacement records are reinserted
-         *                              from the head node. Overrides the
-         *                              {feature.enable_worker_oop_update}@
-         *                              configuration default.
-         *                              Supported values:
-         *                              <ul>
-         *                                  <li>@ref gpudb::update_records_true
-         *                                      "update_records_true"
-         *                                  <li>@ref
-         *                                      gpudb::update_records_false
-         *                                      "update_records_false"
-         *                              </ul>
          *                          <li>@ref
          *                              gpudb::update_records_truncate_strings
          *                              "update_records_truncate_strings": If
@@ -789,6 +847,35 @@ namespace gpudb
          *         </ul>
          *         The default value is @ref gpudb::update_records_false
          *         "update_records_false".
+         *     <li>@ref gpudb::update_records_error_handling
+         *         "update_records_error_handling": Specifies how record errors
+         *         are handled during the update's reinsert (including any
+         *         alternate insert records supplied via @ref recordsToInsert).
+         *         When set, this option is authoritative for the reinsert.
+         *         Primary-key collision behavior is governed by @ref
+         *         gpudb::update_records_update_on_existing_pk
+         *         "update_on_existing_pk" and @ref
+         *         gpudb::update_records_ignore_existing_pk
+         *         "ignore_existing_pk".
+         *         Supported values:
+         *         <ul>
+         *             <li>@ref gpudb::update_records_permissive
+         *                 "update_records_permissive": Records with bad column
+         *                 values are kept when possible: the offending column
+         *                 is filled with its default value if one exists,
+         *                 otherwise with null if the column is nullable; if
+         *                 neither is possible the record is skipped and
+         *                 reported.
+         *             <li>@ref gpudb::update_records_skip
+         *                 "update_records_skip": Records with bad values are
+         *                 skipped and reported; the rest of the batch is
+         *                 applied.
+         *             <li>@ref gpudb::update_records_abort
+         *                 "update_records_abort": Stops the update and rejects
+         *                 the remaining batch when any record is incorrect.
+         *         </ul>
+         *         The default value is @ref gpudb::update_records_abort
+         *         "update_records_abort".
          *     <li>@ref gpudb::update_records_update_on_existing_pk
          *         "update_records_update_on_existing_pk": Specifies the record
          *         collision policy for updating a table with a <a
@@ -832,6 +919,14 @@ namespace gpudb
          *         </ul>
          *         The default value is @ref gpudb::update_records_false
          *         "update_records_false".
+         *     <li>@ref gpudb::update_records_pk_conflict_predicate_higher
+         *         "update_records_pk_conflict_predicate_higher": The record
+         *         with higher value for the column resolves the primary-key
+         *         insert conflict. The default value is ''.
+         *     <li>@ref gpudb::update_records_pk_conflict_predicate_lower
+         *         "update_records_pk_conflict_predicate_lower": The record
+         *         with lower value for the column resolves the primary-key
+         *         insert conflict. The default value is ''.
          *     <li>@ref gpudb::update_records_ignore_existing_pk
          *         "update_records_ignore_existing_pk": Specifies the record
          *         collision error-suppression policy for updating a table with
@@ -894,24 +989,6 @@ namespace gpudb
          *         </ul>
          *         The default value is @ref gpudb::update_records_true
          *         "update_records_true".
-         *     <li>@ref gpudb::update_records_enable_worker_oop_update
-         *         "update_records_enable_worker_oop_update": For an
-         *         out-of-place update (delete and insert), controls where the
-         *         replacement records are reinserted. If set to @ref
-         *         gpudb::update_records_true "true", the workers that own the
-         *         data reinsert them directly, avoiding a round trip through
-         *         the head node; a shard-key change reshards the replacements
-         *         to their new owning workers. If set to @ref
-         *         gpudb::update_records_false "false", the replacement records
-         *         are reinserted from the head node. Overrides the
-         *         {feature.enable_worker_oop_update}@ configuration default.
-         *         Supported values:
-         *         <ul>
-         *             <li>@ref gpudb::update_records_true
-         *                 "update_records_true"
-         *             <li>@ref gpudb::update_records_false
-         *                 "update_records_false"
-         *         </ul>
          *     <li>@ref gpudb::update_records_truncate_strings
          *         "update_records_truncate_strings": If set to @ref
          *         gpudb::update_records_true "true", any strings which are too
@@ -1151,6 +1228,48 @@ namespace gpudb
          *                              gpudb::update_records_false
          *                              "update_records_false".
          *                          <li>@ref
+         *                              gpudb::update_records_error_handling
+         *                              "update_records_error_handling":
+         *                              Specifies how record errors are handled
+         *                              during the update's reinsert (including
+         *                              any alternate insert records supplied
+         *                              via @a data_).  When set, this option
+         *                              is authoritative for the reinsert.
+         *                              Primary-key collision behavior is
+         *                              governed by @ref
+         *                              gpudb::update_records_update_on_existing_pk
+         *                              "update_on_existing_pk" and @ref
+         *                              gpudb::update_records_ignore_existing_pk
+         *                              "ignore_existing_pk".
+         *                              Supported values:
+         *                              <ul>
+         *                                  <li>@ref
+         *                                      gpudb::update_records_permissive
+         *                                      "update_records_permissive":
+         *                                      Records with bad column values
+         *                                      are kept when possible: the
+         *                                      offending column is filled with
+         *                                      its default value if one
+         *                                      exists, otherwise with null if
+         *                                      the column is nullable; if
+         *                                      neither is possible the record
+         *                                      is skipped and reported.
+         *                                  <li>@ref gpudb::update_records_skip
+         *                                      "update_records_skip": Records
+         *                                      with bad values are skipped and
+         *                                      reported; the rest of the batch
+         *                                      is applied.
+         *                                  <li>@ref
+         *                                      gpudb::update_records_abort
+         *                                      "update_records_abort": Stops
+         *                                      the update and rejects the
+         *                                      remaining batch when any record
+         *                                      is incorrect.
+         *                              </ul>
+         *                              The default value is @ref
+         *                              gpudb::update_records_abort
+         *                              "update_records_abort".
+         *                          <li>@ref
          *                              gpudb::update_records_update_on_existing_pk
          *                              "update_records_update_on_existing_pk":
          *                              Specifies the record collision policy
@@ -1216,6 +1335,18 @@ namespace gpudb
          *                              The default value is @ref
          *                              gpudb::update_records_false
          *                              "update_records_false".
+         *                          <li>@ref
+         *                              gpudb::update_records_pk_conflict_predicate_higher
+         *                              "update_records_pk_conflict_predicate_higher":
+         *                              The record with higher value for the
+         *                              column resolves the primary-key insert
+         *                              conflict. The default value is ''.
+         *                          <li>@ref
+         *                              gpudb::update_records_pk_conflict_predicate_lower
+         *                              "update_records_pk_conflict_predicate_lower":
+         *                              The record with lower value for the
+         *                              column resolves the primary-key insert
+         *                              conflict. The default value is ''.
          *                          <li>@ref
          *                              gpudb::update_records_ignore_existing_pk
          *                              "update_records_ignore_existing_pk":
@@ -1305,31 +1436,6 @@ namespace gpudb
          *                              The default value is @ref
          *                              gpudb::update_records_true
          *                              "update_records_true".
-         *                          <li>@ref
-         *                              gpudb::update_records_enable_worker_oop_update
-         *                              "update_records_enable_worker_oop_update":
-         *                              For an out-of-place update (delete and
-         *                              insert), controls where the replacement
-         *                              records are reinserted. If set to @ref
-         *                              gpudb::update_records_true "true", the
-         *                              workers that own the data reinsert them
-         *                              directly, avoiding a round trip through
-         *                              the head node; a shard-key change
-         *                              reshards the replacements to their new
-         *                              owning workers. If set to @ref
-         *                              gpudb::update_records_false "false",
-         *                              the replacement records are reinserted
-         *                              from the head node. Overrides the
-         *                              {feature.enable_worker_oop_update}@
-         *                              configuration default.
-         *                              Supported values:
-         *                              <ul>
-         *                                  <li>@ref gpudb::update_records_true
-         *                                      "update_records_true"
-         *                                  <li>@ref
-         *                                      gpudb::update_records_false
-         *                                      "update_records_false"
-         *                              </ul>
          *                          <li>@ref
          *                              gpudb::update_records_truncate_strings
          *                              "update_records_truncate_strings": If
@@ -1454,6 +1560,35 @@ namespace gpudb
          *         </ul>
          *         The default value is @ref gpudb::update_records_false
          *         "update_records_false".
+         *     <li>@ref gpudb::update_records_error_handling
+         *         "update_records_error_handling": Specifies how record errors
+         *         are handled during the update's reinsert (including any
+         *         alternate insert records supplied via @ref data).  When set,
+         *         this option is authoritative for the reinsert.  Primary-key
+         *         collision behavior is governed by @ref
+         *         gpudb::update_records_update_on_existing_pk
+         *         "update_on_existing_pk" and @ref
+         *         gpudb::update_records_ignore_existing_pk
+         *         "ignore_existing_pk".
+         *         Supported values:
+         *         <ul>
+         *             <li>@ref gpudb::update_records_permissive
+         *                 "update_records_permissive": Records with bad column
+         *                 values are kept when possible: the offending column
+         *                 is filled with its default value if one exists,
+         *                 otherwise with null if the column is nullable; if
+         *                 neither is possible the record is skipped and
+         *                 reported.
+         *             <li>@ref gpudb::update_records_skip
+         *                 "update_records_skip": Records with bad values are
+         *                 skipped and reported; the rest of the batch is
+         *                 applied.
+         *             <li>@ref gpudb::update_records_abort
+         *                 "update_records_abort": Stops the update and rejects
+         *                 the remaining batch when any record is incorrect.
+         *         </ul>
+         *         The default value is @ref gpudb::update_records_abort
+         *         "update_records_abort".
          *     <li>@ref gpudb::update_records_update_on_existing_pk
          *         "update_records_update_on_existing_pk": Specifies the record
          *         collision policy for updating a table with a <a
@@ -1497,6 +1632,14 @@ namespace gpudb
          *         </ul>
          *         The default value is @ref gpudb::update_records_false
          *         "update_records_false".
+         *     <li>@ref gpudb::update_records_pk_conflict_predicate_higher
+         *         "update_records_pk_conflict_predicate_higher": The record
+         *         with higher value for the column resolves the primary-key
+         *         insert conflict. The default value is ''.
+         *     <li>@ref gpudb::update_records_pk_conflict_predicate_lower
+         *         "update_records_pk_conflict_predicate_lower": The record
+         *         with lower value for the column resolves the primary-key
+         *         insert conflict. The default value is ''.
          *     <li>@ref gpudb::update_records_ignore_existing_pk
          *         "update_records_ignore_existing_pk": Specifies the record
          *         collision error-suppression policy for updating a table with
@@ -1559,24 +1702,6 @@ namespace gpudb
          *         </ul>
          *         The default value is @ref gpudb::update_records_true
          *         "update_records_true".
-         *     <li>@ref gpudb::update_records_enable_worker_oop_update
-         *         "update_records_enable_worker_oop_update": For an
-         *         out-of-place update (delete and insert), controls where the
-         *         replacement records are reinserted. If set to @ref
-         *         gpudb::update_records_true "true", the workers that own the
-         *         data reinsert them directly, avoiding a round trip through
-         *         the head node; a shard-key change reshards the replacements
-         *         to their new owning workers. If set to @ref
-         *         gpudb::update_records_false "false", the replacement records
-         *         are reinserted from the head node. Overrides the
-         *         {feature.enable_worker_oop_update}@ configuration default.
-         *         Supported values:
-         *         <ul>
-         *             <li>@ref gpudb::update_records_true
-         *                 "update_records_true"
-         *             <li>@ref gpudb::update_records_false
-         *                 "update_records_false"
-         *         </ul>
          *     <li>@ref gpudb::update_records_truncate_strings
          *         "update_records_truncate_strings": If set to @ref
          *         gpudb::update_records_true "true", any strings which are too

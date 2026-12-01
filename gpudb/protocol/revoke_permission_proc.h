@@ -13,7 +13,10 @@ namespace gpudb
      * GPUdb::revokePermissionProc(const RevokePermissionProcRequest&) const
      * "GPUdb::revokePermissionProc".
      *
-     * Revokes a proc-level permission from a user or role.
+     * [DEPRECATED--please use @ref
+     * GPUdb::revokePermission(const RevokePermissionRequest&) const
+     * "GPUdb::revokePermission" instead]  Revokes a proc-level permission from
+     * a user or role.
      */
     struct RevokePermissionProcRequest
     {

@@ -350,6 +350,13 @@ namespace gpudb
          *                               "aggregate_unique_json": Indicates
          *                               that the returned records should be
          *                               JSON-encoded.
+         *                           <li>@ref gpudb::aggregate_unique_arrow
+         *                               "aggregate_unique_arrow": Indicates
+         *                               that the returned records should be
+         *                               encoded as an Arrow IPC stream,
+         *                               returned in @ref
+         *                               gpudb::RawAggregateUniqueResponse::binaryEncodedResponse
+         *                               "binaryEncodedResponse".
          *                       </ul>
          *                       The default value is @ref
          *                       gpudb::aggregate_unique_binary
@@ -614,6 +621,11 @@ namespace gpudb
          *         records should be binary encoded.
          *     <li>@ref gpudb::aggregate_unique_json "aggregate_unique_json":
          *         Indicates that the returned records should be JSON-encoded.
+         *     <li>@ref gpudb::aggregate_unique_arrow "aggregate_unique_arrow":
+         *         Indicates that the returned records should be encoded as an
+         *         Arrow IPC stream, returned in @ref
+         *         gpudb::RawAggregateUniqueResponse::binaryEncodedResponse
+         *         "binaryEncodedResponse".
          * </ul>
          * The default value is @ref gpudb::aggregate_unique_binary
          * "aggregate_unique_binary".

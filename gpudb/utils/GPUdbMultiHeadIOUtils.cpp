@@ -7,6 +7,8 @@
 
 #include <cstdlib>  // srand, rand
 #include <cstring>
+#include <cstdint>
+#include <type_traits>
 #ifdef _MSC_VER
     // See: https://gist.github.com/panzi/6856583
     #include <WinSock2.h>
@@ -1709,6 +1711,38 @@ void RecordKey::add_decimal( const std::string &value, bool is_null )
 
 
 /*
+ * Maps every encoding of a floating point value to one representative: -0.0
+ * becomes +0.0 and every NaN becomes one quiet NaN.  This matches what the
+ * server does when it builds a shard key.  The key's bytes are hashed to pick a
+ * shard, so two values that compare equal have to produce the same bytes or they
+ * are routed to different shards.  Infinities have a single encoding each and
+ * are returned unchanged.
+ */
+template<typename T>
+static T canonicalize_float_key( T value )
+{
+    if ( value == (T)0 ) // catches -0.0 and +0.0, returns the positive one
+        return (T)0;
+
+    if ( value != value ) // only NaN is unequal to itself
+    {
+        // built from the bit pattern rather than quiet_NaN(), whose sign is not
+        // standard-guaranteed; the server canonicalizes to the POSITIVE quiet
+        // NaN, and this library is compiled by arbitrary toolchains
+        typedef typename std::conditional<sizeof(T) == 4, uint32_t, uint64_t>::type bits_t;
+        const bits_t canonical = (sizeof(T) == 4)
+                                 ? (bits_t) 0x7FC00000ull
+                                 : (bits_t) 0x7FF8000000000000ull;
+        T result;
+        memcpy( &result, &canonical, sizeof(result) );
+        return result;
+    }
+
+    return value;
+}
+
+
+/*
  * Adds a double to the buffer.
  *
  * <param name="value">The double to be added.</param>
@@ -1734,6 +1768,7 @@ void RecordKey::add_double( double value, bool is_null )
     }
 
     // Copy the bytes of the double to the buffer
+    value = canonicalize_float_key( value );
     memcpy( &m_buffer[0] + m_current_size, &value, ColumnTypeSize_T::DOUBLE );
     m_current_size += ColumnTypeSize_T::DOUBLE;
     return;
@@ -1762,6 +1797,7 @@ void RecordKey::add_float( float value, bool is_null )
     }
 
     // Copy the bytes of the float to the buffer
+    value = canonicalize_float_key( value );
     memcpy( &m_buffer[0] + m_current_size, &value, ColumnTypeSize_T::FLOAT );
     m_current_size += ColumnTypeSize_T::FLOAT;
     return;

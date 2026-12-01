@@ -13,7 +13,10 @@ namespace gpudb
      * GPUdb::grantPermissionProc(const GrantPermissionProcRequest&) const
      * "GPUdb::grantPermissionProc".
      *
-     * Grants a proc-level permission to a user or role.
+     * [DEPRECATED--please use @ref
+     * GPUdb::grantPermission(const GrantPermissionRequest&) const
+     * "GPUdb::grantPermission" instead]  Grants a proc-level permission to a
+     * user or role.
      */
     struct GrantPermissionProcRequest
     {

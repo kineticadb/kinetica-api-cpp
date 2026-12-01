@@ -46,7 +46,8 @@ namespace gpudb
      * A second, comma-separated value can be added to the @ref
      * gpudb::aggregate_statistics_percentile "percentile" statistic to
      * calculate percentile resolution, e.g., a 50th percentile with 200
-     * resolution would be 'percentile(50,200)'.
+     * resolution would be 'percentile(50,200)'. The allowable range of the
+     * percentile resolution is 10 to 10000, with a default value of 100.
      *
      * The weighted average statistic requires a weight column to be specified
      * in @ref gpudb::aggregate_statistics_weight_column_name
@@ -159,7 +160,9 @@ namespace gpudb
          *                            approximation of the median). Add a
          *                            second, comma-separated value to
          *                            calculate percentile resolution, e.g.,
-         *                            'percentile(75,150)'.
+         *                            'percentile(75,150)'. The resolution must
+         *                            be between 10 and 10000; the default is
+         *                            100.
          *                        <li>@ref
          *                            gpudb::aggregate_statistics_percentile_rank
          *                            "aggregate_statistics_percentile_rank":
@@ -168,7 +171,12 @@ namespace gpudb
          *                            (if the given value is the median of the
          *                            column(s),
          *                            percentile_rank(&lt;median&gt;) will
-         *                            return approximately 50.0).
+         *                            return approximately 50.0). Add a second,
+         *                            comma-separated value to calculate
+         *                            percentile resolution, e.g.,
+         *                            'percentile_rank(1234.56,150)'. The
+         *                            resolution must be between 10 and 10000;
+         *                            the default is 100.
          *                    </ul>
          * @param[in] options_  Optional parameters.
          *                      <ul>
@@ -261,13 +269,17 @@ namespace gpudb
          *         of the given percentile of the column(s) (percentile(50.0)
          *         will be an approximation of the median). Add a second,
          *         comma-separated value to calculate percentile resolution,
-         *         e.g., 'percentile(75,150)'.
+         *         e.g., 'percentile(75,150)'. The resolution must be between
+         *         10 and 10000; the default is 100.
          *     <li>@ref gpudb::aggregate_statistics_percentile_rank
          *         "aggregate_statistics_percentile_rank": Estimate (via
          *         t-digest) of the percentile rank of the given value in the
          *         column(s) (if the given value is the median of the
          *         column(s), percentile_rank(&lt;median&gt;) will return
-         *         approximately 50.0).
+         *         approximately 50.0). Add a second, comma-separated value to
+         *         calculate percentile resolution, e.g.,
+         *         'percentile_rank(1234.56,150)'. The resolution must be
+         *         between 10 and 10000; the default is 100.
          * </ul>
          */
         std::string stats;

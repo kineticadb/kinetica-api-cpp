@@ -394,12 +394,7 @@ namespace gpudb
         std::string runId;
 
         /**
-         * Additional information.
-         * <ul>
-         *     <li>@ref gpudb::execute_proc_deferred_tables
-         *         "execute_proc_deferred_tables": &lt;DEVELOPER&gt;
-         * </ul>
-         * The default value is an empty map.
+         * Additional information. The default value is an empty map.
          */
         std::map<std::string, std::string> info;
     };

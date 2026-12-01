@@ -13,7 +13,10 @@ namespace gpudb
      * GPUdb::revokePermissionSystem(const RevokePermissionSystemRequest&) const
      * "GPUdb::revokePermissionSystem".
      *
-     * Revokes a system-level permission from a user or role.
+     * [DEPRECATED--please use @ref
+     * GPUdb::revokePermission(const RevokePermissionRequest&) const
+     * "GPUdb::revokePermission" instead]  Revokes a system-level permission
+     * from a user or role.
      */
     struct RevokePermissionSystemRequest
     {

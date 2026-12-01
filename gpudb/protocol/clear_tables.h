@@ -40,9 +40,11 @@ namespace gpudb
          *                         target="_top">name resolution rules</a>.
          *                         Must be existing tables. Empty list clears
          *                         all available tables, though this behavior
-         *                         is be prevented by default via gpudb.conf
-         *                         parameter 'disable_clear_all'. The default
-         *                         value is an empty vector.
+         *                         is prevented by default via system
+         *                         configuration parameter <a
+         *                         href="../../../config/#config-main-general"
+         *                         target="_top">disable_clear_all</a>. The
+         *                         default value is an empty vector.
          * @param[in] options_  Optional parameters.
          *                      <ul>
          *                          <li>@ref
@@ -80,9 +82,11 @@ namespace gpudb
          * format, using standard <a
          * href="../../../concepts/tables/#table-name-resolution"
          * target="_top">name resolution rules</a>. Must be existing tables.
-         * Empty list clears all available tables, though this behavior is be
-         * prevented by default via gpudb.conf parameter 'disable_clear_all'.
-         * The default value is an empty vector.
+         * Empty list clears all available tables, though this behavior is
+         * prevented by default via system configuration parameter <a
+         * href="../../../config/#config-main-general"
+         * target="_top">disable_clear_all</a>. The default value is an empty
+         * vector.
          */
         std::vector<std::string> tableNames;
 
